@@ -3,7 +3,7 @@
 ## CreateBoost.sh -- derived from CreateBoost.R
 ##
 ## Jay Emerson and Dirk Eddelbuettel,  2012 - 2013
-## Dirk Eddelbuettel, 2014 - 2025
+## Dirk Eddelbuettel, 2014 - 2026
 
 
 ## (1) Adjust these variables as needed
@@ -144,11 +144,12 @@ bcp --boost=${boostroot}  ${boostlibs}  ${pkgincl}   > /dev/null  2>&1
 # Plus url (new in 1.81.0)
 # Plus timer (issue ticket #84)
 # Plus qvm (issue ticket #97)
+# Plus callable_traits and stl_interfaces (issue ticket #112)
 boostextras="spirit foreach algorithm iostreams \
             dynamic_bitset heap any circular_buffer geometry fusion graph \
             multiprecision phoenix bimap icl flyweight property_tree \
             scope_exit atomic align sort compute mp11 polygon accumulators \
-            beast lambda2 process url timer qvm"
+            beast lambda2 process url timer qvm callable_traits stl_interfaces"
 
 echo "Copying (extra) Boost libraries into BH"
 

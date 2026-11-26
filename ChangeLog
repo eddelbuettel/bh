@@ -1,3 +1,8 @@
+2026-11-26  Dirk Eddelbuettel  <edd@debian.org>
+
+	* local/scripts/CreateBoost.sh: Prepare new release to add packages
+	callable_traits and stl_interfaces as requested in issue #112
+
 2026-07-15  Dirk Eddelbuettel  <edd@debian.org>
 
 	* .github/workflows/ci.yaml: Switch to actions/checkout@v7
