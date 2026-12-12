@@ -11,10 +11,10 @@
 ## -- on a standard git checkout, this repo it may be ~/git/bh
 pkgdir="${HOME}/git/bh"
 ## -- current boost sources, placed eg in ${pkgdir}/local/
-boosttargz="boost_1_90_0.tar.gz"
+boosttargz="boost_1_93_0.tar.gz"
 ## -- current package version and date (and other metadata as needed)
-version="1.90.0-0"
-date="2025-12-11"
+version="1.93.0-0"
+date="2026-12-12"
 
 
 
