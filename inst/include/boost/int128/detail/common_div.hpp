@@ -22,7 +22,7 @@ namespace detail {
 
 #if defined(__clang__)
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wassume"
+  // #  pragma clang diagnostic ignored "-Wassume"
 #endif
 
 template <typename T>
@@ -311,7 +311,7 @@ namespace impl {
 #  pragma warning(disable : 4127) // Pre c++17 the if constexpr remainder part will hit this
 #elif defined(__GNUC__) && __GNUC__ == 5
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Warray-bounds"
+  // #  pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
 // See: The Art of Computer Programming Volume 2 (Semi-numerical algorithms) section 4.3.1

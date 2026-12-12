@@ -44,7 +44,7 @@ public:
    #  pragma warning(disable : 4996)
    #elif (defined(__clang__) && (__clang_major__ >= 17))
    #  pragma clang diagnostic push
-   #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  //    #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
    #endif
    static constexpr std::float_denorm_style has_denorm                    = std::numeric_limits<float_type>::has_denorm;
    #ifdef _MSC_VER
@@ -104,7 +104,7 @@ public:
    #  pragma warning(disable : 4996)
    #elif (defined(__clang__) && (__clang_major__ >= 17))
    #  pragma clang diagnostic push
-   #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  //    #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
    #endif
    static constexpr std::float_denorm_style has_denorm                    = std::denorm_present;
    #ifdef _MSC_VER

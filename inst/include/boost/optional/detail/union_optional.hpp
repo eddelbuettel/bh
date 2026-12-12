@@ -78,7 +78,7 @@ union constexpr_union_storage_t
 // false positive, see https://github.com/boostorg/variant2/issues/55,
 //   https://github.com/boostorg/url/issues/979
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
     template <class... Args>
@@ -103,7 +103,7 @@ union fallback_union_storage_t
 // false positive, see https://github.com/boostorg/variant2/issues/55,
 //   https://github.com/boostorg/url/issues/979
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
   template <class... Args>

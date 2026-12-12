@@ -54,7 +54,7 @@ namespace detail {
 // It is marked noinline to prevent a copy from being generated per caller.
 #if defined(__GNUC__) && !defined(__clang__)
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wattributes"
+// # pragma GCC diagnostic ignored "-Wattributes"
 #endif // defined(__GNUC__) && !defined(__clang__)
 BOOST_ASIO_NEVER_INLINE void asm_fiber_definitions()
 {

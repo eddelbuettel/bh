@@ -360,7 +360,7 @@ namespace boost {
 //all support them as an extension, but -pedantic triggers the warning).
 #if defined(__GNUC__) || defined(__clang__)
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wvariadic-macros"
+// #  pragma GCC diagnostic ignored "-Wvariadic-macros"
 #endif
 #if defined(__has_attribute)
 #  if __has_attribute(nonnull)

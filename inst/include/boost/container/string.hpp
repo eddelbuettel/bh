@@ -68,7 +68,7 @@
 //GCC before 13 gives false array-bounds warnings
 #if defined(BOOST_GCC) && (BOOST_GCC >= 40600) && (BOOST_GCC < 130000)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Warray-bounds"
+// #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
 
@@ -101,7 +101,7 @@ namespace dtl {
 //paths where the count is zero and the call can not run: a false positive.
 #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wnonnull"
+  // #pragma GCC diagnostic ignored "-Wnonnull"
 #endif
 
 template<class Traits, class CharT>
@@ -205,7 +205,7 @@ class basic_string_base
 
    #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  //    #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
    #endif
 
    //This is the structure controlling a long string
@@ -552,7 +552,7 @@ class basic_string_base
    //GCC seems a bit confused about uninitialized accesses
    #if defined(BOOST_GCC) && (BOOST_GCC >= 40700)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  //    #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
    #endif
 
    inline pointer priv_long_addr() const

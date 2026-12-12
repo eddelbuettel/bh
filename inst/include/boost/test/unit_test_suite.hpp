@@ -350,7 +350,7 @@ typedef ::boost::unit_test::ut_detail::nil_t BOOST_AUTO_TEST_CASE_FIXTURE;
 
 #if defined(__clang__) && __clang_major__ >= 22
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wc2y-extensions"
+// #  pragma clang diagnostic ignored "-Wc2y-extensions"
 #endif
 
 // Facility for having a unique name based on __LINE__ and __COUNTER__ (later if available)

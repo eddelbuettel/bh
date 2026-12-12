@@ -869,7 +869,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::backen
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
    static constexpr float_denorm_style                                has_denorm      = denorm_present;
 #ifdef _MSC_VER
@@ -945,7 +945,7 @@ constexpr float_round_style numeric_limits<boost::multiprecision::number<boost::
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
 template <boost::multiprecision::expression_template_option ExpressionTemplates>
 constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::backends::float128_backend, ExpressionTemplates> >::has_denorm;

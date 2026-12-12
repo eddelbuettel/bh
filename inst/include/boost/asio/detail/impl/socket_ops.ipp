@@ -1797,7 +1797,7 @@ inline signed_size_type recvmmsg(socket_type s, mmsghdr* bufs,
 #if (defined(__MACH__) && defined(__APPLE__))
 # if defined(__clang__)
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 # endif // defined(__clang__)
   signed_size_type result = ::syscall(SYS_recvmsg_x, s, bufs, count, flags);
 # if defined(__clang__)
@@ -2561,7 +2561,7 @@ inline signed_size_type sendmmsg(socket_type s, mmsghdr* bufs,
 #if (defined(__MACH__) && defined(__APPLE__))
 # if defined(__clang__)
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 # endif // defined(__clang__)
   signed_size_type result = ::syscall(SYS_sendmsg_x, s, bufs, count, flags);
 # if defined(__clang__)

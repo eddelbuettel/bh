@@ -163,7 +163,7 @@ struct parse_sequence
 // See error_types.hpp for details (#979)
 #if defined(BOOST_GCC) && BOOST_GCC >= 70000
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
 // returns a value_type

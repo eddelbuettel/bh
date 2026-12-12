@@ -42,29 +42,29 @@
 #pragma GCC diagnostic push
 //pair memcpy optimizations rightfully detected by GCC
 #  if defined(BOOST_GCC) && (BOOST_GCC >= 80000)
-#     pragma GCC diagnostic ignored "-Wclass-memaccess"
+// #     pragma GCC diagnostic ignored "-Wclass-memaccess"
 #  endif
 //GCC 8 seems a bit confused about array access error with static_vector
 //when out of bound exceptions are being thrown.
 #  if defined(BOOST_GCC) && ((BOOST_GCC >= 80000) && (BOOST_GCC < 80200))
-#     pragma GCC diagnostic ignored "-Wstringop-overflow"
+// #     pragma GCC diagnostic ignored "-Wstringop-overflow"
 #  endif
 //GCC 12 seems a bit confused about array access error with small_vector
 #  if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
-#     pragma GCC diagnostic ignored "-Wstringop-overread"
+// #     pragma GCC diagnostic ignored "-Wstringop-overread"
 #  endif
 //GCC 10 reports a spurious -Wstringop-overflow on vector reallocation: once
 //uninitialized_move_and_insert_alloc is inlined it cannot prove that the tail
 //range [pos, last) is empty for a push_back, so the one-past-the-end 'pos' of
 //the old buffer is diagnosed as a source region of size 0. Cf. GCC PR100366.
 #  if defined(BOOST_GCC) && (BOOST_GCC >= 100000)
-#     pragma GCC diagnostic ignored "-Wstringop-overflow"
+// #     pragma GCC diagnostic ignored "-Wstringop-overflow"
 #  endif
-#  pragma GCC diagnostic ignored "-Warray-bounds"
+// #  pragma GCC diagnostic ignored "-Warray-bounds"
 //GCC reports a spurious -Wnonnull on memmove/memset once empty-container
 //insert paths are inlined: the call is on a dead branch, but the compiler
 //still sees a null buffer pointer.
-#  pragma GCC diagnostic ignored "-Wnonnull"
+// #  pragma GCC diagnostic ignored "-Wnonnull"
 #endif
 
 namespace boost {
@@ -606,7 +606,7 @@ inline typename dtl::disable_if_memtransfer_copy_constructible<I, F, F>::type
    //insert: it cannot prove the just-built trailing slot is initialized.
 #if defined(BOOST_GCC) && (BOOST_GCC >= 40700)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+   // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
    while (n) {
       --n;

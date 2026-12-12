@@ -40,7 +40,7 @@ BOOST_INT128_INLINE_CONSTEXPR bool is_streamable_overload_v = streamable_overloa
 
 #if defined(__GNUC__) && __GNUC__ >= 5 && __GNUC__ < 11
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wsign-conversion"
+  // #  pragma GCC diagnostic ignored "-Wsign-conversion"
 #endif
 
 BOOST_INT128_EXPORT template <typename charT, typename traits, typename LibIntegerType>

@@ -3433,7 +3433,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_f
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
    static constexpr float_denorm_style       has_denorm      = denorm_absent;
 #ifdef _MSC_VER
@@ -3500,7 +3500,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
 template <unsigned Digits10, boost::multiprecision::mpfr_allocation_type AllocateType, boost::multiprecision::expression_template_option ExpressionTemplates>
 constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_float_backend<Digits10, AllocateType>, ExpressionTemplates> >::has_denorm;
@@ -3576,7 +3576,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_f
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
    static constexpr float_denorm_style       has_denorm      = denorm_absent;
 #ifdef _MSC_VER
@@ -3640,7 +3640,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
 template <boost::multiprecision::expression_template_option ExpressionTemplates>
 constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_float_backend<0>, ExpressionTemplates> >::has_denorm;

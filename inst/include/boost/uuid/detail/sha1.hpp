@@ -96,7 +96,7 @@ inline void sha1::process_byte(unsigned char byte)
 
 #if defined(BOOST_GCC) && BOOST_GCC >= 160000 && BOOST_GCC < 170000
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wstringop-overflow"
+  // # pragma GCC diagnostic ignored "-Wstringop-overflow"
 #endif
 
 inline void sha1::process_byte_impl(unsigned char byte)

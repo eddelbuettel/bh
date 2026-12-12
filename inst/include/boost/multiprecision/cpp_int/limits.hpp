@@ -205,7 +205,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_in
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
    static constexpr float_denorm_style has_denorm      = denorm_absent;
 #ifdef _MSC_VER
@@ -259,7 +259,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
 #  pragma warning(disable : 4996)
 #elif (defined(__clang__) && (__clang_major__ >= 17))
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #endif
 template <std::size_t MinBits, std::size_t MaxBits, boost::multiprecision::cpp_integer_type SignType, boost::multiprecision::cpp_int_check_type Checked, class Allocator, boost::multiprecision::expression_template_option ExpressionTemplates>
 constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_int_backend<MinBits, MaxBits, SignType, Checked, Allocator>, ExpressionTemplates> >::has_denorm;

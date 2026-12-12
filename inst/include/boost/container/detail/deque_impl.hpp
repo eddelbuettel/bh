@@ -275,7 +275,7 @@ class deque_iterator
    //Some GCC versions issue bogus warnings about array bounds here
    #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
    #  pragma GCC diagnostic push
-   #  pragma GCC diagnostic ignored "-Warray-bounds"
+  //    #  pragma GCC diagnostic ignored "-Warray-bounds"
    #endif
 
    deque_iterator& operator--() BOOST_NOEXCEPT_OR_NOTHROW

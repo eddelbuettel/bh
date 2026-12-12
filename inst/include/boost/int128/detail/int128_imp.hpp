@@ -38,7 +38,7 @@ int128
 
     #ifdef __GNUC__
     #  pragma GCC diagnostic push
-    #  pragma GCC diagnostic ignored "-Wreorder"
+  //     #  pragma GCC diagnostic ignored "-Wreorder"
     #endif
 
     std::uint64_t high {};
@@ -518,12 +518,12 @@ BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr bool operator==(const boo
 
 #if defined(__clang__)
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wsign-conversion"
-#  pragma clang diagnostic ignored "-Wsign-compare"
+// #  pragma clang diagnostic ignored "-Wsign-conversion"
+// #  pragma clang diagnostic ignored "-Wsign-compare"
 #elif defined(__GNUC__)
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wsign-conversion"
-#  pragma GCC diagnostic ignored "-Wsign-compare"
+// #  pragma GCC diagnostic ignored "-Wsign-conversion"
+// #  pragma GCC diagnostic ignored "-Wsign-compare"
 #endif
 
 BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr bool operator==(const int128 lhs, const int128 rhs) noexcept
@@ -1378,7 +1378,7 @@ BOOST_INT128_HOST_DEVICE int128 intrinsic_ls_impl(const int128 lhs, const Intege
 
     #if defined(__GNUC__) && __GNUC__ >= 8
     #  pragma GCC diagnostic push
-    #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+  //     #  pragma GCC diagnostic ignored "-Wclass-memaccess"
     #endif
 
     builtin_u128 value;
@@ -1588,7 +1588,7 @@ BOOST_INT128_HOST_DEVICE int128 intrinsic_rs_impl(const int128 lhs, const Intege
 
     #if defined(__GNUC__) && __GNUC__ >= 8
     #  pragma GCC diagnostic push
-    #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+  //     #  pragma GCC diagnostic ignored "-Wclass-memaccess"
     #endif
 
     builtin_i128 value;
@@ -2152,7 +2152,7 @@ BOOST_INT128_HOST_DEVICE BOOST_INT128_FORCE_INLINE constexpr int128 default_mul(
     else
     {
         #pragma GCC diagnostic push
-        #pragma GCC diagnostic ignored "-Wclass-memaccess"
+      //         #pragma GCC diagnostic ignored "-Wclass-memaccess"
 
         detail::builtin_u128 new_lhs {};
         detail::builtin_u128 new_rhs {};
@@ -2296,7 +2296,7 @@ BOOST_INT128_HOST_DEVICE inline int128& int128::operator*=(const Integer rhs) no
 
 #if defined(__clang__)
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wassume"
+// #  pragma clang diagnostic ignored "-Wassume"
 #endif
 
 BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr int128 operator/(const int128 lhs, const int128 rhs) noexcept
@@ -2755,7 +2755,7 @@ BOOST_INT128_DETAIL_I128_INTEGER_COMPOUND_OP(>>, >>=)
 
 #ifdef __GNUC__
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wfloat-equal"
+// #  pragma GCC diagnostic ignored "-Wfloat-equal"
 #endif
 
 #define BOOST_INT128_DETAIL_I128_FLOAT_BINARY_OP(op, return_type)                                       \
@@ -2861,7 +2861,7 @@ public:
     // C++23 deprecated the following two members
     #if defined(__GNUC__) && __cplusplus > 202002L
     #  pragma GCC diagnostic push
-    #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  //     #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
     #elif defined(_MSC_VER)
     #  pragma warning(push)
     #  pragma warning(disable:4996)
@@ -2917,7 +2917,7 @@ template <bool b> constexpr bool numeric_limits_impl_i128<b>::has_signaling_NaN;
 // than dropping the definitions.
 #if defined(__GNUC__) && __cplusplus > 202002L
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #elif defined(_MSC_VER)
 #  pragma warning(push)
 #  pragma warning(disable:4996)
@@ -2958,7 +2958,7 @@ namespace std {
 
 #ifdef __clang__
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wmismatched-tags"
+  // #  pragma clang diagnostic ignored "-Wmismatched-tags"
 #endif
 
 template <>

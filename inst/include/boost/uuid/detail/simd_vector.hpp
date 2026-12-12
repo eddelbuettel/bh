@@ -30,7 +30,7 @@ union simd_vector
 #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
 #pragma GCC diagnostic push
 // dereferencing type-punned pointer will break strict-aliasing rules
-#pragma GCC diagnostic ignored "-Wstrict-aliasing"
+// #pragma GCC diagnostic ignored "-Wstrict-aliasing"
 #endif
 
     template< typename Vector >

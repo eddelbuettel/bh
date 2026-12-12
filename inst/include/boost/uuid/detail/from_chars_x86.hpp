@@ -560,7 +560,7 @@ const simd_vector128< std::uint8_t > from_chars_simd_constants< T >::mm_F0 =
 // In the partial loads below, masked loads may be used with pointers beyond the input array of characters.
 // In all such instances, the actual loads are prevented by the generated masks, don't generate
 // hardware faults and therefore are safe.
-#pragma GCC diagnostic ignored "-Warray-bounds"
+// #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
 template< typename Char, std::size_t Size = sizeof(Char) >

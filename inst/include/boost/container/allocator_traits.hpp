@@ -54,8 +54,8 @@
 
 #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-result"
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+// #pragma GCC diagnostic ignored "-Wunused-result"
+// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 #define BOOST_INTRUSIVE_HAS_MEMBER_FUNCTION_CALLABLE_WITH_FUNCNAME allocate
@@ -251,7 +251,7 @@ struct is_not_std_allocator
 
 #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 BOOST_INTRUSIVE_INSTANTIATE_DEFAULT_TYPE_TMPLT(pointer)
@@ -294,7 +294,7 @@ struct allocator_destroy_is_destructor
 
 #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  // #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 //True if allocator_traits<Allocator>::destroy(a, p) can not throw: a.destroy(p) is noexcept or,
@@ -373,7 +373,7 @@ struct allocator_traits
    typedef Allocator allocator_type;
    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
    #endif
 
    //value_type (std::allocator<void>::value_type is deprecated since C++17)
@@ -675,7 +675,7 @@ struct allocator_traits
    private:
    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
    #endif
 
    //std::allocator<T>::allocate(n, hint) is deprecated since C++17
@@ -691,7 +691,7 @@ struct allocator_traits
 
    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
    #endif
 
    template<class T>
@@ -712,7 +712,7 @@ struct allocator_traits
 
    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
    #endif
 
    inline static size_type priv_max_size(dtl::true_type, const Allocator &a) BOOST_NOEXCEPT_OR_NOTHROW
@@ -734,7 +734,7 @@ struct allocator_traits
 
    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
    #pragma GCC diagnostic push
-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
    #endif
 
    #if !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
@@ -855,7 +855,7 @@ struct allocator_traits
 
 #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 namespace dtl {

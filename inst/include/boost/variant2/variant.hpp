@@ -630,7 +630,7 @@ template<class T1, class... T> union variant_storage_impl<mp11::mp_false, T1, T.
 // ... and https://github.com/boostorg/variant2/pull/57
 // ... and https://github.com/boostorg/variant2/pull/58
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
     template<class... A> constexpr variant_storage_impl( mp11::mp_size_t<0>, A&&... a ): first_( std::forward<A>(a)... )
@@ -759,7 +759,7 @@ template<class T1, class... T> union variant_storage_impl<mp11::mp_true, T1, T..
 // ... and https://github.com/boostorg/variant2/pull/57
 // ... and https://github.com/boostorg/variant2/pull/58
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
     template<class... A> constexpr variant_storage_impl( mp11::mp_size_t<0>, A&&... a ): first_( std::forward<A>(a)... )
@@ -789,10 +789,10 @@ template<class T1, class... T> union variant_storage_impl<mp11::mp_true, T1, T..
 #if defined(BOOST_GCC) && (__GNUC__ >= 7)
 # pragma GCC diagnostic push
 // False positive in at least GCC 7 and GCC 10 ASAN triggered by monostate (via result<void>)
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+// # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #if __GNUC__ >= 12
 // False positive in at least GCC 12 and GCC 13 ASAN and -Og triggered by monostate (via result<void>)
-# pragma GCC diagnostic ignored "-Wuninitialized"
+// # pragma GCC diagnostic ignored "-Wuninitialized"
 #endif
 #endif
 
@@ -1167,7 +1167,7 @@ template<class... T> struct variant_base_impl<false, true, T...>
 #if defined(BOOST_GCC) && (__GNUC__ >= 12)
 // false positive, see https://github.com/boostorg/variant2/issues/55
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+            // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
             this_->st_.get( I() ).~U();
@@ -1225,7 +1225,7 @@ template<class... T> struct variant_base_impl<false, true, T...>
 #if defined(BOOST_GCC) && (__GNUC__ >= 12)
 // false positive, see https://github.com/boostorg/variant2/issues/55
 # pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+        // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 
         U tmp( std::forward<A>(a)... );

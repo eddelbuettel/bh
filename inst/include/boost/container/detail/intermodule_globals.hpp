@@ -186,10 +186,10 @@
     BOOST_CONTAINER_HAS_BUILTIN(__builtin_has_attribute)
 #  define BOOST_CONTAINER_INTERMODULE_ASSERT_VISIBLE(T, MSG)                   \
       _Pragma("GCC diagnostic push")                                           \
-      _Pragma("GCC diagnostic ignored \"-Wattributes\"")                       \
+      //       _Pragma("GCC diagnostic ignored \"-Wattributes\"")        \
       BOOST_CONTAINER_STATIC_ASSERT_MSG                                        \
          (__builtin_has_attribute(T, visibility("default")), MSG);             \
-      _Pragma("GCC diagnostic pop")                                            \
+      _Pragma("GCC diagnostic pop")
       typedef int boost_container_intermodule_visibility_checked_t
 #else
 #  define BOOST_CONTAINER_INTERMODULE_ASSERT_VISIBLE(T, MSG)                   \

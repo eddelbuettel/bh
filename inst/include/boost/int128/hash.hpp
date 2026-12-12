@@ -23,7 +23,7 @@ namespace detail {
 // Without we get an implicit conversion warning which is arguably worse
 #if defined(__GNUC__) && !defined(__clang__)
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wuseless-cast"
+  // #  pragma GCC diagnostic ignored "-Wuseless-cast"
 #endif
 
 // splitmix64 finalizer: mixes all 64 input bits into the result before any narrowing to size_t.

@@ -97,7 +97,7 @@
 #  pragma warning (disable : 28251) //Inconsistent annotation (/analyze): <new> uses SAL annotations
 #elif defined(__GNUC__)
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wredundant-decls"
+// #  pragma GCC diagnostic ignored "-Wredundant-decls"
 #endif
 
 #if defined(BOOST_DINKUMWARE_STDLIB)

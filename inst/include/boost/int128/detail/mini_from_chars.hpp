@@ -249,7 +249,7 @@ BOOST_INT128_HOST_DEVICE constexpr int from_chars_integer_impl(const char* first
     // This cast is useless on 32-bit platforms
     #if defined(__GNUC__) && !defined(__clang__)
     #  pragma GCC diagnostic push
-    #  pragma GCC diagnostic ignored "-Wuseless-cast"
+    //     #  pragma GCC diagnostic ignored "-Wuseless-cast"
     #endif
 
     return static_cast<int>(first - next);
