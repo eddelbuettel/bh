@@ -23,9 +23,13 @@
 #error "BOOST_INTERPROCESS_FORCE_NATIVE_EMULATION && BOOST_INTERPROCESS_FORCE_GENERIC_EMULATION can't be defined at the same time"
 #endif
 
+//BOOST_INTERPROCESS_FORCE_NATIVE_EMULATION is EXPERIMENTAL and NOT ABI STABLE: on Windows
+//it uses native kernel objects for process-shared synchronization primitives. The layout and
+//the kernel object names can change between versions. All modules and processes sharing
+//synchronization primitives must use the same value and the same Boost version.
 //#define BOOST_INTERPROCESS_FORCE_NATIVE_EMULATION
 
-#if defined(_WIN32) || defined(__WIN32__) || defined(WIN32)
+#if !defined(__CYGWIN__) && (defined(_WIN32) || defined(__WIN32__) || defined(WIN32))
    #define BOOST_INTERPROCESS_WINDOWS
    #if !defined(BOOST_INTERPROCESS_FORCE_NATIVE_EMULATION) && !defined(BOOST_INTERPROCESS_FORCE_GENERIC_EMULATION)
       #define BOOST_INTERPROCESS_FORCE_GENERIC_EMULATION
@@ -34,14 +38,14 @@
 #else
    #include <unistd.h>
 
-   #if defined (__CYGWIN__) && (!defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE < 200112L))
+   #if defined (__CYGWIN__) && (!defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE < 200112L))
    #error "Error: Compiling on Cygwin without POSIX is not supported. Please define _XOPEN_SOURCE >= 600 or _POSIX_C_SOURCE >= 200112 when compiling"
    #endif
 
    //////////////////////////////////////////////////////
    //Check for XSI shared memory objects. They are available in nearly all UNIX platforms
    //////////////////////////////////////////////////////
-   #if !defined(__QNXNTO__) && !defined(__ANDROID__) && !defined(__HAIKU__) && !(__VXWORKS__) && !(__EMSCRIPTEN__)
+   #if !defined(__QNXNTO__) && !defined(__ANDROID__) && !defined(__HAIKU__) && !defined(__VXWORKS__) && !defined(__EMSCRIPTEN__)
       #define BOOST_INTERPROCESS_XSI_SHARED_MEMORY_OBJECTS
    #endif
 
@@ -65,6 +69,14 @@
          //https://opensource.apple.com/source/libpthread/libpthread-301.30.1/src/pthread_cond.c.auto.html
          //in method pthread_cond_wait
          #define BOOST_INTERPROCESS_BUGGY_POSIX_PROCESS_SHARED
+      #elif defined(__FreeBSD__)
+         //The FreeBSD implementation is not workable for Interprocess as data structures
+         //hold raw pointers and even "kern.ipc.umtx_vnode_persistent" does not solve this issue
+         //because de vnode will be recycled anyway since it is only useful when:
+         // - Multiple processes have the file mapped **simultaneously**
+         // - The kernel needs to coordinate their wait queues
+         //See (https://man.freebsd.org/cgi/man.cgi?query=libthr) for details
+         #define BOOST_INTERPROCESS_BUGGY_POSIX_PROCESS_SHARED
       #endif
 
       //If buggy _POSIX_THREAD_PROCESS_SHARED is detected avoid using it
@@ -78,7 +90,7 @@
    //////////////////////////////////////////////////////
    //    BOOST_INTERPROCESS_POSIX_ROBUST_MUTEXES
    //////////////////////////////////////////////////////
-   #if (_XOPEN_SOURCE >= 700 || _POSIX_C_SOURCE >= 200809L)
+   #if ( defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 700) ) || ( defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE >= 200809L) )
       #define BOOST_INTERPROCESS_POSIX_ROBUST_MUTEXES
    #endif
 
@@ -122,6 +134,20 @@
       #if defined(__osf__) || defined(__vms)
          #define BOOST_INTERPROCESS_FILESYSTEM_BASED_POSIX_SEMAPHORES
       #endif
+   #endif
+
+   //////////////////////////////////////////////////////
+   // Application group qualified POSIX names (Apple platforms)
+   //////////////////////////////////////////////////////
+   //Sandboxed Apple applications must name POSIX shared memory objects and POSIX
+   //named semaphores "<application group identifier>/<name>". The leading slash used
+   //by the portable POSIX form is rejected by the sandbox and Darwin does not require
+   //it (the kernel only enforces it when PSXSEM_NAME_RESTRICT is enabled, which is not
+   //the case in shipping systems). When this macro is defined, a name that already
+   //contains a separator is considered already qualified and is passed to
+   //shm_open/sem_open verbatim.
+   #if defined(__APPLE__)
+      #define BOOST_INTERPROCESS_POSIX_APP_GROUP_QUALIFIED_NAMES
    #endif
 
    //////////////////////////////////////////////////////
@@ -170,7 +196,7 @@
    //////////////////////////////////////////////////////
    //posix_fallocate
    //////////////////////////////////////////////////////
-   #if (_XOPEN_SOURCE >= 600 || _POSIX_C_SOURCE >= 200112L)
+   #if ( defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 600) ) || ( defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE >= 200112L) )
    #define BOOST_INTERPROCESS_POSIX_FALLOCATE
    #endif
 
@@ -178,6 +204,33 @@
 
 #if defined(BOOST_INTERPROCESS_WINDOWS) || defined(BOOST_INTERPROCESS_POSIX_MAPPED_FILES)
 #  define BOOST_INTERPROCESS_MAPPED_FILES
+#endif
+
+//////////////////////////////////////////////////////
+//    BOOST_INTERPROCESS_THREAD_SANITIZER
+//////////////////////////////////////////////////////
+#if defined(__has_feature)
+   #if __has_feature(thread_sanitizer)
+      #define BOOST_INTERPROCESS_THREAD_SANITIZER
+   #endif
+#endif
+#if !defined(BOOST_INTERPROCESS_THREAD_SANITIZER) && defined(__SANITIZE_THREAD__)
+   #define BOOST_INTERPROCESS_THREAD_SANITIZER
+#endif
+
+//////////////////////////////////////////////////////
+//    BOOST_INTERPROCESS_TSAN_ROBUST_TIMEDLOCK_WORKAROUND
+//////////////////////////////////////////////////////
+//ThreadSanitizer's pthread_mutex_lock and pthread_mutex_trylock interceptors
+//know that an EOWNERDEAD return from a robust mutex means the mutex *was*
+//acquired, but its pthread_mutex_timedlock interceptor does not. The mutex is
+//not registered as owned by the caller and the mandatory unlock that marks it
+//as unrecoverable is then reported as "unlock of an unlocked mutex". Emulate
+//the timed lock with try_lock while that limitation lasts.
+#if defined(BOOST_INTERPROCESS_THREAD_SANITIZER)
+   #if defined(BOOST_INTERPROCESS_POSIX_TIMEOUTS) && defined(BOOST_INTERPROCESS_POSIX_ROBUST_MUTEXES)
+      #define BOOST_INTERPROCESS_TSAN_ROBUST_TIMEDLOCK_WORKAROUND
+   #endif
 #endif
 
 //Now declare some Boost.Interprocess features depending on the implementation
@@ -196,7 +249,8 @@
 #endif
 
 
-// Max open or create tries with managed memory segments
+// Max exclusive-create then open retries for open_or_create races
+// (managed segments, shared_memory_object, and file-based helpers)
 #ifndef BOOST_INTERPROCESS_MANAGED_OPEN_OR_CREATE_INITIALIZE_MAX_TRIES
    #define BOOST_INTERPROCESS_MANAGED_OPEN_OR_CREATE_INITIALIZE_MAX_TRIES 20u
 #endif
@@ -206,13 +260,6 @@
 #ifndef BOOST_INTERPROCESS_MANAGED_OPEN_OR_CREATE_INITIALIZE_TIMEOUT_SEC
    #define BOOST_INTERPROCESS_MANAGED_OPEN_OR_CREATE_INITIALIZE_TIMEOUT_SEC 300u
 #endif
-
-//Other switches
-//BOOST_INTERPROCESS_MSG_QUEUE_USES_CIRC_INDEX
-//message queue uses a circular queue as index instead of an array (better performance)
-//Boost version < 1.52 uses an array, so undef this if you want to communicate
-//with processes compiled with those versions.
-#define BOOST_INTERPROCESS_MSG_QUEUE_CIRCULAR_INDEX
 
 //Macros for documentation purposes. For code, expands to the argument
 #define BOOST_INTERPROCESS_IMPDEF(TYPE) TYPE
@@ -230,7 +277,7 @@
 #elif defined(BOOST_MSVC) && (_MSC_VER < 1900 || defined(_DEBUG))
    //"__forceinline" and MSVC seems to have some bugs in old versions and in debug mode
    #define BOOST_INTERPROCESS_FORCEINLINE inline
-#elif defined(BOOST_CLANG) || (defined(BOOST_GCC) && ((__GNUC__ <= 5) || defined(__MINGW32__)))
+#elif defined(BOOST_GCC) && (__GNUC__ <= 5)
    //Older GCCs have problems with forceinline
    //Clang can have code bloat issues with forceinline, see
    //https://lists.boost.org/boost-users/2023/04/91445.php and
@@ -240,13 +287,40 @@
    #define BOOST_INTERPROCESS_FORCEINLINE BOOST_FORCEINLINE
 #endif
 
+#ifdef __has_builtin
+#define BOOST_INTERPROCESS_HAS_BUILTIN(x) __has_builtin(x)
+#else
+#define BOOST_INTERPROCESS_HAS_BUILTIN(x) 0
+#endif
+
+//Tells the optimizer that "cond" is always true in release builds. It does
+//not evaluate "cond" in debug builds, so pair it with BOOST_ASSERT.
+#if !defined(NDEBUG)
+#define BOOST_INTERPROCESS_ASSUME(cond)
+#elif BOOST_INTERPROCESS_HAS_BUILTIN(__builtin_assume)
+#define BOOST_INTERPROCESS_ASSUME(cond) __builtin_assume(cond)
+#elif defined(__GNUC__) || \
+      BOOST_INTERPROCESS_HAS_BUILTIN(__builtin_unreachable)
+#define BOOST_INTERPROCESS_ASSUME(cond) \
+  do{                                    \
+    if(!(cond)) __builtin_unreachable(); \
+  } while(0)
+#elif defined(_MSC_VER)
+#define BOOST_INTERPROCESS_ASSUME(cond) __assume(cond)
+#else
+#define BOOST_INTERPROCESS_ASSUME(cond) \
+  do{                                    \
+    static_cast<void>(false && (cond));  \
+  } while(0)
+#endif
+
 #ifdef BOOST_WINDOWS
 
 #define BOOST_INTERPROCESS_WCHAR_NAMED_RESOURCES
 
 #ifdef __clang__
    #define BOOST_INTERPROCESS_DISABLE_DEPRECATED_WARNING _Pragma("clang diagnostic push") \
-//                                                         _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
+                                                         _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
    #define BOOST_INTERPROCESS_RESTORE_WARNING            _Pragma("clang diagnostic pop")
 #else // __clang__
    #define BOOST_INTERPROCESS_DISABLE_DEPRECATED_WARNING __pragma(warning(push)) \
@@ -378,5 +452,19 @@ namespace boost {
 #if !defined(BOOST_INTERPROCESS_ATEXIT)
    #define BOOST_INTERPROCESS_ATEXIT(f) std::atexit((f))
 #endif   //!defined(BOOST_INTERPROCESS_ATEXIT)
+
+#if defined(BOOST_INTERPROCESS_DISABLE_ATTRIBUTE_NODISCARD)
+   #define BOOST_INTERPROCESS_ATTRIBUTE_NODISCARD
+#else
+   #if   defined(BOOST_GCC) && ((BOOST_GCC < 100000) || (__cplusplus < 201703L))
+      //Avoid using it in C++ < 17 and GCC < 10 because it warns in SFINAE contexts
+      //(see https://gcc.gnu.org/bugzilla/show_bug.cgi?id=89070)
+      #define BOOST_INTERPROCESS_NODISCARD
+   #else
+      #define BOOST_INTERPROCESS_NODISCARD BOOST_ATTRIBUTE_NODISCARD
+   #endif
+#endif
+
+
 
 #endif   //#ifndef BOOST_INTERPROCESS_DETAIL_WORKAROUND_HPP

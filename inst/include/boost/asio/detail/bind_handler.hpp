@@ -2,7 +2,7 @@
 // detail/bind_handler.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -24,6 +24,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 template <typename Handler>
@@ -41,24 +42,17 @@ public:
   {
   }
 
-  binder0(const binder0& other)
-    : handler_(other.handler_)
-  {
-  }
-
-  binder0(binder0&& other)
-    : handler_(static_cast<Handler&&>(other.handler_))
-  {
-  }
+  binder0(const binder0& other) = default;
+  binder0(binder0&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)();
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)();
   }
 
   void operator()() const
   {
-    handler_();
+    BOOST_ASIO_INVOKE_INLINE handler_();
   }
 
 //private:
@@ -69,7 +63,7 @@ template <typename Handler>
 inline bool asio_handler_is_continuation(
     binder0<Handler>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -98,27 +92,18 @@ public:
   {
   }
 
-  binder1(const binder1& other)
-    : handler_(other.handler_),
-      arg1_(other.arg1_)
-  {
-  }
-
-  binder1(binder1&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_))
-  {
-  }
+  binder1(const binder1& other) = default;
+  binder1(binder1&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<const Arg1&>(arg1_));
   }
 
   void operator()() const
   {
-    handler_(arg1_);
+    BOOST_ASIO_INVOKE_INLINE handler_(arg1_);
   }
 
 //private:
@@ -130,7 +115,7 @@ template <typename Handler, typename Arg1>
 inline bool asio_handler_is_continuation(
     binder1<Handler, Arg1>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -140,6 +125,12 @@ inline binder1<decay_t<Handler>, Arg1> bind_handler(
 {
   return binder1<decay_t<Handler>, Arg1>(0,
       static_cast<Handler&&>(handler), arg1);
+}
+
+template <typename Handler, typename Arg1>
+inline binder1<Handler, Arg1>&& bind_handler(binder1<Handler, Arg1>&& handler)
+{
+  return static_cast<binder1<Handler, Arg1>&&>(handler);
 }
 
 template <typename Handler, typename Arg1, typename Arg2>
@@ -162,30 +153,19 @@ public:
   {
   }
 
-  binder2(const binder2& other)
-    : handler_(other.handler_),
-      arg1_(other.arg1_),
-      arg2_(other.arg2_)
-  {
-  }
-
-  binder2(binder2&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_)),
-      arg2_(static_cast<Arg2&&>(other.arg2_))
-  {
-  }
+  binder2(const binder2& other) = default;
+  binder2(binder2&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<const Arg1&>(arg1_),
         static_cast<const Arg2&>(arg2_));
   }
 
   void operator()() const
   {
-    handler_(arg1_, arg2_);
+    BOOST_ASIO_INVOKE_INLINE handler_(arg1_, arg2_);
   }
 
 //private:
@@ -198,7 +178,7 @@ template <typename Handler, typename Arg1, typename Arg2>
 inline bool asio_handler_is_continuation(
     binder2<Handler, Arg1, Arg2>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -208,6 +188,13 @@ inline binder2<decay_t<Handler>, Arg1, Arg2> bind_handler(
 {
   return binder2<decay_t<Handler>, Arg1, Arg2>(0,
       static_cast<Handler&&>(handler), arg1, arg2);
+}
+
+template <typename Handler, typename Arg1, typename Arg2>
+inline binder2<Handler, Arg1, Arg2>&& bind_handler(
+    binder2<Handler, Arg1, Arg2>&& handler)
+{
+  return static_cast<binder2<Handler, Arg1, Arg2>&&>(handler);
 }
 
 template <typename Handler, typename Arg1, typename Arg2, typename Arg3>
@@ -233,25 +220,12 @@ public:
   {
   }
 
-  binder3(const binder3& other)
-    : handler_(other.handler_),
-      arg1_(other.arg1_),
-      arg2_(other.arg2_),
-      arg3_(other.arg3_)
-  {
-  }
-
-  binder3(binder3&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_)),
-      arg2_(static_cast<Arg2&&>(other.arg2_)),
-      arg3_(static_cast<Arg3&&>(other.arg3_))
-  {
-  }
+  binder3(const binder3& other) = default;
+  binder3(binder3&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<const Arg1&>(arg1_),
         static_cast<const Arg2&>(arg2_),
         static_cast<const Arg3&>(arg3_));
@@ -259,7 +233,7 @@ public:
 
   void operator()() const
   {
-    handler_(arg1_, arg2_, arg3_);
+    BOOST_ASIO_INVOKE_INLINE handler_(arg1_, arg2_, arg3_);
   }
 
 //private:
@@ -273,7 +247,7 @@ template <typename Handler, typename Arg1, typename Arg2, typename Arg3>
 inline bool asio_handler_is_continuation(
     binder3<Handler, Arg1, Arg2, Arg3>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -284,6 +258,13 @@ inline binder3<decay_t<Handler>, Arg1, Arg2, Arg3> bind_handler(
 {
   return binder3<decay_t<Handler>, Arg1, Arg2, Arg3>(0,
       static_cast<Handler&&>(handler), arg1, arg2, arg3);
+}
+
+template <typename Handler, typename Arg1, typename Arg2, typename Arg3>
+inline binder3<Handler, Arg1, Arg2, Arg3>&& bind_handler(
+    binder3<Handler, Arg1, Arg2, Arg3>&& handler)
+{
+  return static_cast<binder3<Handler, Arg1, Arg2, Arg3>&&>(handler);
 }
 
 template <typename Handler, typename Arg1,
@@ -312,27 +293,12 @@ public:
   {
   }
 
-  binder4(const binder4& other)
-    : handler_(other.handler_),
-      arg1_(other.arg1_),
-      arg2_(other.arg2_),
-      arg3_(other.arg3_),
-      arg4_(other.arg4_)
-  {
-  }
-
-  binder4(binder4&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_)),
-      arg2_(static_cast<Arg2&&>(other.arg2_)),
-      arg3_(static_cast<Arg3&&>(other.arg3_)),
-      arg4_(static_cast<Arg4&&>(other.arg4_))
-  {
-  }
+  binder4(const binder4& other) = default;
+  binder4(binder4&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<const Arg1&>(arg1_),
         static_cast<const Arg2&>(arg2_),
         static_cast<const Arg3&>(arg3_),
@@ -341,7 +307,7 @@ public:
 
   void operator()() const
   {
-    handler_(arg1_, arg2_, arg3_, arg4_);
+    BOOST_ASIO_INVOKE_INLINE handler_(arg1_, arg2_, arg3_, arg4_);
   }
 
 //private:
@@ -357,7 +323,7 @@ template <typename Handler, typename Arg1,
 inline bool asio_handler_is_continuation(
     binder4<Handler, Arg1, Arg2, Arg3, Arg4>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -369,6 +335,14 @@ bind_handler(Handler&& handler, const Arg1& arg1,
 {
   return binder4<decay_t<Handler>, Arg1, Arg2, Arg3, Arg4>(0,
       static_cast<Handler&&>(handler), arg1, arg2, arg3, arg4);
+}
+
+template <typename Handler, typename Arg1,
+    typename Arg2, typename Arg3, typename Arg4>
+inline binder4<Handler, Arg1, Arg2, Arg3, Arg4>&& bind_handler(
+    binder4<Handler, Arg1, Arg2, Arg3, Arg4>&& handler)
+{
+  return static_cast<binder4<Handler, Arg1, Arg2, Arg3, Arg4>&&>(handler);
 }
 
 template <typename Handler, typename Arg1, typename Arg2,
@@ -399,29 +373,12 @@ public:
   {
   }
 
-  binder5(const binder5& other)
-    : handler_(other.handler_),
-      arg1_(other.arg1_),
-      arg2_(other.arg2_),
-      arg3_(other.arg3_),
-      arg4_(other.arg4_),
-      arg5_(other.arg5_)
-  {
-  }
-
-  binder5(binder5&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_)),
-      arg2_(static_cast<Arg2&&>(other.arg2_)),
-      arg3_(static_cast<Arg3&&>(other.arg3_)),
-      arg4_(static_cast<Arg4&&>(other.arg4_)),
-      arg5_(static_cast<Arg5&&>(other.arg5_))
-  {
-  }
+  binder5(const binder5& other) = default;
+  binder5(binder5&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<const Arg1&>(arg1_),
         static_cast<const Arg2&>(arg2_),
         static_cast<const Arg3&>(arg3_),
@@ -431,7 +388,7 @@ public:
 
   void operator()() const
   {
-    handler_(arg1_, arg2_, arg3_, arg4_, arg5_);
+    BOOST_ASIO_INVOKE_INLINE handler_(arg1_, arg2_, arg3_, arg4_, arg5_);
   }
 
 //private:
@@ -448,7 +405,7 @@ template <typename Handler, typename Arg1, typename Arg2,
 inline bool asio_handler_is_continuation(
     binder5<Handler, Arg1, Arg2, Arg3, Arg4, Arg5>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -462,6 +419,15 @@ bind_handler(Handler&& handler, const Arg1& arg1,
       static_cast<Handler&&>(handler), arg1, arg2, arg3, arg4, arg5);
 }
 
+template <typename Handler, typename Arg1, typename Arg2,
+    typename Arg3, typename Arg4, typename Arg5>
+inline binder5<Handler, Arg1, Arg2, Arg3, Arg4, Arg5>&& bind_handler(
+    binder5<Handler, Arg1, Arg2, Arg3, Arg4, Arg5>&& handler)
+{
+  return static_cast<
+      binder5<Handler, Arg1, Arg2, Arg3, Arg4, Arg5>&&>(handler);
+}
+
 template <typename Handler, typename Arg1>
 class move_binder1
 {
@@ -473,15 +439,11 @@ public:
   {
   }
 
-  move_binder1(move_binder1&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_))
-  {
-  }
+  move_binder1(move_binder1&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<Arg1&&>(arg1_));
   }
 
@@ -502,7 +464,7 @@ template <typename Handler, typename Arg1>
 inline bool asio_handler_is_continuation(
     move_binder1<Handler, Arg1>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -518,16 +480,11 @@ public:
   {
   }
 
-  move_binder2(move_binder2&& other)
-    : handler_(static_cast<Handler&&>(other.handler_)),
-      arg1_(static_cast<Arg1&&>(other.arg1_)),
-      arg2_(static_cast<Arg2&&>(other.arg2_))
-  {
-  }
+  move_binder2(move_binder2&& other) = default;
 
   void operator()()
   {
-    static_cast<Handler&&>(handler_)(
+    BOOST_ASIO_INVOKE_INLINE static_cast<Handler&&>(handler_)(
         static_cast<const Arg1&>(arg1_),
         static_cast<Arg2&&>(arg2_));
   }
@@ -542,7 +499,7 @@ template <typename Handler, typename Arg1, typename Arg2>
 inline bool asio_handler_is_continuation(
     move_binder2<Handler, Arg1, Arg2>* this_handler)
 {
-  return boost_asio_handler_cont_helpers::is_continuation(
+  return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
       this_handler->handler_);
 }
 
@@ -713,6 +670,7 @@ struct associator<Associator,
   }
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

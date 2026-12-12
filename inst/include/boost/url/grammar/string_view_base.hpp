@@ -130,7 +130,7 @@ public:
 
         @return A string view with the same contents
      */
-    operator
+    constexpr operator
     core::string_view() const noexcept
     {
         return s_;
@@ -159,7 +159,7 @@ public:
     */
     explicit
     operator
-    std::string() const noexcept
+    std::string() const
     {
         return std::string(s_);
     }

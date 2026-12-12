@@ -1,4 +1,4 @@
-// Copyright Antony Polukhin, 2021-2025.
+// Copyright Antony Polukhin, 2021-2026.
 //
 // Distributed under the Boost Software License, Version 1.0. (See
 // accompanying file LICENSE_1_0.txt or copy at
@@ -27,8 +27,8 @@ namespace detail {
 
 class BOOST_SYMBOL_VISIBLE placeholder {
 public:
-    virtual ~placeholder() {}
-    virtual const boost::typeindex::type_info& type() const noexcept = 0;
+    BOOST_ANY_IMPL_CONSTEXPR virtual ~placeholder() {}
+    BOOST_ANY_IMPL_CONSTEXPR virtual const boost::typeindex::type_info& type() const noexcept = 0;
 };
 
 } // namespace detail

@@ -2,7 +2,7 @@
 // execution/prefer_only.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -26,6 +26,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if defined(GENERATING_DOCUMENTATION)
 
@@ -41,10 +42,10 @@ struct prefer_only
   static constexpr bool is_applicable_property_v =
     is_applicable_property<T, Property>::value;
 
-  /// The context_t property cannot be required.
+  /// The prefer_only property cannot be required.
   static constexpr bool is_requirable = false;
 
-  /// The context_t property can be preferred, it the underlying property can
+  /// The prefer_only property can be preferred, if the underlying property can
   /// be preferred.
   /**
    * @c true if @c Property::is_preferable is @c true, otherwise @c false.
@@ -322,6 +323,7 @@ struct query_free<T, execution::prefer_only<InnerProperty>,
 
 #endif // defined(GENERATING_DOCUMENTATION)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

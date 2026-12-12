@@ -2,7 +2,7 @@
 // impl/io_context.ipp
 // ~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -21,7 +21,6 @@
 #include <boost/asio/detail/concurrency_hint.hpp>
 #include <boost/asio/detail/limits.hpp>
 #include <boost/asio/detail/service_registry.hpp>
-#include <boost/asio/detail/throw_error.hpp>
 
 #if defined(BOOST_ASIO_HAS_IOCP)
 # include <boost/asio/detail/win_iocp_io_context.hpp>
@@ -33,6 +32,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 io_context::io_context()
   : execution_context(config_from_concurrency_hint()),
@@ -59,34 +59,22 @@ io_context::~io_context()
 
 io_context::count_type io_context::run()
 {
-  boost::system::error_code ec;
-  count_type s = impl_.run(ec);
-  boost::asio::detail::throw_error(ec);
-  return s;
+  return impl_.run();
 }
 
 io_context::count_type io_context::run_one()
 {
-  boost::system::error_code ec;
-  count_type s = impl_.run_one(ec);
-  boost::asio::detail::throw_error(ec);
-  return s;
+  return impl_.run_one();
 }
 
 io_context::count_type io_context::poll()
 {
-  boost::system::error_code ec;
-  count_type s = impl_.poll(ec);
-  boost::asio::detail::throw_error(ec);
-  return s;
+  return impl_.poll();
 }
 
 io_context::count_type io_context::poll_one()
 {
-  boost::system::error_code ec;
-  count_type s = impl_.poll_one(ec);
-  boost::asio::detail::throw_error(ec);
-  return s;
+  return impl_.poll_one();
 }
 
 void io_context::stop()
@@ -121,6 +109,7 @@ void io_context::service::notify_fork(io_context::fork_event)
 {
 }
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

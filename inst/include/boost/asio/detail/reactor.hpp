@@ -2,7 +2,7 @@
 // detail/reactor.hpp
 // ~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -21,6 +21,8 @@
 # include <boost/asio/detail/null_reactor.hpp>
 #elif defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
 # include <boost/asio/detail/null_reactor.hpp>
+#elif defined(BOOST_ASIO_ENABLE_SPIN_REACTOR)
+# include <boost/asio/detail/spin_reactor.hpp>
 #elif defined(BOOST_ASIO_HAS_EPOLL)
 # include <boost/asio/detail/epoll_reactor.hpp>
 #elif defined(BOOST_ASIO_HAS_KQUEUE)
@@ -33,12 +35,15 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 #if defined(BOOST_ASIO_HAS_IOCP) || defined(BOOST_ASIO_WINDOWS_RUNTIME)
 typedef null_reactor reactor;
 #elif defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
 typedef null_reactor reactor;
+#elif defined(BOOST_ASIO_ENABLE_SPIN_REACTOR)
+typedef spin_reactor reactor;
 #elif defined(BOOST_ASIO_HAS_EPOLL)
 typedef epoll_reactor reactor;
 #elif defined(BOOST_ASIO_HAS_KQUEUE)
@@ -50,6 +55,7 @@ typedef select_reactor reactor;
 #endif
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

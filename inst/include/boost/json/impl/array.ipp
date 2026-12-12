@@ -494,11 +494,15 @@ insert(
     value const& v) ->
         iterator
 {
+    // v may refer to an element of this array, whose
+    // storage revert_insert can relocate and free, so
+    // copy it before inserting
+    value const tmp(v, sp_);
     revert_insert r(
         pos, count, *this);
     while(count--)
     {
-        ::new(r.p) value(v, sp_);
+        ::new(r.p) value(tmp, sp_);
         ++r.p;
     }
     return r.commit();
@@ -512,10 +516,17 @@ insert(
         value_ref> init) ->
     iterator
 {
+    // the value_refs in init may point into this
+    // array, whose storage revert_insert can
+    // relocate and free, so buffer them first
+    array temp(init, sp_);
     revert_insert r(
-        pos, init.size(), *this);
-    value_ref::write_array(
-        r.p, init, sp_);
+        pos, temp.size(), *this);
+    relocate(
+        r.p,
+        temp.data(),
+        temp.size());
+    temp.t_->size = 0;
     return r.commit();
 }
 
@@ -619,11 +630,15 @@ resize(
         return;
     }
     count -= size();
+    // v may refer to an element of this array, whose
+    // storage revert_insert can relocate and free, so
+    // copy it before inserting
+    value const tmp(v, sp_);
     revert_insert r(
         end(), count, *this);
     while(count--)
     {
-        ::new(r.p) value(v, sp_);
+        ::new(r.p) value(tmp, sp_);
         ++r.p;
     }
     r.commit();

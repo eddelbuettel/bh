@@ -2,7 +2,7 @@
 // generic/basic_endpoint.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -22,6 +22,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace generic {
 
 /// Describes an endpoint for any socket type.
@@ -29,7 +30,7 @@ namespace generic {
  * The boost::asio::generic::basic_endpoint class template describes an endpoint
  * that may be associated with any socket type.
  *
- * @note The socket types sockaddr type must be able to fit into a
+ * @note The socket type's sockaddr type must be able to fit into a
  * @c sockaddr_storage structure.
  *
  * @par Thread Safety
@@ -183,6 +184,7 @@ private:
 };
 
 } // namespace generic
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

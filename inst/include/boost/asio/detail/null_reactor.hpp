@@ -2,7 +2,7 @@
 // detail/null_reactor.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -21,7 +21,7 @@
   || defined(BOOST_ASIO_WINDOWS_RUNTIME) \
   || defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
 
-#include <boost/asio/detail/scheduler_operation.hpp>
+#include <boost/asio/detail/operation.hpp>
 #include <boost/asio/detail/scheduler_task.hpp>
 #include <boost/asio/execution_context.hpp>
 
@@ -29,6 +29,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 class null_reactor
@@ -39,6 +40,13 @@ public:
   struct per_descriptor_data
   {
   };
+
+  // Give a descriptor a name, used to lookup per-descriptor configuration.
+  void set_descriptor_name(per_descriptor_data&,
+      const char* /*name*/, boost::system::error_code& ec)
+  {
+    boost::asio::error::clear(ec);
+  }
 
   // Constructor.
   null_reactor(boost::asio::execution_context& ctx)
@@ -62,7 +70,7 @@ public:
   }
 
   // No-op because should never be called.
-  void run(long /*usec*/, op_queue<scheduler_operation>& /*ops*/)
+  void run(long /*usec*/, op_queue<operation>& /*ops*/)
   {
   }
 
@@ -73,6 +81,7 @@ public:
 };
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

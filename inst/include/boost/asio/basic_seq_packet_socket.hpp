@@ -2,7 +2,7 @@
 // basic_seq_packet_socket.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -26,6 +26,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if !defined(BOOST_ASIO_BASIC_SEQ_PACKET_SOCKET_FWD_DECL)
 #define BOOST_ASIO_BASIC_SEQ_PACKET_SOCKET_FWD_DECL
@@ -121,7 +122,7 @@ public:
 
   /// Construct and open a basic_seq_packet_socket.
   /**
-   * This constructor creates and opens a sequenced_packet socket. The socket
+   * This constructor creates and opens a sequenced packet socket. The socket
    * needs to be connected or accepted before data can be sent or received on
    * it.
    *
@@ -140,7 +141,7 @@ public:
 
   /// Construct and open a basic_seq_packet_socket.
   /**
-   * This constructor creates and opens a sequenced_packet socket. The socket
+   * This constructor creates and opens a sequenced packet socket. The socket
    * needs to be connected or accepted before data can be sent or received on
    * it.
    *
@@ -383,8 +384,8 @@ public:
   /// Send some data on the socket.
   /**
    * This function is used to send data on the sequenced packet socket. The
-   * function call will block the data has been sent successfully, or an until
-   * error occurs.
+   * function call will block until the data has been sent successfully, or
+   * until an error occurs.
    *
    * @param buffers One or more data buffers to be sent on the socket.
    *
@@ -468,7 +469,7 @@ public:
         void (boost::system::error_code, std::size_t)>(
           declval<initiate_async_send>(), token, buffers, flags))
   {
-    return async_initiate<WriteToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WriteToken,
       void (boost::system::error_code, std::size_t)>(
         initiate_async_send(this), token, buffers, flags);
   }
@@ -658,7 +659,7 @@ public:
           declval<initiate_async_receive_with_flags>(), token,
           buffers, socket_base::message_flags(0), &out_flags))
   {
-    return async_initiate<ReadToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<ReadToken,
       void (boost::system::error_code, std::size_t)>(
         initiate_async_receive_with_flags(this), token,
         buffers, socket_base::message_flags(0), &out_flags);
@@ -735,7 +736,7 @@ public:
           declval<initiate_async_receive_with_flags>(),
           token, buffers, in_flags, &out_flags))
   {
-    return async_initiate<ReadToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<ReadToken,
       void (boost::system::error_code, std::size_t)>(
         initiate_async_receive_with_flags(this),
         token, buffers, in_flags, &out_flags);
@@ -772,7 +773,7 @@ private:
       BOOST_ASIO_WRITE_HANDLER_CHECK(WriteHandler, handler) type_check;
 
       detail::non_const_lvalue<WriteHandler> handler2(handler);
-      self_->impl_.get_service().async_send(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_send(
           self_->impl_.get_implementation(), buffers, flags,
           handler2.value, self_->impl_.get_executor());
     }
@@ -807,6 +808,7 @@ private:
       BOOST_ASIO_READ_HANDLER_CHECK(ReadHandler, handler) type_check;
 
       detail::non_const_lvalue<ReadHandler> handler2(handler);
+      BOOST_ASIO_INVOKE_INLINE
       self_->impl_.get_service().async_receive_with_flags(
           self_->impl_.get_implementation(), buffers, in_flags,
           *out_flags, handler2.value, self_->impl_.get_executor());
@@ -817,6 +819,7 @@ private:
   };
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

@@ -2,7 +2,7 @@
 // require.hpp
 // ~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -28,6 +28,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 /// A customisation point that applies a concept-preserving property to an
 /// object.
@@ -53,7 +54,7 @@ namespace asio {
  * @li Otherwise, <tt>require(E, P0)</tt> if <tt>N == 0</tt> and the expression
  *   <tt>require(E, P0)</tt> is a valid expression with overload resolution
  *   performed in a context that does not include the declaration of the
- *   <tt>require</tt> customization point object.
+ *   <tt>require</tt> customisation point object.
  *
  * @li Otherwise,
  *   <tt>boost::asio::require(boost::asio::require(E, P0), Pn...)</tt>
@@ -102,12 +103,13 @@ struct require_result
   typedef automatically_determined type;
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 
 #else // defined(GENERATING_DOCUMENTATION)
 
-namespace boost_asio_require_fn {
+namespace BOOST_ASIO_VERSIONED_NAME(require_fn) {
 
 using boost::asio::conditional_t;
 using boost::asio::decay_t;
@@ -372,24 +374,30 @@ struct static_instance
 template <typename T>
 const T static_instance<T>::instance = {};
 
-} // namespace boost_asio_require_fn
+} // namespace BOOST_ASIO_VERSIONED_NAME(require_fn)
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
+
+#if defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
+inline constexpr BOOST_ASIO_VERSIONED_NAME(require_fn)::impl require{};
+#else // defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-static constexpr const boost_asio_require_fn::impl&
-  require = boost_asio_require_fn::static_instance<>::instance;
+static constexpr const BOOST_ASIO_VERSIONED_NAME(require_fn)::impl&
+  require = BOOST_ASIO_VERSIONED_NAME(require_fn)::static_instance<>::instance;
 
 } // namespace
+#endif // defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
 
-typedef boost_asio_require_fn::impl require_t;
+typedef BOOST_ASIO_VERSIONED_NAME(require_fn)::impl require_t;
 
 template <typename T, typename... Properties>
 struct can_require :
   integral_constant<bool,
-    boost_asio_require_fn::call_traits<
+    BOOST_ASIO_VERSIONED_NAME(require_fn)::call_traits<
       require_t, T, void(Properties...)>::overload
-        != boost_asio_require_fn::ill_formed>
+        != BOOST_ASIO_VERSIONED_NAME(require_fn)::ill_formed>
 {
 };
 
@@ -402,9 +410,26 @@ constexpr bool can_require_v
 #endif // defined(BOOST_ASIO_HAS_VARIABLE_TEMPLATES)
 
 template <typename T, typename... Properties>
+struct is_identity_require :
+  integral_constant<bool,
+    BOOST_ASIO_VERSIONED_NAME(require_fn)::call_traits<
+      require_t, T, void(Properties...)>::overload
+        == BOOST_ASIO_VERSIONED_NAME(require_fn)::identity>
+{
+};
+
+#if defined(BOOST_ASIO_HAS_VARIABLE_TEMPLATES)
+
+template <typename T, typename... Properties>
+constexpr bool is_identity_require_v
+  = is_identity_require<T, Properties...>::value;
+
+#endif // defined(BOOST_ASIO_HAS_VARIABLE_TEMPLATES)
+
+template <typename T, typename... Properties>
 struct is_nothrow_require :
   integral_constant<bool,
-    boost_asio_require_fn::call_traits<
+    BOOST_ASIO_VERSIONED_NAME(require_fn)::call_traits<
       require_t, T, void(Properties...)>::is_noexcept>
 {
 };
@@ -420,13 +445,14 @@ constexpr bool is_nothrow_require_v
 template <typename T, typename... Properties>
 struct require_result
 {
-  typedef typename boost_asio_require_fn::call_traits<
+  typedef typename BOOST_ASIO_VERSIONED_NAME(require_fn)::call_traits<
       require_t, T, void(Properties...)>::result_type type;
 };
 
 template <typename T, typename... Properties>
 using require_result_t = typename require_result<T, Properties...>::type;
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

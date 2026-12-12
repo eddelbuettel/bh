@@ -2,7 +2,7 @@
 // basic_socket.hpp
 // ~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -43,6 +43,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if !defined(BOOST_ASIO_BASIC_SOCKET_FWD_DECL)
 #define BOOST_ASIO_BASIC_SOCKET_FWD_DECL
@@ -842,7 +843,7 @@ public:
    * @code
    * boost::asio::ip::tcp::socket socket(my_context);
    * boost::asio::ip::tcp::endpoint endpoint(
-   *     boost::asio::ip::address::from_string("1.2.3.4"), 12345);
+   *     boost::asio::ip::make_address("1.2.3.4"), 12345);
    * socket.connect(endpoint);
    * @endcode
    */
@@ -878,7 +879,7 @@ public:
    * @code
    * boost::asio::ip::tcp::socket socket(my_context);
    * boost::asio::ip::tcp::endpoint endpoint(
-   *     boost::asio::ip::address::from_string("1.2.3.4"), 12345);
+   *     boost::asio::ip::make_address("1.2.3.4"), 12345);
    * boost::system::error_code ec;
    * socket.connect(endpoint, ec);
    * if (ec)
@@ -947,7 +948,7 @@ public:
    *
    * boost::asio::ip::tcp::socket socket(my_context);
    * boost::asio::ip::tcp::endpoint endpoint(
-   *     boost::asio::ip::address::from_string("1.2.3.4"), 12345);
+   *     boost::asio::ip::make_address("1.2.3.4"), 12345);
    * socket.async_connect(endpoint, connect_handler);
    * @endcode
    *
@@ -978,7 +979,8 @@ public:
       impl_.get_service().open(impl_.get_implementation(), protocol, open_ec);
     }
 
-    return async_initiate<ConnectToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<ConnectToken,
+      void (boost::system::error_code)>(
         initiate_async_connect(this), token, peer_endpoint, open_ec);
   }
 
@@ -990,22 +992,22 @@ public:
    *
    * @throws boost::system::system_error Thrown on failure.
    *
-   * @sa SettableSocketOption @n
-   * boost::asio::socket_base::broadcast @n
-   * boost::asio::socket_base::do_not_route @n
-   * boost::asio::socket_base::keep_alive @n
-   * boost::asio::socket_base::linger @n
-   * boost::asio::socket_base::receive_buffer_size @n
-   * boost::asio::socket_base::receive_low_watermark @n
-   * boost::asio::socket_base::reuse_address @n
-   * boost::asio::socket_base::send_buffer_size @n
-   * boost::asio::socket_base::send_low_watermark @n
-   * boost::asio::ip::multicast::join_group @n
-   * boost::asio::ip::multicast::leave_group @n
-   * boost::asio::ip::multicast::enable_loopback @n
-   * boost::asio::ip::multicast::outbound_interface @n
-   * boost::asio::ip::multicast::hops @n
-   * boost::asio::ip::tcp::no_delay
+   * @sa
+   * @li boost::asio::socket_base::broadcast
+   * @li boost::asio::socket_base::do_not_route
+   * @li boost::asio::socket_base::keep_alive
+   * @li boost::asio::socket_base::linger
+   * @li boost::asio::socket_base::receive_buffer_size
+   * @li boost::asio::socket_base::receive_low_watermark
+   * @li boost::asio::socket_base::reuse_address
+   * @li boost::asio::socket_base::send_buffer_size
+   * @li boost::asio::socket_base::send_low_watermark
+   * @li boost::asio::ip::multicast::join_group
+   * @li boost::asio::ip::multicast::leave_group
+   * @li boost::asio::ip::multicast::enable_loopback
+   * @li boost::asio::ip::multicast::outbound_interface
+   * @li boost::asio::ip::multicast::hops
+   * @li boost::asio::ip::tcp::no_delay
    *
    * @par Example
    * Setting the IPPROTO_TCP/TCP_NODELAY option:
@@ -1032,22 +1034,22 @@ public:
    *
    * @param ec Set to indicate what error occurred, if any.
    *
-   * @sa SettableSocketOption @n
-   * boost::asio::socket_base::broadcast @n
-   * boost::asio::socket_base::do_not_route @n
-   * boost::asio::socket_base::keep_alive @n
-   * boost::asio::socket_base::linger @n
-   * boost::asio::socket_base::receive_buffer_size @n
-   * boost::asio::socket_base::receive_low_watermark @n
-   * boost::asio::socket_base::reuse_address @n
-   * boost::asio::socket_base::send_buffer_size @n
-   * boost::asio::socket_base::send_low_watermark @n
-   * boost::asio::ip::multicast::join_group @n
-   * boost::asio::ip::multicast::leave_group @n
-   * boost::asio::ip::multicast::enable_loopback @n
-   * boost::asio::ip::multicast::outbound_interface @n
-   * boost::asio::ip::multicast::hops @n
-   * boost::asio::ip::tcp::no_delay
+   * @sa
+   * @li boost::asio::socket_base::broadcast
+   * @li boost::asio::socket_base::do_not_route
+   * @li boost::asio::socket_base::keep_alive
+   * @li boost::asio::socket_base::linger
+   * @li boost::asio::socket_base::receive_buffer_size
+   * @li boost::asio::socket_base::receive_low_watermark
+   * @li boost::asio::socket_base::reuse_address
+   * @li boost::asio::socket_base::send_buffer_size
+   * @li boost::asio::socket_base::send_low_watermark
+   * @li boost::asio::ip::multicast::join_group
+   * @li boost::asio::ip::multicast::leave_group
+   * @li boost::asio::ip::multicast::enable_loopback
+   * @li boost::asio::ip::multicast::outbound_interface
+   * @li boost::asio::ip::multicast::hops
+   * @li boost::asio::ip::tcp::no_delay
    *
    * @par Example
    * Setting the IPPROTO_TCP/TCP_NODELAY option:
@@ -1079,22 +1081,22 @@ public:
    *
    * @throws boost::system::system_error Thrown on failure.
    *
-   * @sa GettableSocketOption @n
-   * boost::asio::socket_base::broadcast @n
-   * boost::asio::socket_base::do_not_route @n
-   * boost::asio::socket_base::keep_alive @n
-   * boost::asio::socket_base::linger @n
-   * boost::asio::socket_base::receive_buffer_size @n
-   * boost::asio::socket_base::receive_low_watermark @n
-   * boost::asio::socket_base::reuse_address @n
-   * boost::asio::socket_base::send_buffer_size @n
-   * boost::asio::socket_base::send_low_watermark @n
-   * boost::asio::ip::multicast::join_group @n
-   * boost::asio::ip::multicast::leave_group @n
-   * boost::asio::ip::multicast::enable_loopback @n
-   * boost::asio::ip::multicast::outbound_interface @n
-   * boost::asio::ip::multicast::hops @n
-   * boost::asio::ip::tcp::no_delay
+   * @sa
+   * @li boost::asio::socket_base::broadcast
+   * @li boost::asio::socket_base::do_not_route
+   * @li boost::asio::socket_base::keep_alive
+   * @li boost::asio::socket_base::linger
+   * @li boost::asio::socket_base::receive_buffer_size
+   * @li boost::asio::socket_base::receive_low_watermark
+   * @li boost::asio::socket_base::reuse_address
+   * @li boost::asio::socket_base::send_buffer_size
+   * @li boost::asio::socket_base::send_low_watermark
+   * @li boost::asio::ip::multicast::join_group
+   * @li boost::asio::ip::multicast::leave_group
+   * @li boost::asio::ip::multicast::enable_loopback
+   * @li boost::asio::ip::multicast::outbound_interface
+   * @li boost::asio::ip::multicast::hops
+   * @li boost::asio::ip::tcp::no_delay
    *
    * @par Example
    * Getting the value of the SOL_SOCKET/SO_KEEPALIVE option:
@@ -1122,22 +1124,22 @@ public:
    *
    * @param ec Set to indicate what error occurred, if any.
    *
-   * @sa GettableSocketOption @n
-   * boost::asio::socket_base::broadcast @n
-   * boost::asio::socket_base::do_not_route @n
-   * boost::asio::socket_base::keep_alive @n
-   * boost::asio::socket_base::linger @n
-   * boost::asio::socket_base::receive_buffer_size @n
-   * boost::asio::socket_base::receive_low_watermark @n
-   * boost::asio::socket_base::reuse_address @n
-   * boost::asio::socket_base::send_buffer_size @n
-   * boost::asio::socket_base::send_low_watermark @n
-   * boost::asio::ip::multicast::join_group @n
-   * boost::asio::ip::multicast::leave_group @n
-   * boost::asio::ip::multicast::enable_loopback @n
-   * boost::asio::ip::multicast::outbound_interface @n
-   * boost::asio::ip::multicast::hops @n
-   * boost::asio::ip::tcp::no_delay
+   * @sa
+   * @li boost::asio::socket_base::broadcast
+   * @li boost::asio::socket_base::do_not_route
+   * @li boost::asio::socket_base::keep_alive
+   * @li boost::asio::socket_base::linger
+   * @li boost::asio::socket_base::receive_buffer_size
+   * @li boost::asio::socket_base::receive_low_watermark
+   * @li boost::asio::socket_base::reuse_address
+   * @li boost::asio::socket_base::send_buffer_size
+   * @li boost::asio::socket_base::send_low_watermark
+   * @li boost::asio::ip::multicast::join_group
+   * @li boost::asio::ip::multicast::leave_group
+   * @li boost::asio::ip::multicast::enable_loopback
+   * @li boost::asio::ip::multicast::outbound_interface
+   * @li boost::asio::ip::multicast::hops
+   * @li boost::asio::ip::tcp::no_delay
    *
    * @par Example
    * Getting the value of the SOL_SOCKET/SO_KEEPALIVE option:
@@ -1170,9 +1172,8 @@ public:
    *
    * @throws boost::system::system_error Thrown on failure.
    *
-   * @sa IoControlCommand @n
-   * boost::asio::socket_base::bytes_readable @n
-   * boost::asio::socket_base::non_blocking_io
+   * @sa
+   * @li boost::asio::socket_base::bytes_readable
    *
    * @par Example
    * Getting the number of bytes ready to read:
@@ -1200,9 +1201,8 @@ public:
    *
    * @param ec Set to indicate what error occurred, if any.
    *
-   * @sa IoControlCommand @n
-   * boost::asio::socket_base::bytes_readable @n
-   * boost::asio::socket_base::non_blocking_io
+   * @sa
+   * @li boost::asio::socket_base::bytes_readable
    *
    * @par Example
    * Getting the number of bytes ready to read:
@@ -1821,7 +1821,8 @@ public:
       async_initiate<WaitToken, void (boost::system::error_code)>(
           declval<initiate_async_wait>(), token, w))
   {
-    return async_initiate<WaitToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WaitToken,
+      void (boost::system::error_code)>(
         initiate_async_wait(this), token, w);
   }
 
@@ -1887,7 +1888,7 @@ private:
       else
       {
         detail::non_const_lvalue<ConnectHandler> handler2(handler);
-        self_->impl_.get_service().async_connect(
+        BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_connect(
             self_->impl_.get_implementation(), peer_endpoint,
             handler2.value, self_->impl_.get_executor());
       }
@@ -1920,7 +1921,7 @@ private:
       BOOST_ASIO_WAIT_HANDLER_CHECK(WaitHandler, handler) type_check;
 
       detail::non_const_lvalue<WaitHandler> handler2(handler);
-      self_->impl_.get_service().async_wait(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_wait(
           self_->impl_.get_implementation(), w,
           handler2.value, self_->impl_.get_executor());
     }
@@ -1930,6 +1931,7 @@ private:
   };
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

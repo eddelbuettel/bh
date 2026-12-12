@@ -42,10 +42,10 @@ struct derivation_value_traits
    typedef typename node_traits::node                                node;
    typedef typename node_traits::node_ptr                            node_ptr;
    typedef typename node_traits::const_node_ptr                      const_node_ptr;
-   typedef typename pointer_traits<node_ptr>::
-      template rebind_pointer<value_type>::type                      pointer;
-   typedef typename pointer_traits<node_ptr>::
-      template rebind_pointer<const value_type>::type                const_pointer;
+   typedef BOOST_INTRUSIVE_IMPDEF(typename pointer_traits<node_ptr>::
+      template rebind_pointer<value_type>::type)                     pointer;
+   typedef BOOST_INTRUSIVE_IMPDEF(typename pointer_traits<node_ptr>::
+      template rebind_pointer<const value_type>::type)               const_pointer;
    typedef typename boost::intrusive::
       pointer_traits<pointer>::reference                             reference;
    typedef typename boost::intrusive::
@@ -56,7 +56,7 @@ struct derivation_value_traits
    { return node_ptr(&value); }
 
    BOOST_INTRUSIVE_FORCEINLINE static const_node_ptr to_node_ptr(const_reference value) BOOST_NOEXCEPT
-   { return node_ptr(&value); }
+   { return const_node_ptr(&value); }
 
    BOOST_INTRUSIVE_FORCEINLINE static pointer to_value_ptr(node_ptr n) BOOST_NOEXCEPT
    {

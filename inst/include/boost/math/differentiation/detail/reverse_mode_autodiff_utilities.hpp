@@ -1,14 +1,17 @@
-//           Copyright Maksym Zhelyenzyakov 2025-2026.
+//           Copyright Maksym Zhelyeznyakov 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //      (See accompanying file LICENSE_1_0.txt or copy at
 //           https://www.boost.org/LICENSE_1_0.txt)
 #ifndef REVERSE_MODE_AUTODIFF_UTILITIES_HPP
 #define REVERSE_MODE_AUTODIFF_UTILITIES_HPP
 
+#ifndef BOOST_MATH_BUILD_MODULE
 #include <utility>
+#endif
 
-namespace boost {
-namespace math {
+#include <boost/math/tools/config.hpp>
+
+BOOST_MATH_NAMESPACE_BEGIN
 namespace differentiation {
 namespace reverse_mode {
 namespace detail {
@@ -46,6 +49,5 @@ decltype(auto) if_functional_dispatch(F1&& f1, F2&& f2, Args&&... args)
 } // namespace detail
 } // namespace reverse_mode
 } // namespace differentiation
-} // namespace math
-} // namespace boost
+BOOST_MATH_NAMESPACE_END
 #endif // REVERSE_MODE_AUTODIFF_UTILITIES_HPP

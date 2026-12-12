@@ -2,7 +2,7 @@
 // detail/strand_service.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -25,6 +25,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 // Default service implementation for a strand.
@@ -103,12 +104,11 @@ private:
   BOOST_ASIO_DECL void do_post(implementation_type& impl,
       operation* op, bool is_continuation);
 
-  BOOST_ASIO_DECL static void do_complete(void* owner,
-      operation* base, const boost::system::error_code& ec,
-      std::size_t bytes_transferred);
+  BOOST_ASIO_DECL static void do_complete(void* owner, operation* base,
+      int error_value, std::size_t bytes_transferred);
 
   // The io_context used to obtain an I/O executor.
-  io_context& io_context_;
+  io_context& io_context_ BOOST_ASIO_UNUSED_MEMBER;
 
   // The io_context implementation used to post completions.
   io_context_impl& io_context_impl_;
@@ -132,6 +132,7 @@ private:
 };
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

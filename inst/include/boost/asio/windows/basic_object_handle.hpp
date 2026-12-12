@@ -2,7 +2,7 @@
 // windows/basic_object_handle.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 // Copyright (c) 2011 Boris Schaeling (boris@highscore.de)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
@@ -34,7 +34,17 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace windows {
+
+#if !defined(BOOST_ASIO_WINDOWS_BASIC_OBJECT_HANDLE_FWD_DECL)
+#define BOOST_ASIO_WINDOWS_BASIC_OBJECT_HANDLE_FWD_DECL
+
+// Forward declaration with defaulted arguments.
+template <typename Executor = any_io_executor>
+class basic_object_handle;
+
+#endif // !defined(BOOST_ASIO_WINDOWS_BASIC_OBJECT_HANDLE_FWD_DECL)
 
 /// Provides object-oriented handle functionality.
 /**
@@ -44,8 +54,10 @@ namespace windows {
  * @par Thread Safety
  * @e Distinct @e objects: Safe.@n
  * @e Shared @e objects: Unsafe.
+ *
+ * @sa @ref overview_windows_object_handle "Object HANDLEs"
  */
-template <typename Executor = any_io_executor>
+template <typename Executor>
 class basic_object_handle
 {
 private:
@@ -401,7 +413,7 @@ public:
 
   /// Start an asynchronous wait on the object handle.
   /**
-   * This function is be used to initiate an asynchronous wait against the
+   * This function is used to initiate an asynchronous wait against the
    * object handle. It is an initiating function for an @ref
    * asynchronous_operation, and always returns immediately.
    *
@@ -430,7 +442,8 @@ public:
       async_initiate<WaitToken, void (boost::system::error_code)>(
         declval<initiate_async_wait>(), token))
   {
-    return async_initiate<WaitToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WaitToken,
+      void (boost::system::error_code)>(
         initiate_async_wait(this), token);
   }
 
@@ -462,7 +475,7 @@ private:
       BOOST_ASIO_WAIT_HANDLER_CHECK(WaitHandler, handler) type_check;
 
       detail::non_const_lvalue<WaitHandler> handler2(handler);
-      self_->impl_.get_service().async_wait(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_wait(
           self_->impl_.get_implementation(),
           handler2.value, self_->impl_.get_executor());
     }
@@ -476,6 +489,7 @@ private:
 };
 
 } // namespace windows
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

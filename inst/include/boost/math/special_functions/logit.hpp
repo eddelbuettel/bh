@@ -10,14 +10,15 @@
 #include <boost/math/tools/config.hpp>
 #include <boost/math/policies/policy.hpp>
 #include <boost/math/policies/error_handling.hpp>
+#ifndef BOOST_MATH_BUILD_MODULE
 #include <cmath>
 #include <cfenv>
+#endif
 
-namespace boost {
-namespace math {
+BOOST_MATH_NAMESPACE_BEGIN
 
-template <typename RealType, typename Policy>
-RealType logit(RealType p, const Policy&)
+BOOST_MATH_EXPORT template <typename RealType, typename Policy>
+BOOST_MATH_GPU_ENABLED RealType logit(RealType p, const Policy&)
 {
     BOOST_MATH_STD_USING
     using std::atanh;
@@ -44,13 +45,12 @@ RealType logit(RealType p, const Policy&)
     return result;
 }
 
-template <typename RealType>
-RealType logit(RealType p)
+BOOST_MATH_EXPORT template <typename RealType>
+BOOST_MATH_GPU_ENABLED RealType logit(RealType p)
 {
     return logit(p, policies::policy<>());
 }
 
-} // namespace math
-} // namespace boost
+BOOST_MATH_NAMESPACE_END
 
 #endif // BOOST_MATH_SF_LOGIT_HPP

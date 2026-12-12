@@ -19,9 +19,11 @@
 #include <boost/math/distributions/fwd.hpp>
 #include <boost/math/special_functions/beta.hpp> // for ibeta(a, b, x).
 #include <boost/math/special_functions/digamma.hpp>
+#include <boost/math/special_functions/relative_difference.hpp>
 #include <boost/math/distributions/complement.hpp>
 #include <boost/math/distributions/detail/common_error_handling.hpp>
-#include <boost/math/distributions/normal.hpp> 
+#include <boost/math/distributions/normal.hpp>
+#include <boost/math/distributions/cauchy.hpp>
 #include <boost/math/policies/policy.hpp>
 
 #ifdef _MSC_VER
@@ -29,9 +31,9 @@
 # pragma warning(disable: 4702) // unreachable code (return after domain_error throw).
 #endif
 
-namespace boost { namespace math {
+BOOST_MATH_NAMESPACE_BEGIN
 
-template <class RealType = double, class Policy = policies::policy<> >
+BOOST_MATH_EXPORT template <class RealType = double, class Policy = policies::policy<> >
 class students_t_distribution
 {
 public:
@@ -56,40 +58,44 @@ public:
       RealType alpha,
       RealType beta,
       RealType sd,
-      RealType hint = 100);
+      RealType hint = 0);
+
+   BOOST_MATH_GPU_ENABLED static RealType find_degrees_of_freedom(
+      RealType t,
+      RealType p);
 
 private:
    // Data member:
    RealType df_;  // degrees of freedom is a real number > 0 or +infinity.
 };
 
-typedef students_t_distribution<double> students_t; // Convenience typedef for double version.
+BOOST_MATH_EXPORT typedef students_t_distribution<double> students_t; // Convenience typedef for double version.
 
 #ifdef __cpp_deduction_guides
-template <class RealType>
-students_t_distribution(RealType)->students_t_distribution<typename boost::math::tools::promote_args<RealType>::type>;
+BOOST_MATH_EXPORT template <class RealType>
+students_t_distribution(RealType)->students_t_distribution<typename BOOST_MATH_NAMESPACE::tools::promote_args<RealType>::type>;
 #endif
 
-template <class RealType, class Policy>
-BOOST_MATH_GPU_ENABLED inline const boost::math::pair<RealType, RealType> range(const students_t_distribution<RealType, Policy>& /*dist*/)
+BOOST_MATH_EXPORT template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED inline const BOOST_MATH_NAMESPACE::pair<RealType, RealType> range(const students_t_distribution<RealType, Policy>& /*dist*/)
 { // Range of permissible values for random variable x.
   // Now including infinity.
-   using boost::math::tools::max_value;
+   using BOOST_MATH_NAMESPACE::tools::max_value;
    //return boost::math::pair<RealType, RealType>(-max_value<RealType>(), max_value<RealType>());
-   return boost::math::pair<RealType, RealType>(((::boost::math::numeric_limits<RealType>::is_specialized & ::boost::math::numeric_limits<RealType>::has_infinity) ? -boost::math::numeric_limits<RealType>::infinity() : -max_value<RealType>()), ((::boost::math::numeric_limits<RealType>::is_specialized & ::boost::math::numeric_limits<RealType>::has_infinity) ? +boost::math::numeric_limits<RealType>::infinity() : +max_value<RealType>()));
+   return BOOST_MATH_NAMESPACE::pair<RealType, RealType>(((::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::is_specialized & ::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::has_infinity) ? -BOOST_MATH_NAMESPACE::numeric_limits<RealType>::infinity() : -max_value<RealType>()), ((::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::is_specialized & ::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::has_infinity) ? +BOOST_MATH_NAMESPACE::numeric_limits<RealType>::infinity() : +max_value<RealType>()));
 }
 
-template <class RealType, class Policy>
-BOOST_MATH_GPU_ENABLED inline const boost::math::pair<RealType, RealType> support(const students_t_distribution<RealType, Policy>& /*dist*/)
+BOOST_MATH_EXPORT template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED inline const BOOST_MATH_NAMESPACE::pair<RealType, RealType> support(const students_t_distribution<RealType, Policy>& /*dist*/)
 { // Range of supported values for random variable x.
   // Now including infinity.
    // This is range where cdf rises from 0 to 1, and outside it, the pdf is zero.
-   using boost::math::tools::max_value;
+   using BOOST_MATH_NAMESPACE::tools::max_value;
    //return boost::math::pair<RealType, RealType>(-max_value<RealType>(), max_value<RealType>());
-   return boost::math::pair<RealType, RealType>(((::boost::math::numeric_limits<RealType>::is_specialized & ::boost::math::numeric_limits<RealType>::has_infinity) ? -boost::math::numeric_limits<RealType>::infinity() : -max_value<RealType>()), ((::boost::math::numeric_limits<RealType>::is_specialized & ::boost::math::numeric_limits<RealType>::has_infinity) ? +boost::math::numeric_limits<RealType>::infinity() : +max_value<RealType>()));
+   return BOOST_MATH_NAMESPACE::pair<RealType, RealType>(((::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::is_specialized & ::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::has_infinity) ? -BOOST_MATH_NAMESPACE::numeric_limits<RealType>::infinity() : -max_value<RealType>()), ((::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::is_specialized & ::BOOST_MATH_NAMESPACE::numeric_limits<RealType>::has_infinity) ? +BOOST_MATH_NAMESPACE::numeric_limits<RealType>::infinity() : +max_value<RealType>()));
 }
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType pdf(const students_t_distribution<RealType, Policy>& dist, const RealType& x)
 {
    BOOST_FPU_EXCEPTION_GUARD
@@ -105,7 +111,7 @@ BOOST_MATH_GPU_ENABLED inline RealType pdf(const students_t_distribution<RealTyp
       return error_result;
 
    RealType result;
-   if ((boost::math::isinf)(x))
+   if ((BOOST_MATH_NAMESPACE::isinf)(x))
    { // - or +infinity.
      result = static_cast<RealType>(0);
      return result;
@@ -123,23 +129,30 @@ BOOST_MATH_GPU_ENABLED inline RealType pdf(const students_t_distribution<RealTyp
    }
    else
    { // 
+     if (fabs(x) > sqrt(tools::max_value<RealType>()))
+     {
+        // Exact limit: the pdf underflows to zero long before x * x can overflow.
+        return 0;
+     }
      RealType basem1 = x * x / df;
      if(basem1 < 0.125)
      {
-        result = exp(-boost::math::log1p(basem1, Policy()) * (1+df) / 2);
+        result = exp(-BOOST_MATH_NAMESPACE::log1p(basem1, Policy()) * (1+df) / 2);
      }
      else
      {
         result = pow(1 / (1 + basem1), (df + 1) / 2);
      }
-     result /= sqrt(df) * boost::math::beta(df / 2, RealType(0.5f), Policy());
+     result /= sqrt(df) * BOOST_MATH_NAMESPACE::beta(df / 2, RealType(0.5f), Policy());
    }
    return result;
 } // pdf
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType cdf(const students_t_distribution<RealType, Policy>& dist, const RealType& x)
 {
+   BOOST_MATH_STD_USING // for ADL of std functions
+
    RealType error_result;
    // degrees_of_freedom > 0 or infinity check:
    RealType df = dist.degrees_of_freedom();
@@ -158,7 +171,7 @@ BOOST_MATH_GPU_ENABLED inline RealType cdf(const students_t_distribution<RealTyp
    { // Special case with exact result.
      return static_cast<RealType>(0.5);
    }
-   if ((boost::math::isinf)(x))
+   if ((BOOST_MATH_NAMESPACE::isinf)(x))
    { // x == - or + infinity, regardless of df.
      return ((x < 0) ? static_cast<RealType>(0) : static_cast<RealType>(1));
    }
@@ -195,6 +208,11 @@ BOOST_MATH_GPU_ENABLED inline RealType cdf(const students_t_distribution<RealTyp
      //
      // 1 - x = t^2 / (df + t^2)
      //
+     if (fabs(x) > sqrt(tools::max_value<RealType>()))
+     {
+        // Exact tail values: avoids a spurious intermediate overflow in x * x below.
+        return (x < 0) ? static_cast<RealType>(0) : static_cast<RealType>(1);
+     }
      RealType x2 = x * x;
      RealType probability;
      if(df > 2 * x2)
@@ -211,7 +229,7 @@ BOOST_MATH_GPU_ENABLED inline RealType cdf(const students_t_distribution<RealTyp
   }
 } // cdf
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType quantile(const students_t_distribution<RealType, Policy>& dist, const RealType& p)
 {
    BOOST_MATH_STD_USING // for ADL of std functions
@@ -262,16 +280,77 @@ BOOST_MATH_GPU_ENABLED inline RealType quantile(const students_t_distribution<Re
    // and a couple of epsilon at double precision and in the central 
    // region where most use cases will occur...
    //
-   return boost::math::detail::fast_students_t_quantile(df, probability, Policy());
+   return BOOST_MATH_NAMESPACE::detail::fast_students_t_quantile(df, probability, Policy());
 } // quantile
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType cdf(const complemented2_type<students_t_distribution<RealType, Policy>, RealType>& c)
 {
    return cdf(c.dist, -c.param);
 }
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED inline RealType logcdf(const students_t_distribution<RealType, Policy>& dist, const RealType& x)
+{
+   BOOST_MATH_STD_USING
+   RealType error_result;
+   RealType df = dist.degrees_of_freedom();
+   if (false == detail::check_df_gt0_to_inf(
+     "boost::math::logcdf(const students_t_distribution<%1%>&, %1%)", df, &error_result, Policy()))
+   {
+     return error_result;
+   }
+   if(false == detail::check_x_not_NaN(
+      "boost::math::logcdf(const students_t_distribution<%1%>&, %1%)", x, &error_result, Policy()))
+   {
+      return error_result;
+   }
+   if (x == 0)
+   {
+     return -constants::ln_two<RealType>();
+   }
+   if ((BOOST_MATH_NAMESPACE::isinf)(x))
+   {
+     return (x < 0) ? log(RealType(0)) : RealType(0);
+   }
+   if ((BOOST_MATH_NAMESPACE::isinf)(df))
+   {
+     // The normal limit. (Unlike cdf, finite df stays with the incomplete beta functions below: their logs
+     // reach the normal limit as df grows, where the normal cdf itself underflows.)
+     return logcdf(normal_distribution<RealType, Policy>(0, 1), x);
+   }
+   // log of the lower tail, at -|x|, from the same two incomplete beta forms as cdf. Neither underflows,
+   // even where the tail itself does (huge df, or large |x|):
+   RealType ax = fabs(x);
+   RealType log_tail;
+   if (ax > sqrt(tools::max_value<RealType>()))
+   {
+      // x^2 would overflow; df / (df + x^2) is then z = (df / |x|) / |x|. Where z is below epsilon (it may
+      // underflow), log I_z(a, 1/2) = a log(z) - log(a) - lbeta(a, 1/2) + O(z), with log(z) taken from the logs:
+      RealType z = (df / ax) / ax;
+      RealType a = df / 2;
+      log_tail = z < tools::epsilon<RealType>()
+         ? RealType(a * (log(df) - 2 * log(ax)) - log(a) - BOOST_MATH_NAMESPACE::lbeta(a, static_cast<RealType>(0.5), Policy()))
+         : RealType(BOOST_MATH_NAMESPACE::libeta(a, static_cast<RealType>(0.5), z, Policy()));
+   }
+   else
+   {
+      RealType x2 = x * x;
+      log_tail = df > 2 * x2
+         ? BOOST_MATH_NAMESPACE::libetac(static_cast<RealType>(0.5), df / 2, RealType(x2 / (df + x2)), Policy())
+         : BOOST_MATH_NAMESPACE::libeta(df / 2, static_cast<RealType>(0.5), RealType(df / (df + x2)), Policy());
+   }
+   log_tail -= constants::ln_two<RealType>();
+   return (x < 0) ? log_tail : RealType(BOOST_MATH_NAMESPACE::log1p(-exp(log_tail), Policy()));
+}
+
+BOOST_MATH_EXPORT template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED inline RealType logcdf(const complemented2_type<students_t_distribution<RealType, Policy>, RealType>& c)
+{
+   return logcdf(c.dist, -c.param);
+}
+
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType quantile(const complemented2_type<students_t_distribution<RealType, Policy>, RealType>& c)
 {
    return -quantile(c.dist, c.param);
@@ -281,6 +360,18 @@ BOOST_MATH_GPU_ENABLED inline RealType quantile(const complemented2_type<student
 // Parameter estimation follows:
 //
 namespace detail{
+
+template <class Distribution, class RealType>
+BOOST_MATH_GPU_ENABLED inline bool analytical_df_if_cdf_matches(const Distribution& dist, RealType x, RealType p)
+{
+   RealType cdf_val = cdf(dist, x);
+   return epsilon_difference(cdf_val, p) < 4;
+}
+
+// Minimum degrees-of-freedom used as the warm-start fallback when the
+// Edgeworth approximation yields no valid positive root or is inaccurate
+BOOST_MATH_INLINE_CONSTEXPR double df_hint_fallback = 0.01;
+
 //
 // Functors for finding degrees of freedom:
 //
@@ -297,8 +388,31 @@ struct sample_size_func
          return 1;
       }
       students_t_distribution<RealType, Policy> t(df);
-      RealType qa = quantile(complement(t, alpha));
-      RealType qb = quantile(complement(t, beta));
+      RealType qa, qb;
+#ifndef BOOST_MATH_NO_EXCEPTIONS
+      try {
+#endif
+          qa = quantile(complement(t, alpha));
+#ifndef BOOST_MATH_NO_EXCEPTIONS
+      }
+      catch (const std::overflow_error&)
+      {
+          // Any arbitrary large value will do, must be positive since we calculate qa * qa below:
+          return tools::max_value<RealType>();
+      }
+#endif
+#ifndef BOOST_MATH_NO_EXCEPTIONS
+      try {
+#endif
+          qb = quantile(complement(t, beta));
+#ifndef BOOST_MATH_NO_EXCEPTIONS
+      }
+      catch (const std::overflow_error&)
+      {
+          // Any arbitrary large value will do, will be negative if beta < 0:
+          return beta < 0 ? -tools::max_value<RealType>() : tools::max_value<RealType>();
+      }
+#endif
       qa += qb;
       qa *= qa;
       qa *= ratio;
@@ -307,6 +421,117 @@ struct sample_size_func
    }
    RealType alpha, beta, ratio;
 };
+
+template <class RealType, class Policy>
+struct cdf_to_df_func
+{
+   BOOST_MATH_GPU_ENABLED cdf_to_df_func(RealType x_val, RealType p_val, bool c)
+      : x(x_val), p(p_val), comp(c) {}
+
+   BOOST_MATH_GPU_ENABLED RealType operator()(const RealType& df)
+   {
+      students_t_distribution<RealType, Policy> t(df);
+      return comp ?
+         RealType(p - cdf(complement(t, x)))
+         : RealType(cdf(t, x) - p);
+   }
+   RealType x, p;
+   bool comp;
+};
+
+//
+// Shared root-finding helper used by find_degrees_of_freedom.
+//
+template <class RealType, class Policy, class Func>
+BOOST_MATH_GPU_ENABLED RealType solve_for_degrees_of_freedom(
+   Func f,
+   RealType hint,
+   bool rising,
+   const char* function,
+   Policy const&)
+{
+   tools::eps_tolerance<RealType> tol(policies::digits<RealType, Policy>());
+   BOOST_MATH_NAMESPACE::uintmax_t max_iter = policies::get_max_root_iterations<Policy>();
+   BOOST_MATH_NAMESPACE::pair<RealType, RealType> r = tools::bracket_and_solve_root(
+      f, hint, RealType(2), rising, tol, max_iter, Policy());
+   RealType result = r.first + (r.second - r.first) / 2;
+   if (max_iter >= policies::get_max_root_iterations<Policy>())
+   {
+      return policies::raise_evaluation_error<RealType>(function, // LCOV_EXCL_LINE
+         "Unable to locate solution in a reasonable time: either there is no answer to " // LCOV_EXCL_LINE
+         "the degrees of freedom or the answer is infinite. Current best guess is %1%", // LCOV_EXCL_LINE
+         result, Policy()); // LCOV_EXCL_LINE
+   }
+   return result;
+}
+
+//
+// Edgeworth warm-start for find_degrees_of_freedom(t, p).
+// On success writes a df estimate into 'result' and returns true.
+// Returns false when no positive root is found; 'result' is left unchanged.
+//
+template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED bool approximate_df_with_edgeworth_expansion(RealType x, RealType p, RealType& result)
+{
+   BOOST_MATH_STD_USING
+   // F(x; nu) ~ cdf_normal(x) - pdf_normal(x)*(x + x^3)/(4*nu) + pdf_normal(x)*(3x + 5x^3 + 7x^5 - 3x^7)/(96*nu^2)
+   // Substituting u = 1/nu and setting F(x; nu) = p gives b*u^2 - a*u + c = 0, where:
+   //   a = pdf_normal(x) * (x + x^3) / 4
+   //   b = pdf_normal(x) * (3x + 5x^3 + 7x^5 - 3x^7) / 96
+   //   c = cdf_normal(x) - p
+   normal_distribution<RealType, Policy> std_normal(0, 1);
+   RealType pdf_val = pdf(std_normal, x);
+   RealType cdf_val = cdf(std_normal, x);
+
+   RealType x2 = x * x;
+   RealType x3 = x2 * x;
+   RealType x5 = x3 * x2;
+   RealType x7 = x5 * x2;
+
+   RealType a = pdf_val * (x + x3) / 4;
+   RealType b = pdf_val * (3 * x + 5 * x3 + 7 * x5 - 3 * x7) / 96;
+   RealType c = cdf_val - p;
+
+   RealType discriminant = a * a - 4 * b * c;
+   if (discriminant >= 0 && b != 0)
+   {
+      RealType sqrt_disc = sqrt(discriminant);
+      // The two roots of b*u^2 - a*u + c = 0. Pick the smallest positive u (= largest df = 1/u).
+      RealType u = (a - sqrt_disc) / (2 * b);
+      if (u <= 0)
+         u = (a + sqrt_disc) / (2 * b);
+      if (u > 0)
+      {
+         result = 1 / u;
+         return true;
+      }
+   }
+   return false;
+}
+
+template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED RealType calculate_hill_df_guess(
+   RealType difference_from_mean,
+   RealType alpha,
+   RealType beta,
+   RealType sd)
+
+   // Hill-corrected normal approximation used as an initial guess 
+   // for find_degrees_of_freedom(difference_from_mean, alpha, beta, sd).
+   // t_p,nu approx z_p * (1 + (z_p^2 + 1) / (4*nu))
+   // nu + 1 = (sd/diff)^2 * (t_alpha + t_beta)^2
+
+{
+   BOOST_MATH_STD_USING
+   normal_distribution<RealType, Policy> n(0, 1);
+   RealType za = quantile(complement(n, alpha));
+   RealType zb = quantile(complement(n, beta));
+
+   RealType v_norm = static_cast<RealType>(pow((za + zb) * sd / difference_from_mean, 2) - 1);
+   RealType hint = v_norm + (za * za - za * zb + zb * zb + 1) / 2;
+
+   return (hint <= 0) ? RealType(1) : hint;
+}
 
 }  // namespace detail
 
@@ -329,29 +554,74 @@ BOOST_MATH_GPU_ENABLED RealType students_t_distribution<RealType, Policy>::find_
       return error_result;
 
    if(hint <= 0)
-      hint = 1;
+      hint = detail::calculate_hill_df_guess<RealType, Policy>(difference_from_mean, alpha, beta, sd);
 
    detail::sample_size_func<RealType, Policy> f(alpha, beta, sd, difference_from_mean);
-   tools::eps_tolerance<RealType> tol(policies::digits<RealType, Policy>());
-   boost::math::uintmax_t max_iter = policies::get_max_root_iterations<Policy>();
-   boost::math::pair<RealType, RealType> r = tools::bracket_and_solve_root(f, hint, RealType(2), false, tol, max_iter, Policy());
-   RealType result = r.first + (r.second - r.first) / 2;
-   if(max_iter >= policies::get_max_root_iterations<Policy>())
-   {
-      return policies::raise_evaluation_error<RealType>(function, "Unable to locate solution in a reasonable time: either there is no answer to how many degrees of freedom are required" // LCOV_EXCL_LINE
-         " or the answer is infinite.  Current best guess is %1%", result, Policy()); // LCOV_EXCL_LINE
-   }
-   return result;
+   return detail::solve_for_degrees_of_freedom(f, hint, false, function, Policy());
 }
 
 template <class RealType, class Policy>
+BOOST_MATH_GPU_ENABLED RealType students_t_distribution<RealType, Policy>::find_degrees_of_freedom(
+      RealType t,
+      RealType p)
+{
+   BOOST_MATH_STD_USING // for ADL of std functions
+   constexpr auto function = "boost::math::students_t_distribution<%1%>::find_degrees_of_freedom";
+   //
+   // Check for domain errors:
+   //
+   RealType error_result;
+   if (false == detail::check_probability(function, p, &error_result, Policy()))
+      return error_result;
+
+   if (t == 0)
+   {
+      // CDF(0; df) = 0.5 for all df; only solvable when p == 0.5.
+      if (p == static_cast<RealType>(0.5))
+         return policies::raise_overflow_error<RealType>(function, nullptr, Policy());
+      return policies::raise_domain_error<RealType>(
+         function,
+         "No degrees of freedom can satisfy CDF(0; df) == %1% (must be 0.5).",
+         p, Policy());
+   }
+
+   // Analytical cases: df = infinity (normal), df = 1 (cauchy)
+   BOOST_MATH_NAMESPACE::normal_distribution<RealType, Policy> norm(0, 1);
+   if (detail::analytical_df_if_cdf_matches(norm, t, p))
+      return policies::raise_overflow_error<RealType>(function, nullptr, Policy());
+   BOOST_MATH_NAMESPACE::cauchy_distribution<RealType, Policy> cauchy_dist(0, 1);
+   if (detail::analytical_df_if_cdf_matches(cauchy_dist, t, p))
+      return RealType(1);
+
+   // Edgeworth warm start: compute a df estimate; fall back to df_hint_fallback if it fails
+   // or is too inaccurate
+   RealType hint = static_cast<RealType>(detail::df_hint_fallback);
+   if (detail::approximate_df_with_edgeworth_expansion<RealType, Policy>(t, p, hint))
+   {
+      // Check that approximation is at least somewhat close;
+      // for small degrees of freedom it does not fail but is very inaccurate.
+      RealType relative_error_threshold = static_cast<RealType>(0.1);
+      students_t_distribution<RealType, Policy> t_approx(hint);
+      RealType p_approx = cdf(t_approx, t);
+      if (relative_difference(p_approx, p) > relative_error_threshold)
+         hint = static_cast<RealType>(detail::df_hint_fallback);
+   }
+   // Root-find on f(df) = CDF(t; df) - p.
+   // CDF(t; df) is strictly increasing in df for t > 0, decreasing for t < 0.
+   // Use the smaller of p and q=1-p to avoid cancellation near 1.
+   RealType q = 1 - p;
+   detail::cdf_to_df_func<RealType, Policy> f(t, p < q ? p : q, p < q ? false : true);
+   return detail::solve_for_degrees_of_freedom(f, hint, t > 0, function, Policy());
+}
+
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType mode(const students_t_distribution<RealType, Policy>& /*dist*/)
 {
   // Assume no checks on degrees of freedom are useful (unlike mean).
    return 0; // Always zero by definition.
 }
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType median(const students_t_distribution<RealType, Policy>& /*dist*/)
 {
    // Assume no checks on degrees of freedom are useful (unlike mean).
@@ -360,34 +630,34 @@ BOOST_MATH_GPU_ENABLED inline RealType median(const students_t_distribution<Real
 
 // See section 5.1 on moments at  http://en.wikipedia.org/wiki/Student%27s_t-distribution
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType mean(const students_t_distribution<RealType, Policy>& dist)
 {  // Revised for https://svn.boost.org/trac/boost/ticket/7177
    RealType df = dist.degrees_of_freedom();
-   if(((boost::math::isnan)(df)) || (df <= 1) ) 
+   if(((BOOST_MATH_NAMESPACE::isnan)(df)) || (df <= 1) ) 
    { // mean is undefined for moment <= 1!
       return policies::raise_domain_error<RealType>(
       "boost::math::mean(students_t_distribution<%1%> const&, %1%)",
       "Mean is undefined for degrees of freedom < 1 but got %1%.", df, Policy());
-      return boost::math::numeric_limits<RealType>::quiet_NaN();
+      return BOOST_MATH_NAMESPACE::numeric_limits<RealType>::quiet_NaN();
    }
    return 0;
 } // mean
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType variance(const students_t_distribution<RealType, Policy>& dist)
 { // http://en.wikipedia.org/wiki/Student%27s_t-distribution
   // Revised for https://svn.boost.org/trac/boost/ticket/7177
   RealType df = dist.degrees_of_freedom();
-  if ((boost::math::isnan)(df) || (df <= 2))
+  if ((BOOST_MATH_NAMESPACE::isnan)(df) || (df <= 2))
   { // NaN or undefined for <= 2.
      return policies::raise_domain_error<RealType>(
       "boost::math::variance(students_t_distribution<%1%> const&, %1%)",
       "variance is undefined for degrees of freedom <= 2, but got %1%.",
       df, Policy());
-    return boost::math::numeric_limits<RealType>::quiet_NaN(); // Undefined.
+    return BOOST_MATH_NAMESPACE::numeric_limits<RealType>::quiet_NaN(); // Undefined.
   }
-  if ((boost::math::isinf)(df))
+  if ((BOOST_MATH_NAMESPACE::isinf)(df))
   { // +infinity.
     return 1;
   }
@@ -406,34 +676,34 @@ BOOST_MATH_GPU_ENABLED inline RealType variance(const students_t_distribution<Re
   }
 } // variance
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType skewness(const students_t_distribution<RealType, Policy>& dist)
 {
     RealType df = dist.degrees_of_freedom();
-   if( ((boost::math::isnan)(df)) || (dist.degrees_of_freedom() <= 3))
+   if( ((BOOST_MATH_NAMESPACE::isnan)(df)) || (dist.degrees_of_freedom() <= 3))
    { // Undefined for moment k = 3.
       return policies::raise_domain_error<RealType>(
          "boost::math::skewness(students_t_distribution<%1%> const&, %1%)",
          "Skewness is undefined for degrees of freedom <= 3, but got %1%.",
          dist.degrees_of_freedom(), Policy());
-      return boost::math::numeric_limits<RealType>::quiet_NaN();
+      return BOOST_MATH_NAMESPACE::numeric_limits<RealType>::quiet_NaN();
    }
    return 0; // For all valid df, including infinity.
 } // skewness
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType kurtosis(const students_t_distribution<RealType, Policy>& dist)
 {
    RealType df = dist.degrees_of_freedom();
-   if(((boost::math::isnan)(df)) || (df <= 4))
+   if(((BOOST_MATH_NAMESPACE::isnan)(df)) || (df <= 4))
    { // Undefined or infinity for moment k = 4.
       return policies::raise_domain_error<RealType>(
        "boost::math::kurtosis(students_t_distribution<%1%> const&, %1%)",
        "Kurtosis is undefined for degrees of freedom <= 4, but got %1%.",
         df, Policy());
-        return boost::math::numeric_limits<RealType>::quiet_NaN(); // Undefined.
+        return BOOST_MATH_NAMESPACE::numeric_limits<RealType>::quiet_NaN(); // Undefined.
    }
-   if ((boost::math::isinf)(df))
+   if ((BOOST_MATH_NAMESPACE::isinf)(df))
    { // +infinity.
      return 3;
    }
@@ -453,21 +723,21 @@ BOOST_MATH_GPU_ENABLED inline RealType kurtosis(const students_t_distribution<Re
    }
 } // kurtosis
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType kurtosis_excess(const students_t_distribution<RealType, Policy>& dist)
 {
    // see http://mathworld.wolfram.com/Kurtosis.html
 
    RealType df = dist.degrees_of_freedom();
-   if(((boost::math::isnan)(df)) || (df <= 4))
+   if(((BOOST_MATH_NAMESPACE::isnan)(df)) || (df <= 4))
    { // Undefined or infinity for moment k = 4.
      return policies::raise_domain_error<RealType>(
        "boost::math::kurtosis_excess(students_t_distribution<%1%> const&, %1%)",
        "Kurtosis_excess is undefined for degrees of freedom <= 4, but got %1%.",
       df, Policy());
-     return boost::math::numeric_limits<RealType>::quiet_NaN(); // Undefined.
+     return BOOST_MATH_NAMESPACE::numeric_limits<RealType>::quiet_NaN(); // Undefined.
    }
-   if ((boost::math::isinf)(df))
+   if ((BOOST_MATH_NAMESPACE::isinf)(df))
    { // +infinity.
      return 0;
    }
@@ -486,7 +756,7 @@ BOOST_MATH_GPU_ENABLED inline RealType kurtosis_excess(const students_t_distribu
    }
 }
 
-template <class RealType, class Policy>
+BOOST_MATH_EXPORT template <class RealType, class Policy>
 BOOST_MATH_GPU_ENABLED inline RealType entropy(const students_t_distribution<RealType, Policy>& dist)
 {
    BOOST_MATH_STD_USING
@@ -497,8 +767,7 @@ BOOST_MATH_GPU_ENABLED inline RealType entropy(const students_t_distribution<Rea
    return vp1*(digamma(vp1) - digamma(vd2)) + log(sqrt(v)*beta(vd2, RealType(1)/RealType(2)));
 }
 
-} // namespace math
-} // namespace boost
+BOOST_MATH_NAMESPACE_END
 
 #ifdef _MSC_VER
 # pragma warning(pop)

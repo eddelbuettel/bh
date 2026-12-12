@@ -2,7 +2,7 @@
 // execution/inline_exception_handling.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -33,6 +33,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if defined(GENERATING_DOCUMENTATION)
 
@@ -116,8 +117,8 @@ struct inline_exception_handling_t
   };
 
   /// A sub-property that indicates that invocation of an executor's execution
-  /// function will terminate the program if any exceptions that are thrown by
-  /// the submitted function object, if that function object is executed inline.
+  /// function will terminate the program if any exceptions are thrown by the
+  /// submitted function object, if that function object is executed inline.
   struct terminate_t
   {
     /// The inline_exception_handling_t::terminate_t property applies to
@@ -1057,6 +1058,7 @@ struct static_query<T, execution::inline_exception_handling_t::terminate_t,
 
 #endif // defined(GENERATING_DOCUMENTATION)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

@@ -2,7 +2,7 @@
 // basic_signal_set.hpp
 // ~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -33,6 +33,16 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
+
+#if !defined(BOOST_ASIO_BASIC_SIGNAL_SET_FWD_DECL)
+#define BOOST_ASIO_BASIC_SIGNAL_SET_FWD_DECL
+
+// Forward declaration with defaulted arguments.
+template <typename Executor = any_io_executor>
+class basic_signal_set;
+
+#endif // !defined(BOOST_ASIO_BASIC_SIGNAL_SET_FWD_DECL)
 
 /// Provides signal functionality.
 /**
@@ -93,8 +103,10 @@ namespace asio {
  * and @c pthread_sigmask(). For signals to be delivered, programs must ensure
  * that any signals registered using signal_set objects are unblocked in at
  * least one thread.
+ *
+ * @sa @ref overview_signals "Signal handling"
  */
-template <typename Executor = any_io_executor>
+template <typename Executor>
 class basic_signal_set : public signal_set_base
 {
 private:
@@ -603,7 +615,8 @@ public:
       async_initiate<SignalToken, void (boost::system::error_code, int)>(
         declval<initiate_async_wait>(), token))
   {
-    return async_initiate<SignalToken, void (boost::system::error_code, int)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<SignalToken,
+      void (boost::system::error_code, int)>(
         initiate_async_wait(this), token);
   }
 
@@ -635,7 +648,7 @@ private:
       BOOST_ASIO_SIGNAL_HANDLER_CHECK(SignalHandler, handler) type_check;
 
       detail::non_const_lvalue<SignalHandler> handler2(handler);
-      self_->impl_.get_service().async_wait(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_wait(
           self_->impl_.get_implementation(),
           handler2.value, self_->impl_.get_executor());
     }
@@ -647,6 +660,7 @@ private:
   detail::io_object_impl<detail::signal_set_service, Executor> impl_;
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

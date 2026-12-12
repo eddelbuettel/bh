@@ -2,7 +2,7 @@
 // basic_io_object.hpp
 // ~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -26,6 +26,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 namespace detail
 {
@@ -68,7 +69,7 @@ public:
   /// The type of the service that will be used to provide I/O operations.
   typedef IoObjectService service_type;
 
-  /// The underlying implementation type of I/O object.
+  /// The underlying implementation type of the I/O object.
   typedef typename service_type::implementation_type implementation_type;
 
   /// Get the io_context associated with the object.
@@ -280,6 +281,7 @@ private:
   implementation_type implementation_;
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

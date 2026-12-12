@@ -103,6 +103,7 @@ class memory_algorithm_common
    {
       (void)uint_ptr;
       BOOST_ASSERT(uint_ptr % Alignment == 0);
+      BOOST_INTERPROCESS_ASSUME(uint_ptr % Alignment == 0);
    }
 
    static bool check_alignment(const void *ptr)
@@ -125,9 +126,9 @@ class memory_algorithm_common
    {  return get_rounded_size(size, Alignment);  }
 
    static void allocate_many
-      (MemoryAlgorithm *memory_algo, size_type elem_bytes, size_type n_elements, multiallocation_chain &chain)
+      (MemoryAlgorithm *memory_algo, size_type elem_bytes, size_type n_elements, size_type alignment, multiallocation_chain &chain)
    {
-      return this_type::priv_allocate_many(memory_algo, &elem_bytes, n_elements, 0, chain);
+      return this_type::priv_allocate_many(memory_algo, &elem_bytes, n_elements, alignment, 0, chain);
    }
 
    static void deallocate_many(MemoryAlgorithm *memory_algo, multiallocation_chain &chain)
@@ -136,12 +137,12 @@ class memory_algorithm_common
    }
 
    static bool calculate_lcm_and_needs_backwards_lcmed
-      (size_type backwards_multiple, size_type received_size, size_type size_to_achieve,
+      (const size_type backwards_multiple, const size_type alignment, const size_type received_size, const size_type size_to_achieve,
       size_type &lcm_out, size_type &needs_backwards_lcmed_out)
    {
       // Now calculate lcm_val
       size_type max = backwards_multiple;
-      size_type min = Alignment;
+      size_type min = alignment;
       size_type needs_backwards;
       size_type needs_backwards_lcmed;
       size_type lcm_val;
@@ -171,23 +172,23 @@ class memory_algorithm_common
          return true;
       }
       //Check if it's multiple of alignment
-      else if((backwards_multiple & (Alignment - 1u)) == 0){
+      else if((backwards_multiple & (alignment - 1u)) == 0){
          lcm_val = backwards_multiple;
          current_forward = get_truncated_size(received_size, backwards_multiple);
          //No need to round needs_backwards because backwards_multiple == lcm_val
          needs_backwards_lcmed = needs_backwards = size_to_achieve - current_forward;
-         BOOST_ASSERT((needs_backwards_lcmed & (Alignment - 1u)) == 0);
+         BOOST_ASSERT((needs_backwards_lcmed & (alignment - 1u)) == 0);
          lcm_out = lcm_val;
          needs_backwards_lcmed_out = needs_backwards_lcmed;
          return true;
       }
       //Check if it's multiple of the half of the alignmment
-      else if((backwards_multiple & ((Alignment/2u) - 1u)) == 0){
+      else if((backwards_multiple & ((alignment/2u) - 1u)) == 0){
          lcm_val = backwards_multiple*2u;
          current_forward = get_truncated_size(received_size, backwards_multiple);
          needs_backwards_lcmed = needs_backwards = size_to_achieve - current_forward;
-         if(0 != (needs_backwards_lcmed & (Alignment-1)))
-         //while(0 != (needs_backwards_lcmed & (Alignment-1)))
+         if(0 != (needs_backwards_lcmed & (alignment-1)))
+         //while(0 != (needs_backwards_lcmed & (alignment-1)))
             needs_backwards_lcmed += backwards_multiple;
          BOOST_ASSERT((needs_backwards_lcmed % lcm_val) == 0);
          lcm_out = lcm_val;
@@ -195,15 +196,15 @@ class memory_algorithm_common
          return true;
       }
       //Check if it's multiple of the quarter of the alignmment
-      else if((backwards_multiple & ((Alignment/4u) - 1u)) == 0){
+      else if((backwards_multiple & ((alignment/4u) - 1u)) == 0){
          size_type remainder;
          lcm_val = backwards_multiple*4u;
          current_forward = get_truncated_size(received_size, backwards_multiple);
          needs_backwards_lcmed = needs_backwards = size_to_achieve - current_forward;
-         //while(0 != (needs_backwards_lcmed & (Alignment-1)))
+         //while(0 != (needs_backwards_lcmed & (alignment-1)))
             //needs_backwards_lcmed += backwards_multiple;
-         if(0 != (remainder = ((needs_backwards_lcmed & (Alignment-1))>>(Alignment/8u)))){
-            if(backwards_multiple & Alignment/2u){
+         if(0 != (remainder = ((needs_backwards_lcmed & (alignment-1))>>(alignment/8u)))){
+            if(backwards_multiple & alignment/2u){
                needs_backwards_lcmed += (remainder)*backwards_multiple;
             }
             else{
@@ -235,159 +236,28 @@ class memory_algorithm_common
       , const size_type *elem_sizes
       , size_type n_elements
       , size_type sizeof_element
+      , size_type alignment
       , multiallocation_chain &chain)
    {
-      this_type::priv_allocate_many(memory_algo, elem_sizes, n_elements, sizeof_element, chain);
+      this_type::priv_allocate_many(memory_algo, elem_sizes, n_elements, sizeof_element, alignment, chain);
    }
 
-   static void* allocate_aligned
-      (MemoryAlgorithm * const memory_algo, const size_type nbytes, const size_type alignment)
+   static void* allocate_aligned(MemoryAlgorithm * const memory_algo, const size_type nbytes, const size_type alignment)
    {
-
       //Ensure power of 2
       const bool alignment_ok = (alignment & (alignment - 1u)) == 0;
-      if (!alignment_ok){
-         //Alignment is not power of two
-         BOOST_ASSERT(alignment_ok);
+      BOOST_ASSERT(alignment_ok);
+      if (BOOST_UNLIKELY(!alignment_ok)){
          return 0;
       }
-
-      if(alignment <= Alignment){
+      else if(alignment <= Alignment){
          size_type real_size = nbytes;
          void *ignore_reuse = 0;
-         return memory_algo->priv_allocate
-            (boost::interprocess::allocate_new, nbytes, real_size, ignore_reuse);
+         return memory_algo->priv_allocate(boost::interprocess::allocate_new, nbytes, real_size, ignore_reuse);
       }
-
-      //To fulfill user's request we need at least min_user_units
-      size_type needed_units = user_buffer_ceil_units(nbytes);
-      //However, there is a minimum allocation unit count (BlockCtrlUnits) to be able to deallocate the buffer,
-      //The allocation will give us a part of it (AllocatedCtrlUnits) so (BlockCtrlUnits - AllocatedCtrlUnits)
-      //is the minimum ammount of blocks we need to allocate.
-      needed_units += max_value(needed_units, BlockCtrlUnits - AllocatedCtrlUnits);
-      //If we need to align, we need to at least move enough to create a new block at the beginning
-      //that can be marked as free, so we need BlockCtrlUnits units for that
-      needed_units += BlockCtrlUnits;
-      //Finally, we need to add extra space to be sure we will find an aligned address
-      needed_units += (alignment - Alignment)/Alignment;
-
-      //Transform units to bytes
-      const size_type request = needed_units*Alignment + UsableByPreviousChunk;
-
-      //Now allocate the buffer
-      size_type real_size = request;
-      void *ignore_reuse = 0;
-      void *const buffer = memory_algo->priv_allocate(boost::interprocess::allocate_new, request, real_size, ignore_reuse);
-      if(!buffer){
-         return 0;
+      else {
+         return priv_allocate_overaligned(memory_algo, nbytes, alignment);
       }
-      else if ((((std::size_t)(buffer)) & (alignment-1)) == 0){
-         //If we are lucky and the buffer is aligned, just split it and
-         //return the high part
-         block_ctrl *const first  = memory_algo->priv_get_block(buffer);
-         const size_type orig_first_units = first->m_size;
-         const size_type first_min_units =
-            max_value(user_buffer_ceil_units(nbytes) + AllocatedCtrlUnits, size_type(BlockCtrlUnits));
-         //We can create a new block in the end of the segment
-         if(orig_first_units >= (first_min_units + BlockCtrlUnits)){
-            block_ctrl *second =  move_detail::force_ptr<block_ctrl*>
-               (reinterpret_cast<char*>(first) + Alignment*first_min_units);
-            //Update first size
-            first->m_size  = first_min_units & block_ctrl::size_mask;
-            memory_algo->priv_mark_new_allocated_block(first);
-
-            //Deallocate the remaining memory
-            second->m_size = (orig_first_units - first_min_units) & block_ctrl::size_mask;
-            memory_algo->priv_mark_new_allocated_block(second);
-            memory_algo->priv_deallocate(memory_algo->priv_get_user_buffer(second));
-         }
-         return buffer;
-      }
-
-      //Now obtain the address of the allocated block
-      block_ctrl* const first = memory_algo->priv_get_block(buffer);
-      //The block must be marked as allocated
-      BOOST_ASSERT(memory_algo->priv_is_allocated_block(first));
-      //Assert allocated block has at least the desired size
-      BOOST_ASSERT(first->m_size >= (needed_units + AllocatedCtrlUnits));
-      //Assert allocated block can be splitted in the two blocks
-      BOOST_ASSERT(first->m_size >= 2 * BlockCtrlUnits);
-
-      //Buffer is not overaligned, so find the aligned part
-
-      // BCB: BlockControlBytes
-      // ACB: AllocatedControlBytes (<= BlockControlBytes)
-      //
-      //  __________> Block control ("first")
-      // |           _________> Block control ("second")
-      // |          |      ___> usr_buf, overaligned
-      // |          |     |
-      //  -----------------------------------------------------
-      // | BCB+more | ACB |
-      //  -----------------------------------------------------
-      char *const usr_buf = reinterpret_cast<char*>
-         (reinterpret_cast<std::size_t>(static_cast<char*>(buffer)
-            + BlockCtrlBytes                 //Minimum to create a free block at the beginning
-            + alignment - 1) & -alignment);  //This is the alignment trick
-
-      //Assert the user buffer is inside the allocated range
-      BOOST_ASSERT(usr_buf <= (reinterpret_cast<char*>(first) + first->m_size*Alignment));
-      //Assert all user data is inside the allocated range
-      BOOST_ASSERT((usr_buf + nbytes) <= (reinterpret_cast<char*>(first) + first->m_size*Alignment + UsableByPreviousChunk));
-
-      //Set the new size of the secone block
-      const size_type orig_first_units = first->m_size;
-
-      block_ctrl* const second = memory_algo->priv_get_block(usr_buf);
-
-      //Update first block size until second block starts and deallocate it
-      const size_type final_first_units =
-         size_type(reinterpret_cast<char*>(second) - reinterpret_cast<char*>(first))/Alignment & block_ctrl::size_mask;
-
-      //Now check if we can create a new buffer in the end
-      //
-      //  _______________________> "first" (free block)
-      // |           ____________> "second" block
-      // |          |      ______> user data aligned here (usr_buf)
-      // |          |     |            ____> optional "third" (free block)
-      //  ----------|-----|-----------|------------------------------
-      // | BCB+more | ACB | user_data | BCB |
-      //  -----------------------------------------------------
-      //This size will be the minimum size to be able to create a
-      //new block in the end.
-      const size_type orig_second_units = orig_first_units - final_first_units;
-      const size_type second_min_units = max_value( size_type(BlockCtrlUnits)
-                                                  , user_buffer_ceil_units(nbytes) + AllocatedCtrlUnits );
-
-      //Check if we can create a new free block (of size BlockCtrlUnits) at the end of the segment
-      if(orig_second_units >= (second_min_units + BlockCtrlUnits)){
-         //Now obtain the address of the end block
-         block_ctrl *const third = ::new (reinterpret_cast<char*>(second) + Alignment*second_min_units, boost_container_new_t()) block_ctrl;
-         second->m_size = second_min_units & block_ctrl::size_mask;
-         third->m_size  = (orig_second_units - second->m_size) & block_ctrl::size_mask;
-         BOOST_ASSERT(third->m_size >= BlockCtrlUnits);
-         memory_algo->priv_mark_new_allocated_block(second);
-         memory_algo->priv_mark_new_allocated_block(third);
-         //We can deallocate third block because the previous "second" is properly set
-         memory_algo->priv_deallocate(memory_algo->priv_get_user_buffer(third));
-      }
-      else{
-         second->m_size = orig_second_units & block_ctrl::size_mask;
-         BOOST_ASSERT(second->m_size >= BlockCtrlUnits);
-         memory_algo->priv_mark_new_allocated_block(second);
-      }
-
-      //We can deallocate first block because the next "second" is properly set
-      first->m_size = final_first_units & block_ctrl::size_mask;
-      //Now mark second's previous allocated flag as allocated
-      memory_algo->priv_mark_new_allocated_block(first);
-      memory_algo->priv_deallocate(memory_algo->priv_get_user_buffer(first));
-
-      //Make sure all user data fits
-      BOOST_ASSERT((reinterpret_cast<char*>(usr_buf) + nbytes) <= (reinterpret_cast<char*>(second) + second->m_size*Alignment + UsableByPreviousChunk));
-      //Make sure user data is properly aligned
-      BOOST_ASSERT(0 == ((std::size_t)usr_buf & (alignment-1u)));
-      return usr_buf;
    }
 
    static bool try_shrink
@@ -481,10 +351,145 @@ class memory_algorithm_common
    }
 
    private:
+   static void* priv_allocate_overaligned
+      (MemoryAlgorithm * const memory_algo, const size_type nbytes, const size_type alignment)
+   {
+      //To fulfill user's request we need at least min_user_units
+      size_type needed_units = user_buffer_ceil_units(nbytes);
+      //However, there is a minimum allocation unit count (BlockCtrlUnits) to be able to deallocate the buffer,
+      //The allocation will give us a part of it (AllocatedCtrlUnits) so (BlockCtrlUnits - AllocatedCtrlUnits)
+      //is the minimum ammount of blocks we need to allocate.
+      needed_units = max_value(needed_units, BlockCtrlUnits - AllocatedCtrlUnits);
+      //If we need to align, we need to at least move enough to create a new block at the beginning
+      //that can be marked as free, so we need BlockCtrlUnits units for that
+      needed_units += BlockCtrlUnits;
+      //Finally, we need to add extra space to be sure we will find an aligned address
+      needed_units += (alignment - Alignment)/Alignment;
+
+      //Transform units to bytes
+      const size_type request = needed_units*Alignment + UsableByPreviousChunk;
+
+      //Now allocate the buffer
+      size_type real_size = request;
+      void *ignore_reuse = 0;
+      void *const buffer = memory_algo->priv_allocate(boost::interprocess::allocate_new, request, real_size, ignore_reuse);
+      if(!buffer){
+         return 0;
+      }
+      else if ((((std::size_t)(buffer)) & (alignment-1)) == 0){
+         //If we are lucky and the buffer is aligned, just split it and
+         //return the high part
+         block_ctrl *const first  = memory_algo->priv_get_block(buffer);
+         const size_type orig_first_units = first->m_size;
+         const size_type first_min_units =
+            max_value(user_buffer_ceil_units(nbytes) + AllocatedCtrlUnits, size_type(BlockCtrlUnits));
+         //We can create a new block in the end of the segment
+         if(orig_first_units >= (first_min_units + BlockCtrlUnits)){
+            block_ctrl *second =  move_detail::force_ptr<block_ctrl*>
+               (reinterpret_cast<char*>(first) + Alignment*first_min_units);
+            //Update first size
+            first->m_size  = first_min_units & block_ctrl::size_mask;
+            memory_algo->priv_mark_new_allocated_block(first);
+
+            //Deallocate the remaining memory
+            second->m_size = (orig_first_units - first_min_units) & block_ctrl::size_mask;
+            memory_algo->priv_mark_new_allocated_block(second);
+            memory_algo->priv_deallocate(memory_algo->priv_get_user_buffer(second));
+         }
+         return buffer;
+      }
+
+      //Now obtain the address of the allocated block
+      block_ctrl* const first = memory_algo->priv_get_block(buffer);
+      //The block must be marked as allocated
+      BOOST_ASSERT(memory_algo->priv_is_allocated_block(first));
+      //Assert allocated block has at least the desired size
+      BOOST_ASSERT(first->m_size >= (needed_units + AllocatedCtrlUnits));
+      //Assert allocated block can be splitted in the two blocks
+      BOOST_ASSERT(first->m_size >= 2 * BlockCtrlUnits);
+
+      //Buffer is not overaligned, so find the aligned part
+
+      // BCB: BlockControlBytes
+      // ACB: AllocatedControlBytes (<= BlockControlBytes)
+      //
+      //  __________> Block control ("first")
+      // |           _________> Block control ("second")
+      // |          |      ___> usr_buf, overaligned
+      // |          |     |
+      //  -----------------------------------------------------
+      // | BCB+more | ACB |
+      //  -----------------------------------------------------
+      char *const usr_buf = reinterpret_cast<char*>
+         (reinterpret_cast<std::size_t>(static_cast<char*>(buffer)
+            + BlockCtrlBytes                 //Minimum to create a free block at the beginning
+            + alignment - 1) & -alignment);  //This is the alignment trick
+
+      //Assert the user buffer is inside the allocated range
+      BOOST_ASSERT(usr_buf <= (reinterpret_cast<char*>(first) + first->m_size*Alignment));
+      //Assert all user data is inside the allocated range
+      BOOST_ASSERT((usr_buf + nbytes) <= (reinterpret_cast<char*>(first) + first->m_size*Alignment + UsableByPreviousChunk));
+
+      //Set the new size of the secone block
+      const size_type orig_first_units = first->m_size;
+
+      block_ctrl* const second = memory_algo->priv_get_block(usr_buf);
+
+      //Update first block size until second block starts and deallocate it
+      const size_type final_first_units =
+         size_type(reinterpret_cast<char*>(second) - reinterpret_cast<char*>(first))/Alignment & block_ctrl::size_mask;
+
+      //Now check if we can create a new buffer in the end
+      //
+      //  _______________________> "first" (free block)
+      // |           ____________> "second" block
+      // |          |      ______> user data aligned here (usr_buf)
+      // |          |     |            ____> optional "third" (free block)
+      //  ----------|-----|-----------|------------------------------
+      // | BCB+more | ACB | user_data | BCB |
+      //  -----------------------------------------------------
+      //This size will be the minimum size to be able to create a
+      //new block in the end.
+      const size_type orig_second_units = orig_first_units - final_first_units;
+      const size_type second_min_units = max_value( size_type(BlockCtrlUnits)
+                                                   , user_buffer_ceil_units(nbytes) + AllocatedCtrlUnits );
+
+      //Check if we can create a new free block (of size BlockCtrlUnits) at the end of the segment
+      if(orig_second_units >= (second_min_units + BlockCtrlUnits)){
+         //Now obtain the address of the end block
+         block_ctrl *const third = ::new (reinterpret_cast<char*>(second) + Alignment*second_min_units, boost_container_new_t()) block_ctrl;
+         second->m_size = second_min_units & block_ctrl::size_mask;
+         third->m_size  = (orig_second_units - second->m_size) & block_ctrl::size_mask;
+         BOOST_ASSERT(third->m_size >= BlockCtrlUnits);
+         memory_algo->priv_mark_new_allocated_block(second);
+         memory_algo->priv_mark_new_allocated_block(third);
+         //We can deallocate third block because the previous "second" is properly set
+         memory_algo->priv_deallocate(memory_algo->priv_get_user_buffer(third));
+      }
+      else{
+         second->m_size = orig_second_units & block_ctrl::size_mask;
+         BOOST_ASSERT(second->m_size >= BlockCtrlUnits);
+         memory_algo->priv_mark_new_allocated_block(second);
+      }
+
+      //We can deallocate first block because the next "second" is properly set
+      first->m_size = final_first_units & block_ctrl::size_mask;
+      //Now mark second's previous allocated flag as allocated
+      memory_algo->priv_mark_new_allocated_block(first);
+      memory_algo->priv_deallocate(memory_algo->priv_get_user_buffer(first));
+
+      //Make sure all user data fits
+      BOOST_ASSERT((reinterpret_cast<char*>(usr_buf) + nbytes) <= (reinterpret_cast<char*>(second) + second->m_size*Alignment + UsableByPreviousChunk));
+      //Make sure user data is properly aligned
+      BOOST_ASSERT(0 == ((std::size_t)usr_buf & (alignment-1u)));
+      return usr_buf;
+   }
+
    static void priv_allocate_many
       ( MemoryAlgorithm *memory_algo
       , const size_type *elem_sizes
       , size_type n_elements
+      , size_type alignment
       , size_type sizeof_element
       , multiallocation_chain &chain)
    {
@@ -528,7 +533,7 @@ class memory_algorithm_common
             size_type received_size = total_bytes;
             void *ignore_reuse = 0;
             void *ret = memory_algo->priv_allocate
-               (boost::interprocess::allocate_new, min_allocation, received_size, ignore_reuse);
+               (boost::interprocess::allocate_new, min_allocation, received_size, ignore_reuse, 1, alignment);
             if(!ret){
                break;
             }

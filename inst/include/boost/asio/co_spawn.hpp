@@ -2,7 +2,7 @@
 // co_spawn.hpp
 // ~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -28,6 +28,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 template <typename T>
@@ -47,7 +48,7 @@ struct awaitable_signature<awaitable<void, Executor>>
 
 } // namespace detail
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ex The executor that will be used to schedule the new thread of
  * execution.
@@ -119,7 +120,7 @@ co_spawn(const Executor& ex, awaitable<T, AwaitableExecutor> a,
         && is_convertible<Executor, AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ex The executor that will be used to schedule the new thread of
  * execution.
@@ -183,7 +184,7 @@ co_spawn(const Executor& ex, awaitable<void, AwaitableExecutor> a,
         && is_convertible<Executor, AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ctx An execution context that will provide the executor to be used to
  * schedule the new thread of execution.
@@ -258,7 +259,7 @@ co_spawn(ExecutionContext& ctx, awaitable<T, AwaitableExecutor> a,
           AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ctx An execution context that will provide the executor to be used to
  * schedule the new thread of execution.
@@ -325,7 +326,7 @@ co_spawn(ExecutionContext& ctx, awaitable<void, AwaitableExecutor> a,
           AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ex The executor that will be used to schedule the new thread of
  * execution.
@@ -418,7 +419,7 @@ co_spawn(const Executor& ex, F&& f,
       is_executor<Executor>::value || execution::is_executor<Executor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ctx An execution context that will provide the executor to be used to
  * schedule the new thread of execution.
@@ -513,6 +514,7 @@ co_spawn(ExecutionContext& ctx, F&& f,
       is_convertible<ExecutionContext&, execution_context&>::value
     > = 0);
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

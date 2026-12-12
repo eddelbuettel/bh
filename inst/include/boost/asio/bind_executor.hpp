@@ -2,7 +2,7 @@
 // bind_executor.hpp
 // ~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -30,6 +30,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 // Helper to automatically define nested typedef result_type.
@@ -188,6 +189,10 @@ protected:
 
 /// A call wrapper type to bind an executor of type @c Executor to an object of
 /// type @c T.
+/**
+ * @sa @ref overview_associators "Associators",
+ * @ref overview_token_adapters "Completion token adapters"
+ */
 template <typename T, typename Executor>
 class executor_binder
 #if !defined(GENERATING_DOCUMENTATION)
@@ -206,7 +211,7 @@ public:
   typedef Executor executor_type;
 
 #if defined(GENERATING_DOCUMENTATION)
-  /// The return type if a function.
+  /// The return type of a function.
   /**
    * The type of @c result_type is based on the type @c T of the wrapper's
    * target object:
@@ -227,7 +232,7 @@ public:
    * target object:
    *
    * @li if @c T is a pointer to a function type accepting a single argument,
-   * @c argument_type is a synonym for the return type of @c T;
+   * @c argument_type is a synonym for the type of that argument;
    *
    * @li if @c T is a class type with a member type @c argument_type, then @c
    * argument_type is a synonym for @c T::argument_type;
@@ -242,7 +247,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * first_argument_type is a synonym for the return type of @c T;
+   * first_argument_type is a synonym for the type of the first argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c first_argument_type is a synonym for @c T::first_argument_type;
@@ -257,7 +262,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * second_argument_type is a synonym for the return type of @c T;
+   * second_argument_type is a synonym for the type of the second argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c second_argument_type is a synonym for @c T::second_argument_type;
@@ -281,7 +286,7 @@ public:
 
   /// Copy constructor.
   executor_binder(const executor_binder& other)
-    : base_type(other.get_executor(), other.get())
+    : base_type(other.executor_, other.target_)
   {
   }
 
@@ -322,8 +327,8 @@ public:
 
   /// Move constructor.
   executor_binder(executor_binder&& other)
-    : base_type(static_cast<executor_type&&>(other.get_executor()),
-        static_cast<T&&>(other.get()))
+    : base_type(static_cast<Executor&&>(other.executor_),
+        static_cast<T&&>(other.target_))
   {
   }
 
@@ -665,6 +670,7 @@ struct associated_executor<executor_binder<T, Executor>, Executor1>
 
 #endif // !defined(GENERATING_DOCUMENTATION)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

@@ -2,7 +2,7 @@
 // coroutine.hpp
 // ~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -11,8 +11,11 @@
 #ifndef BOOST_ASIO_COROUTINE_HPP
 #define BOOST_ASIO_COROUTINE_HPP
 
+#include <boost/asio/detail/config.hpp>
+
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 class coroutine_ref;
@@ -41,7 +44,7 @@ class coroutine_ref;
  * }; @endcode
  *
  * or even bound in as a function argument using lambdas or @c bind(). The
- * important thing is that as the application maintains a copy of the object
+ * important thing is that the application maintains a copy of the object
  * for as long as the coroutine must be kept alive.
  *
  * @par Pseudo-keywords
@@ -238,6 +241,8 @@ class coroutine_ref;
  * @li @c BOOST_ASIO_CORO_REENTER instead of @c reenter
  * @li @c BOOST_ASIO_CORO_YIELD instead of @c yield
  * @li @c BOOST_ASIO_CORO_FORK instead of @c fork
+ *
+ * @sa @ref overview_coroutine "Stackless coroutines"
  */
 class coroutine
 {
@@ -287,6 +292,7 @@ private:
 };
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

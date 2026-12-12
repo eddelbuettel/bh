@@ -20,17 +20,6 @@ namespace boost {
 namespace json {
 namespace detail {
 
-inline
-bool
-ptr_in_range(
-    const char* first,
-    const char* last,
-    const char* ptr) noexcept
-{
-    return std::less<const char*>()(ptr, last) &&
-        std::greater_equal<const char*>()(ptr, first);
-}
-
 string_impl::
 string_impl() noexcept
 {
@@ -395,6 +384,7 @@ replace_unchecked(
         detail::throw_system_error( error::out_of_range, &loc );
     }
     const auto curr_data = data();
+    n1 = (std::min)(n1, curr_size - pos);
     const auto delta = (std::max)(n1, n2) -
         (std::min)(n1, n2);
     // if the size doesn't change, we don't need to
@@ -445,9 +435,9 @@ shrink_to_fit(
     auto const t = p_.t;
     if(t->size <= sbo_chars_)
     {
-        s_.k = short_string_;
         std::memcpy(
             s_.buf, data(), t->size);
+        s_.k = short_string_;
         s_.buf[sbo_chars_] =
             static_cast<char>(
                 sbo_chars_ - t->size);
@@ -468,7 +458,7 @@ shrink_to_fit(
         std::memcpy(
             tmp.data(),
             data(),
-            size());
+            size() + 1);
         destroy(sp);
         *this = tmp;
 #ifndef BOOST_NO_EXCEPTIONS

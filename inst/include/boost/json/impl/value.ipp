@@ -225,31 +225,19 @@ value(
 //
 //----------------------------------------------------------
 
-value::
-value(
-    std::initializer_list<value_ref> init,
-    storage_ptr sp)
+value::value(std::initializer_list<value_ref> init, storage_ptr sp)
 {
-    if(value_ref::maybe_object(init))
+    if( value_ref::maybe_object(init) )
     {
-        ::new(&obj_) object(
-            value_ref::make_object(
-                init, std::move(sp)));
+        ::new(&obj_) object( value_ref::make_object(init, std::move(sp)) );
+    }
+    else if( init.size() == 1 )
+    {
+        ::new(this) value( init.begin()->make_value(std::move(sp)) );
     }
     else
     {
-        if( init.size() == 1 )
-        {
-            ::new(&sca_) scalar();
-            value temp = init.begin()->make_value( std::move(sp) );
-            swap(temp);
-        }
-        else
-        {
-            ::new(&arr_) array(
-                value_ref::make_array(
-                    init, std::move(sp)));
-        }
+        ::new(&arr_) array( value_ref::make_array(init, std::move(sp)) );
     }
 }
 
@@ -531,7 +519,7 @@ value::try_at(string_view key) noexcept
     auto r = try_as_object();
     if( !r )
         return r.error();
-    return r->try_at(key);
+    return r.unsafe_value().try_at(key);
 }
 
 boost::system::result<value const&>
@@ -540,7 +528,7 @@ value::try_at(string_view key) const noexcept
     auto r = try_as_object();
     if( !r )
         return r.error();
-    return r->try_at(key);
+    return r.unsafe_value().try_at(key);
 }
 
 boost::system::result<value&>
@@ -549,7 +537,7 @@ value::try_at(std::size_t pos) noexcept
     auto r = try_as_array();
     if( !r )
         return r.error();
-    return r->try_at(pos);
+    return r.unsafe_value().try_at(pos);
 }
 
 boost::system::result<value const&>
@@ -558,7 +546,7 @@ value::try_at(std::size_t pos) const noexcept
     auto r = try_as_array();
     if( !r )
         return r.error();
-    return r->try_at(pos);
+    return r.unsafe_value().try_at(pos);
 }
 
 object const&
@@ -637,21 +625,24 @@ string&
 value::
 emplace_string() noexcept
 {
-    return *::new(&str_) string(destroy());
+    storage_ptr sp = destroy();
+    return *::new(&str_) string(sp);
 }
 
 array&
 value::
 emplace_array() noexcept
 {
-    return *::new(&arr_) array(destroy());
+    storage_ptr sp = destroy();
+    return *::new(&arr_) array(sp);
 }
 
 object&
 value::
 emplace_object() noexcept
 {
-    return *::new(&obj_) object(destroy());
+    storage_ptr sp = destroy();
+    return *::new(&obj_) object(sp);
 }
 
 void
