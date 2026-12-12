@@ -22,6 +22,7 @@
 #include <boost/intrusive/list.hpp>
 #include <boost/intrusive/set.hpp>
 #include <boost/optional.hpp>
+#include <boost/type_traits/type_with_alignment.hpp>
 #include <cctype>
 #include <cstring>
 #include <memory>
@@ -814,6 +815,9 @@ protected:
 private:
     template<class OtherAlloc>
     friend class basic_fields;
+
+    const_iterator
+    find_last(field name) const;
 
     element*
     try_create_new_element(

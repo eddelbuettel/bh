@@ -1,5 +1,5 @@
 //
-// Copyright 2013-2025 Antony Polukhin.
+// Copyright 2013-2026 Antony Polukhin.
 //
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
@@ -14,10 +14,12 @@
 #if !defined(BOOST_USE_MODULES) || defined(BOOST_TYPE_INDEX_INTERFACE_UNIT)
 
 #if !defined(BOOST_TYPE_INDEX_INTERFACE_UNIT)
+#ifndef BOOST_TYPE_INDEX_USE_STD_MODULE
 #include <string>
 #include <cstring>
 #include <type_traits>
 #include <iosfwd>               // for std::basic_ostream
+#endif
 
 #include <boost/config.hpp>
 #include <boost/container_hash/hash_fwd.hpp>
@@ -42,7 +44,7 @@ BOOST_TYPE_INDEX_BEGIN_MODULE_EXPORT
 /// class stl_type_index: public type_index_facade<stl_type_index, std::type_info> 
 /// {
 /// public:
-///     typedef std::type_info type_info_t;
+///     using type_info_t = std::type_info;
 /// private:
 ///     const type_info_t* data_;
 ///
@@ -70,7 +72,7 @@ private:
     }
     /// @endcond
 public:
-    typedef TypeInfo                                type_info_t;
+    using type_info_t = TypeInfo;
 
     /// \b Override: This function \b may be redefined in Derived class. Overrides \b must not throw.
     /// \return Name of a type. By default returns Derived::raw_name().
@@ -117,7 +119,7 @@ protected:
 
     /// \b Override: This function \b may be redefined in Derived class. Overrides \b must not throw.
     /// \return Const reference to underlying low level type_info_t.
-    inline const type_info_t& type_info() const noexcept;
+    constexpr const type_info_t& type_info() const noexcept;
 
     /// This is a factory method that is used to create instances of Derived classes.
     /// boost::typeindex::type_id() will call this method, if Derived has same type as boost::typeindex::type_index.
@@ -127,7 +129,7 @@ protected:
     /// \tparam T Type for which type_index must be created.
     /// \return type_index for type T.
     template <class T>
-    static Derived type_id() noexcept;
+    static constexpr Derived type_id() noexcept;
 
     /// This is a factory method that is used to create instances of Derived classes.
     /// boost::typeindex::type_id_with_cvr() will call this method, if Derived has same type as boost::typeindex::type_index.
@@ -137,7 +139,7 @@ protected:
     /// \tparam T Type for which type_index must be created.
     /// \return type_index for type T.
     template <class T>
-    static Derived type_id_with_cvr() noexcept;
+    static constexpr Derived type_id_with_cvr() noexcept;
 
     /// This is a factory method that is used to create instances of Derived classes.
     /// boost::typeindex::type_id_runtime(const T&) will call this method, if Derived has same type as boost::typeindex::type_index.
@@ -187,7 +189,7 @@ BOOST_CXX14_CONSTEXPR inline bool operator != (const type_index_facade<Derived, 
 
 // ######################### COMPARISONS with Derived ############################ //
 template <class Derived, class TypeInfo>
-inline bool operator == (const TypeInfo& lhs, const type_index_facade<Derived, TypeInfo>& rhs) noexcept {
+BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR bool operator == (const TypeInfo& lhs, const type_index_facade<Derived, TypeInfo>& rhs) noexcept {
     return Derived(lhs) == rhs;
 }
 
@@ -212,13 +214,13 @@ inline bool operator >= (const TypeInfo& lhs, const type_index_facade<Derived, T
 }
 
 template <class Derived, class TypeInfo>
-inline bool operator != (const TypeInfo& lhs, const type_index_facade<Derived, TypeInfo>& rhs) noexcept {
+BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR bool operator != (const TypeInfo& lhs, const type_index_facade<Derived, TypeInfo>& rhs) noexcept {
     return !(Derived(lhs) == rhs);
 }
 
 
 template <class Derived, class TypeInfo>
-inline bool operator == (const type_index_facade<Derived, TypeInfo>& lhs, const TypeInfo& rhs) noexcept {
+BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR bool operator == (const type_index_facade<Derived, TypeInfo>& lhs, const TypeInfo& rhs) noexcept {
     return lhs == Derived(rhs);
 }
 
@@ -243,7 +245,7 @@ inline bool operator >= (const type_index_facade<Derived, TypeInfo>& lhs, const 
 }
 
 template <class Derived, class TypeInfo>
-inline bool operator != (const type_index_facade<Derived, TypeInfo>& lhs, const TypeInfo& rhs) noexcept {
+BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR bool operator != (const type_index_facade<Derived, TypeInfo>& lhs, const TypeInfo& rhs) noexcept {
     return !(lhs == Derived(rhs));
 }
 
@@ -254,13 +256,19 @@ inline bool operator != (const type_index_facade<Derived, TypeInfo>& lhs, const 
 #if defined(BOOST_TYPE_INDEX_DOXYGEN_INVOKED)
 
 /// noexcept comparison operators for type_index_facade classes.
-bool operator ==, !=, <, ... (const type_index_facade& lhs, const type_index_facade& rhs) noexcept;
+constexpr bool operator==(const type_index_facade& lhs, const type_index_facade& rhs) noexcept;
+constexpr bool operator!=(const type_index_facade& lhs, const type_index_facade& rhs) noexcept;
+bool operator <, >, <=, >= (const type_index_facade& lhs, const type_index_facade& rhs) noexcept;
 
 /// noexcept comparison operators for type_index_facade and it's TypeInfo classes.
-bool operator ==, !=, <, ... (const type_index_facade& lhs, const TypeInfo& rhs) noexcept;
+constexpr bool operator==(const type_index_facade& lhs, const TypeInfo& rhs) noexcept;
+constexpr bool operator!=(const type_index_facade& lhs, const TypeInfo& rhs) noexcept;
+bool operator <, >, <=, >= (const type_index_facade& lhs, const TypeInfo& rhs) noexcept;
 
 /// noexcept comparison operators for type_index_facade's TypeInfo and type_index_facade classes.
-bool operator ==, !=, <, ... (const TypeInfo& lhs, const type_index_facade& rhs) noexcept;
+bool operator==(const TypeInfo& lhs, const type_index_facade& rhs) noexcept;
+bool operator!=(const TypeInfo& lhs, const type_index_facade& rhs) noexcept;
+bool operator <, >, <=, >= (const TypeInfo& lhs, const type_index_facade& rhs) noexcept;
 
 #endif
 

@@ -16,9 +16,10 @@
 #ifndef BOOST_GEOMETRY_INDEX_DETAIL_RTREE_NODE_VARIANT_DYNAMIC_HPP
 #define BOOST_GEOMETRY_INDEX_DETAIL_RTREE_NODE_VARIANT_DYNAMIC_HPP
 
+#include <memory>
 #include <utility>
+
 #include <boost/container/allocator_traits.hpp>
-#include <boost/container/vector.hpp>
 #include <boost/core/invoke_swap.hpp>
 #include <boost/core/pointer_traits.hpp>
 #include <boost/variant/static_visitor.hpp>
@@ -26,6 +27,7 @@
 
 #include <boost/geometry/index/detail/rtree/options.hpp>
 #include <boost/geometry/index/detail/rtree/node/concept.hpp>
+#include <boost/geometry/index/detail/rtree/node/node_elements.hpp>
 #include <boost/geometry/index/detail/rtree/node/pairs.hpp>
 #include <boost/geometry/index/detail/rtree/node/scoped_deallocator.hpp>
 
@@ -44,7 +46,7 @@ struct variant_internal_node
             typename Allocators::node_allocator_type
         >::template rebind_alloc<element_type> allocator_type;
 
-    typedef boost::container::vector<element_type, allocator_type> elements_type;
+    using elements_type = rtree::dynamic_container<element_type, allocator_type>;
 
     template <typename Al>
     inline variant_internal_node(Al const& al)
@@ -62,7 +64,7 @@ struct variant_leaf
             typename Allocators::node_allocator_type
         >::template rebind_alloc<Value> allocator_type;
 
-    typedef boost::container::vector<Value, allocator_type> elements_type;
+    using elements_type = rtree::dynamic_container<Value, allocator_type>;
 
     template <typename Al>
     inline variant_leaf(Al const& al)
@@ -234,7 +236,7 @@ struct destroy_variant_node
     {
         typedef boost::container::allocator_traits<AllocNode> Al;
 
-        Al::destroy(alloc_node, boost::addressof(*n));
+        Al::destroy(alloc_node, std::addressof(*n));
         Al::deallocate(alloc_node, n, 1);
     }
 };

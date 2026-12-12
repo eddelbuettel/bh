@@ -34,15 +34,16 @@ parts or all of their functionality.
 
 ### Coverage
 
-As of release 1.84.0-0, the following Boost libraries are included:
+As of release 1.93.0-0, the following Boost libraries are included:
 
-> accumulators algorithm align any atomic beast bimap bind circular_buffer
-> compute concept config container date_time detail dynamic_bitset exception
-> flyweight foreach functional fusion geometry graph heap icl integer
-> interprocess intrusive io iostreams iterator lambda2 math move mp11 mpl
-> multiprecision numeric pending phoenix polygon preprocessor process 
-> propery_tree qvm random range scope_exit smart_ptr sort spirit tuple 
-> type_traits typeof unordered url utility uuid
+> accumulators algorithm align any atomic beast bimap bind callable_traits 
+> circular_buffer compute concept config container date_time detail 
+> dynamic_bitset exception flyweight foreach functional fusion geometry 
+> graph heap icl integer interprocess intrusive io iostreams iterator 
+> lambda2 math move mp11 mpl multiprecision numeric pending phoenix 
+> polygon preprocessor process property_tree qvm random range scope_exit 
+> smart_ptr sort spirit stl_interfaces timer tuple type_traits typeof 
+> unordered url utility uuid
 
 ### Example
 

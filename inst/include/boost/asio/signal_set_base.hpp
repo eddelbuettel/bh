@@ -2,7 +2,7 @@
 // signal_set_base.hpp
 // ~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -22,6 +22,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 /// The signal_set_base class is used as a base for the basic_signal_set class
 /// templates so that we have a common place to define the flags enum.
@@ -29,8 +30,8 @@ class signal_set_base
 {
 public:
 # if defined(GENERATING_DOCUMENTATION)
-  /// Enumeration representing the different types of flags that may specified
-  /// when adding a signal to a set.
+  /// Enumeration representing the different types of flags that may be
+  /// specified when adding a signal to a set.
   enum flags
   {
     /// Bitmask representing no flags.
@@ -165,6 +166,7 @@ inline signal_set_base::flags_t& operator^=(
   return x;
 }
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

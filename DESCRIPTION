@@ -1,8 +1,8 @@
 Package: BH
 Type: Package
 Title: Boost C++ Header Files
-Version: 1.90.0-1
-Date: 2025-12-13
+Version: 1.93.0-0
+Date: 2026-12-12
 Authors@R: c(person("Dirk", "Eddelbuettel", role = c("aut", "cre"), email = "edd@debian.org",
                     comment = c(ORCID = "0000-0001-6419-907X")),
              person("John W.", "Emerson", role = "aut"), 
@@ -15,17 +15,17 @@ Description: Boost provides free peer-reviewed portable C++ source
  for template use among CRAN packages. By placing these libraries in 
  this package, we offer a more efficient distribution system for CRAN 
  as replication of this code in the sources of other packages is 
- avoided. As of release 1.84.0-0, the following Boost libraries are
+ avoided. As of release 1.93.0-0, the following Boost libraries are
  included: 'accumulators' 'algorithm' 'align' 'any' 'atomic' 'beast'
- 'bimap' 'bind' 'circular_buffer' 'compute' 'concept' 'config'
- 'container' 'date_time' 'detail' 'dynamic_bitset' 'exception'
- 'flyweight' 'foreach' 'functional' 'fusion' 'geometry' 'graph' 'heap'
- 'icl' 'integer' 'interprocess' 'intrusive' 'io' 'iostreams'
- 'iterator' 'lambda2' 'math' 'move' 'mp11' 'mpl' 'multiprecision'
- 'numeric' 'pending' 'phoenix' 'polygon' 'preprocessor' 'process'
- 'propery_tree' 'qvm' 'random' 'range' 'scope_exit' 'smart_ptr' 'sort'
- 'spirit' 'tuple' 'type_traits' 'typeof' 'unordered' 'url' 'utility'
- 'uuid'.
+ 'bimap' 'bind' 'callable_traits' 'circular_buffer' 'compute'
+ 'concept' 'config' 'container' 'date_time' 'detail' 'dynamic_bitset'
+ 'exception' 'flyweight' 'foreach' 'functional' 'fusion' 'geometry'
+ 'graph' 'heap' 'icl' 'integer' 'interprocess' 'intrusive' 'io'
+ 'iostreams' 'iterator' 'lambda2' 'math' 'move' 'mp11' 'mpl'
+ 'multiprecision' 'numeric' 'pending' 'phoenix' 'polygon'
+ 'preprocessor' 'process' 'property_tree' 'qvm' 'random' 'range'
+ 'scope_exit' 'smart_ptr' 'sort' 'spirit' 'stl_interfaces' 'timer'
+ 'tuple' 'type_traits' 'typeof' 'unordered' 'url' 'utility' 'uuid'.
 License: BSL-1.0
 URL: https://github.com/eddelbuettel/bh, https://dirk.eddelbuettel.com/code/bh.html
 BugReports: https://github.com/eddelbuettel/bh/issues

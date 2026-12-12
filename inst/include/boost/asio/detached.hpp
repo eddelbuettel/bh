@@ -2,7 +2,7 @@
 // detached.hpp
 // ~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -23,6 +23,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 /// A @ref completion_token type used to specify that an asynchronous operation
 /// is detached.
@@ -51,6 +52,9 @@ public:
   {
     /// Specify @c detached_t as the default completion token type.
     typedef detached_t default_completion_token_type;
+
+    /// The adapted executor type, without the default completion token.
+    typedef InnerExecutor executor_without_default;
 
     /// Construct the adapted executor from the inner executor type.
     executor_with_default(const InnerExecutor& ex) noexcept
@@ -97,6 +101,7 @@ public:
  */
 BOOST_ASIO_INLINE_VARIABLE constexpr detached_t detached;
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

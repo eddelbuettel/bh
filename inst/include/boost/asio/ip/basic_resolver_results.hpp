@@ -2,7 +2,7 @@
 // ip/basic_resolver_results.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -30,6 +30,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace ip {
 
 /// A range of entries produced by a resolver.
@@ -137,7 +138,7 @@ public:
           address_info->ai_family == BOOST_ASIO_OS_DEF(AF_INET)
             ? sizeof(boost::asio::detail::sockaddr_in4_type)
             : sizeof(boost::asio::detail::sockaddr_in6_type);
-        if (address_info->ai_addrlen >= expected_size)
+        if (static_cast<std::size_t>(address_info->ai_addrlen) >= expected_size)
         {
           using namespace std; // For memcpy.
           typename InternetProtocol::endpoint endpoint;
@@ -150,6 +151,9 @@ public:
       }
       address_info = address_info->ai_next;
     }
+
+    if (results.values_->empty())
+      results.values_.reset();
 
     return results;
   }
@@ -222,6 +226,8 @@ public:
                   pair->RemoteServiceName)),
               host_name, service_name));
       }
+      if (results.values_->empty())
+        results.values_.reset();
     }
     return results;
   }
@@ -303,6 +309,7 @@ private:
 };
 
 } // namespace ip
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

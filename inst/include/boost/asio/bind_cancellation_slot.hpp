@@ -2,7 +2,7 @@
 // bind_cancellation_slot.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -27,6 +27,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 // Helper to automatically define nested typedef result_type.
@@ -150,6 +151,10 @@ struct cancellation_slot_binder_argument_type<R(&)(A1, A2)>
 
 /// A call wrapper type to bind a cancellation slot of type @c CancellationSlot
 /// to an object of type @c T.
+/**
+ * @sa @ref overview_associators "Associators",
+ * @ref overview_token_adapters "Completion token adapters"
+ */
 template <typename T, typename CancellationSlot>
 class cancellation_slot_binder
 #if !defined(GENERATING_DOCUMENTATION)
@@ -166,7 +171,7 @@ public:
   typedef CancellationSlot cancellation_slot_type;
 
 #if defined(GENERATING_DOCUMENTATION)
-  /// The return type if a function.
+  /// The return type of a function.
   /**
    * The type of @c result_type is based on the type @c T of the wrapper's
    * target object:
@@ -187,7 +192,7 @@ public:
    * target object:
    *
    * @li if @c T is a pointer to a function type accepting a single argument,
-   * @c argument_type is a synonym for the return type of @c T;
+   * @c argument_type is a synonym for the type of that argument;
    *
    * @li if @c T is a class type with a member type @c argument_type, then @c
    * argument_type is a synonym for @c T::argument_type;
@@ -202,7 +207,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * first_argument_type is a synonym for the return type of @c T;
+   * first_argument_type is a synonym for the type of the first argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c first_argument_type is a synonym for @c T::first_argument_type;
@@ -217,7 +222,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * second_argument_type is a synonym for the return type of @c T;
+   * second_argument_type is a synonym for the type of the second argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c second_argument_type is a synonym for @c T::second_argument_type;
@@ -288,9 +293,8 @@ public:
 
   /// Move constructor.
   cancellation_slot_binder(cancellation_slot_binder&& other)
-    : slot_(static_cast<cancellation_slot_type&&>(
-          other.get_cancellation_slot())),
-      target_(static_cast<T&&>(other.get()))
+    : slot_(static_cast<CancellationSlot&&>(other.slot_)),
+      target_(static_cast<T&&>(other.target_))
   {
   }
 
@@ -614,6 +618,7 @@ struct associated_cancellation_slot<
 
 #endif // !defined(GENERATING_DOCUMENTATION)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

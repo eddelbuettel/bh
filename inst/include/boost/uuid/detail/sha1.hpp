@@ -9,6 +9,7 @@
 #include <boost/uuid/detail/endian.hpp>
 #include <boost/uuid/detail/static_assert.hpp>
 #include <boost/uuid/uuid.hpp> // for version
+#include <boost/config.hpp>
 #include <cstddef>
 #include <stdexcept>
 #include <string>
@@ -93,6 +94,11 @@ inline void sha1::process_byte(unsigned char byte)
     }
 }
 
+#if defined(BOOST_GCC) && BOOST_GCC >= 160000 && BOOST_GCC < 170000
+# pragma GCC diagnostic push
+  // # pragma GCC diagnostic ignored "-Wstringop-overflow"
+#endif
+
 inline void sha1::process_byte_impl(unsigned char byte)
 {
     block_[block_byte_index_++] = byte;
@@ -102,6 +108,10 @@ inline void sha1::process_byte_impl(unsigned char byte)
         process_block();
     }
 }
+
+#if defined(BOOST_GCC) && BOOST_GCC >= 160000 && BOOST_GCC < 170000
+# pragma GCC diagnostic pop
+#endif
 
 inline void sha1::process_block(void const* bytes_begin, void const* bytes_end)
 {
@@ -122,10 +132,10 @@ inline void sha1::process_block()
 {
     unsigned int w[80];
     for (std::size_t i=0; i<16; ++i) {
-        w[i]  = (block_[i*4 + 0] << 24);
-        w[i] |= (block_[i*4 + 1] << 16);
-        w[i] |= (block_[i*4 + 2] << 8);
-        w[i] |= (block_[i*4 + 3]);
+        w[i]  = static_cast<unsigned>(block_[i*4 + 0]) << 24;
+        w[i] |= static_cast<unsigned>(block_[i*4 + 1]) << 16;
+        w[i] |= static_cast<unsigned>(block_[i*4 + 2]) << 8;
+        w[i] |= static_cast<unsigned>(block_[i*4 + 3]);
     }
     for (std::size_t i=16; i<80; ++i) {
         w[i] = left_rotate((w[i-3] ^ w[i-8] ^ w[i-14] ^ w[i-16]), 1);

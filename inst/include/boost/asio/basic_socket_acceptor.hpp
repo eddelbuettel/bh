@@ -2,7 +2,7 @@
 // basic_socket_acceptor.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -42,6 +42,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if !defined(BOOST_ASIO_BASIC_SOCKET_ACCEPTOR_FWD_DECL)
 #define BOOST_ASIO_BASIC_SOCKET_ACCEPTOR_FWD_DECL
@@ -653,7 +654,7 @@ public:
    * operations will be cancelled immediately.
    *
    * A subsequent call to open() is required before the acceptor can again be
-   * used to again perform socket accept operations.
+   * used to perform socket accept operations.
    *
    * @throws boost::system::system_error Thrown on failure.
    */
@@ -670,7 +671,7 @@ public:
    * operations will be cancelled immediately.
    *
    * A subsequent call to open() is required before the acceptor can again be
-   * used to again perform socket accept operations.
+   * used to perform socket accept operations.
    *
    * @param ec Set to indicate what error occurred, if any.
    *
@@ -792,9 +793,9 @@ public:
    *
    * @throws boost::system::system_error Thrown on failure.
    *
-   * @sa SettableSocketOption @n
-   * boost::asio::socket_base::reuse_address
-   * boost::asio::socket_base::enable_connection_aborted
+   * @sa
+   * @li boost::asio::socket_base::reuse_address
+   * @li boost::asio::socket_base::enable_connection_aborted
    *
    * @par Example
    * Setting the SOL_SOCKET/SO_REUSEADDR option:
@@ -821,9 +822,9 @@ public:
    *
    * @param ec Set to indicate what error occurred, if any.
    *
-   * @sa SettableSocketOption @n
-   * boost::asio::socket_base::reuse_address
-   * boost::asio::socket_base::enable_connection_aborted
+   * @sa
+   * @li boost::asio::socket_base::reuse_address
+   * @li boost::asio::socket_base::enable_connection_aborted
    *
    * @par Example
    * Setting the SOL_SOCKET/SO_REUSEADDR option:
@@ -856,8 +857,8 @@ public:
    *
    * @throws boost::system::system_error Thrown on failure.
    *
-   * @sa GettableSocketOption @n
-   * boost::asio::socket_base::reuse_address
+   * @sa
+   * @li boost::asio::socket_base::reuse_address
    *
    * @par Example
    * Getting the value of the SOL_SOCKET/SO_REUSEADDR option:
@@ -886,8 +887,8 @@ public:
    *
    * @param ec Set to indicate what error occurred, if any.
    *
-   * @sa GettableSocketOption @n
-   * boost::asio::socket_base::reuse_address
+   * @sa
+   * @li boost::asio::socket_base::reuse_address
    *
    * @par Example
    * Getting the value of the SOL_SOCKET/SO_REUSEADDR option:
@@ -919,18 +920,6 @@ public:
    * @param command The IO control command to be performed on the acceptor.
    *
    * @throws boost::system::system_error Thrown on failure.
-   *
-   * @sa IoControlCommand @n
-   * boost::asio::socket_base::non_blocking_io
-   *
-   * @par Example
-   * Getting the number of bytes ready to read:
-   * @code
-   * boost::asio::ip::tcp::acceptor acceptor(my_context);
-   * ...
-   * boost::asio::ip::tcp::acceptor::non_blocking_io command(true);
-   * socket.io_control(command);
-   * @endcode
    */
   template <typename IoControlCommand>
   void io_control(IoControlCommand& command)
@@ -947,23 +936,6 @@ public:
    * @param command The IO control command to be performed on the acceptor.
    *
    * @param ec Set to indicate what error occurred, if any.
-   *
-   * @sa IoControlCommand @n
-   * boost::asio::socket_base::non_blocking_io
-   *
-   * @par Example
-   * Getting the number of bytes ready to read:
-   * @code
-   * boost::asio::ip::tcp::acceptor acceptor(my_context);
-   * ...
-   * boost::asio::ip::tcp::acceptor::non_blocking_io command(true);
-   * boost::system::error_code ec;
-   * socket.io_control(command, ec);
-   * if (ec)
-   * {
-   *   // An error occurred.
-   * }
-   * @endcode
    */
   template <typename IoControlCommand>
   BOOST_ASIO_SYNC_OP_VOID io_control(IoControlCommand& command,
@@ -1257,7 +1229,8 @@ public:
       async_initiate<WaitToken, void (boost::system::error_code)>(
         declval<initiate_async_wait>(), token, w))
   {
-    return async_initiate<WaitToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WaitToken,
+      void (boost::system::error_code)>(
         initiate_async_wait(this), token, w);
   }
 
@@ -1395,7 +1368,8 @@ public:
         declval<initiate_async_accept>(), token,
         &peer, static_cast<endpoint_type*>(0)))
   {
-    return async_initiate<AcceptToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<AcceptToken,
+      void (boost::system::error_code)>(
         initiate_async_accept(this), token,
         &peer, static_cast<endpoint_type*>(0));
   }
@@ -1522,7 +1496,8 @@ public:
       async_initiate<AcceptToken, void (boost::system::error_code)>(
         declval<initiate_async_accept>(), token, &peer, &peer_endpoint))
   {
-    return async_initiate<AcceptToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<AcceptToken,
+      void (boost::system::error_code)>(
         initiate_async_accept(this), token, &peer, &peer_endpoint);
   }
 #endif // !defined(BOOST_ASIO_NO_EXTENSIONS)
@@ -1668,7 +1643,7 @@ public:
             static_cast<typename Protocol::socket::template
               rebind_executor<executor_type>::other*>(0)))
   {
-    return async_initiate<MoveAcceptToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<MoveAcceptToken,
       void (boost::system::error_code, typename Protocol::socket::template
         rebind_executor<executor_type>::other)>(
           initiate_async_move_accept(this), token,
@@ -1925,7 +1900,7 @@ public:
               static_cast<typename Protocol::socket::template
                 rebind_executor<Executor1>::other*>(0)))
   {
-    return async_initiate<MoveAcceptToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<MoveAcceptToken,
       void (boost::system::error_code,
         typename Protocol::socket::template rebind_executor<
           Executor1>::other)>(
@@ -2018,7 +1993,7 @@ public:
               static_cast<typename Protocol::socket::template rebind_executor<
                 typename ExecutionContext::executor_type>::other*>(0)))
   {
-    return async_initiate<MoveAcceptToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<MoveAcceptToken,
       void (boost::system::error_code,
         typename Protocol::socket::template rebind_executor<
           typename ExecutionContext::executor_type>::other)>(
@@ -2185,7 +2160,7 @@ public:
             static_cast<typename Protocol::socket::template
               rebind_executor<executor_type>::other*>(0)))
   {
-    return async_initiate<MoveAcceptToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<MoveAcceptToken,
       void (boost::system::error_code, typename Protocol::socket::template
         rebind_executor<executor_type>::other)>(
           initiate_async_move_accept(this), token,
@@ -2473,7 +2448,7 @@ public:
           static_cast<typename Protocol::socket::template
             rebind_executor<Executor1>::other*>(0)))
   {
-    return async_initiate<MoveAcceptToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<MoveAcceptToken,
       void (boost::system::error_code,
         typename Protocol::socket::template rebind_executor<
           Executor1>::other)>(
@@ -2571,7 +2546,7 @@ public:
               static_cast<typename Protocol::socket::template rebind_executor<
                 typename ExecutionContext::executor_type>::other*>(0)))
   {
-    return async_initiate<MoveAcceptToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<MoveAcceptToken,
       void (boost::system::error_code,
         typename Protocol::socket::template rebind_executor<
           typename ExecutionContext::executor_type>::other)>(
@@ -2610,7 +2585,7 @@ private:
       BOOST_ASIO_WAIT_HANDLER_CHECK(WaitHandler, handler) type_check;
 
       detail::non_const_lvalue<WaitHandler> handler2(handler);
-      self_->impl_.get_service().async_wait(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_wait(
           self_->impl_.get_implementation(), w,
           handler2.value, self_->impl_.get_executor());
     }
@@ -2644,7 +2619,7 @@ private:
       BOOST_ASIO_ACCEPT_HANDLER_CHECK(AcceptHandler, handler) type_check;
 
       detail::non_const_lvalue<AcceptHandler> handler2(handler);
-      self_->impl_.get_service().async_accept(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_accept(
           self_->impl_.get_implementation(), *peer, peer_endpoint,
           handler2.value, self_->impl_.get_executor());
     }
@@ -2678,7 +2653,7 @@ private:
           MoveAcceptHandler, handler, Socket) type_check;
 
       detail::non_const_lvalue<MoveAcceptHandler> handler2(handler);
-      self_->impl_.get_service().async_move_accept(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_move_accept(
           self_->impl_.get_implementation(), peer_ex, peer_endpoint,
           handler2.value, self_->impl_.get_executor());
     }
@@ -2702,6 +2677,7 @@ private:
 #endif
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

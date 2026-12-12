@@ -2,7 +2,7 @@
 // basic_stream_file.hpp
 // ~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -32,6 +32,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if !defined(BOOST_ASIO_BASIC_STREAM_FILE_FWD_DECL)
 #define BOOST_ASIO_BASIC_STREAM_FILE_FWD_DECL
@@ -53,6 +54,8 @@ class basic_stream_file;
  *
  * @par Concepts:
  * AsyncReadStream, AsyncWriteStream, Stream, SyncReadStream, SyncWriteStream.
+ *
+ * @sa @ref overview_files "Files"
  */
 template <typename Executor>
 class basic_stream_file
@@ -84,7 +87,7 @@ public:
   /// Construct a basic_stream_file without opening it.
   /**
    * This constructor initialises a file without opening it. The file needs to
-   * be opened before data can be read from or or written to it.
+   * be opened before data can be read from or written to it.
    *
    * @param ex The I/O executor that the file will use, by default, to
    * dispatch handlers for any asynchronous operations performed on the file.
@@ -99,7 +102,7 @@ public:
   /// Construct a basic_stream_file without opening it.
   /**
    * This constructor initialises a file without opening it. The file needs to
-   * be opened before data can be read from or or written to it.
+   * be opened before data can be read from or written to it.
    *
    * @param context An execution context which provides the I/O executor that
    * the file will use, by default, to dispatch handlers for any asynchronous
@@ -529,7 +532,7 @@ public:
         void (boost::system::error_code, std::size_t)>(
           declval<initiate_async_write_some>(), token, buffers))
   {
-    return async_initiate<WriteToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WriteToken,
       void (boost::system::error_code, std::size_t)>(
         initiate_async_write_some(this), token, buffers);
   }
@@ -658,7 +661,7 @@ public:
         void (boost::system::error_code, std::size_t)>(
           declval<initiate_async_read_some>(), token, buffers))
   {
-    return async_initiate<ReadToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<ReadToken,
       void (boost::system::error_code, std::size_t)>(
         initiate_async_read_some(this), token, buffers);
   }
@@ -692,7 +695,7 @@ private:
       BOOST_ASIO_WRITE_HANDLER_CHECK(WriteHandler, handler) type_check;
 
       detail::non_const_lvalue<WriteHandler> handler2(handler);
-      self_->impl_.get_service().async_write_some(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_write_some(
           self_->impl_.get_implementation(), buffers,
           handler2.value, self_->impl_.get_executor());
     }
@@ -725,7 +728,7 @@ private:
       BOOST_ASIO_READ_HANDLER_CHECK(ReadHandler, handler) type_check;
 
       detail::non_const_lvalue<ReadHandler> handler2(handler);
-      self_->impl_.get_service().async_read_some(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_read_some(
           self_->impl_.get_implementation(), buffers,
           handler2.value, self_->impl_.get_executor());
     }
@@ -735,6 +738,7 @@ private:
   };
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

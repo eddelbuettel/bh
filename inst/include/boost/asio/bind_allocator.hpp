@@ -2,7 +2,7 @@
 // bind_allocator.hpp
 // ~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -27,6 +27,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 // Helper to automatically define nested typedef result_type.
@@ -149,6 +150,10 @@ struct allocator_binder_argument_type<R(&)(A1, A2)>
 
 /// A call wrapper type to bind an allocator of type @c Allocator
 /// to an object of type @c T.
+/**
+ * @sa @ref overview_associators "Associators",
+ * @ref overview_token_adapters "Completion token adapters"
+ */
 template <typename T, typename Allocator>
 class allocator_binder
 #if !defined(GENERATING_DOCUMENTATION)
@@ -165,7 +170,7 @@ public:
   typedef Allocator allocator_type;
 
 #if defined(GENERATING_DOCUMENTATION)
-  /// The return type if a function.
+  /// The return type of a function.
   /**
    * The type of @c result_type is based on the type @c T of the wrapper's
    * target object:
@@ -186,7 +191,7 @@ public:
    * target object:
    *
    * @li if @c T is a pointer to a function type accepting a single argument,
-   * @c argument_type is a synonym for the return type of @c T;
+   * @c argument_type is a synonym for the type of that argument;
    *
    * @li if @c T is a class type with a member type @c argument_type, then @c
    * argument_type is a synonym for @c T::argument_type;
@@ -201,7 +206,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * first_argument_type is a synonym for the return type of @c T;
+   * first_argument_type is a synonym for the type of the first argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c first_argument_type is a synonym for @c T::first_argument_type;
@@ -216,7 +221,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * second_argument_type is a synonym for the return type of @c T;
+   * second_argument_type is a synonym for the type of the second argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c second_argument_type is a synonym for @c T::second_argument_type;
@@ -284,9 +289,8 @@ public:
 
   /// Move constructor.
   allocator_binder(allocator_binder&& other)
-    : allocator_(static_cast<allocator_type&&>(
-          other.get_allocator())),
-      target_(static_cast<T&&>(other.get()))
+    : allocator_(static_cast<Allocator&&>(other.allocator_)),
+      target_(static_cast<T&&>(other.target_))
   {
   }
 
@@ -597,6 +601,7 @@ struct associated_allocator<allocator_binder<T, Allocator>, Allocator1>
 
 #endif // !defined(GENERATING_DOCUMENTATION)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

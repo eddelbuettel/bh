@@ -2,7 +2,7 @@
 // detail/reactive_socket_recv_op.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -29,6 +29,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 template <typename MutableBufferSequence>
@@ -48,7 +49,7 @@ public:
   {
   }
 
-  static status do_perform(reactor_op* base)
+  static BOOST_ASIO_ALWAYS_INLINE status do_perform(reactor_op* base)
   {
     BOOST_ASIO_ASSUME(base != 0);
     reactive_socket_recv_op_base* o(
@@ -67,7 +68,7 @@ public:
           o->ec_, o->bytes_transferred_) ? done : not_done;
 
 #if defined(BOOST_ASIO_HAS_EPOLL)
-      if (result == done)
+      if (result == done && !o->ec_)
         if ((o->state_ & socket_ops::stream_oriented) != 0)
           if (o->bytes_transferred_ <
               (((o->state_ & socket_ops::reset_edge_on_partial_read) != 0)
@@ -84,7 +85,7 @@ public:
           o->ec_, o->bytes_transferred_) ? done : not_done;
 
 #if defined(BOOST_ASIO_HAS_EPOLL)
-      if (result == done)
+      if (result == done && !o->ec_)
         if ((o->state_ & socket_ops::stream_oriented) != 0)
           if (o->bytes_transferred_ <
               (((o->state_ & socket_ops::reset_edge_on_partial_read) != 0)
@@ -135,8 +136,7 @@ public:
   }
 
   static void do_complete(void* owner, operation* base,
-      const boost::system::error_code& /*ec*/,
-      std::size_t /*bytes_transferred*/)
+      int /*error_value*/, std::size_t /*bytes_transferred*/)
   {
     // Take ownership of the handler object.
     BOOST_ASIO_ASSUME(base != 0);
@@ -211,6 +211,7 @@ private:
 };
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

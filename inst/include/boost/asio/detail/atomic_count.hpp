@@ -2,7 +2,7 @@
 // detail/atomic_count.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -21,10 +21,19 @@
 // Nothing to include.
 #else // !defined(BOOST_ASIO_HAS_THREADS)
 # include <atomic>
+# if defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+#  if defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+#   include <sanitizer/tsan_interface.h>
+#  else // defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+extern "C" void __tsan_acquire(void* addr);
+extern "C" void __tsan_release(void* addr);
+#  endif // defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+# endif // defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
 #endif // !defined(BOOST_ASIO_HAS_THREADS)
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 #if !defined(BOOST_ASIO_HAS_THREADS)
@@ -49,7 +58,11 @@ inline bool ref_count_down(atomic_count& a)
 {
   if (a.fetch_sub(1, std::memory_order_release) == 1)
   {
+#if defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+    __tsan_acquire(&a);
+#else // defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
     std::atomic_thread_fence(std::memory_order_acquire);
+#endif // defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
     return true;
   }
   return false;
@@ -68,6 +81,7 @@ inline long ref_count_read_acquire(atomic_count& a)
 #endif // !defined(BOOST_ASIO_HAS_THREADS)
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

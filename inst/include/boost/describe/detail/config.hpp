@@ -45,4 +45,37 @@
 
 #define BOOST_DESCRIBE_INLINE_CONSTEXPR BOOST_DESCRIBE_INLINE_VARIABLE BOOST_DESCRIBE_CONSTEXPR_OR_CONST
 
+#if __cplusplus >= 202002L || ( defined(_MSVC_LANG) && _MSVC_LANG >= 202002L )
+
+# define BOOST_DESCRIBE_CXX20
+
+// Clang 13.0 is needed for unevaluated lambdas
+# if defined(__clang__) && __clang_major__ < 13
+#  undef BOOST_DESCRIBE_CXX20
+# endif
+
+// Apple Clang 13.1 is Clang 13.0
+# if defined(__clang__) && defined(__apple_build_version__) && __clang_major__ == 13 && __clang_minor__ < 1
+#  undef BOOST_DESCRIBE_CXX20
+# endif
+
+# if __has_include(<version>)
+#  include <version>
+# endif
+
+#endif
+
+#if !defined(BOOST_DESCRIBE_DISABLE_REFLECTION) \
+  && defined(__cpp_impl_reflection) && __cpp_impl_reflection >= 202506L \
+  && defined(__cpp_lib_reflection) && __cpp_lib_reflection >= 202506L
+
+# define BOOST_DESCRIBE_HAS_REFLECTION
+
+#endif
+
+#if defined(BOOST_DESCRIBE_HAS_REFLECTION) && defined(__GNUC__) && __GNUC__ == 16 && __GNUC_MINOR__ < 2
+// gcc-16.1 has bugs preventing our use of reflection
+# undef BOOST_DESCRIBE_HAS_REFLECTION
+#endif
+
 #endif // #ifndef BOOST_DESCRIBE_DETAIL_CONFIG_HPP_INCLUDED

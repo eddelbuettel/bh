@@ -1,5 +1,5 @@
 //
-// Copyright 2013-2025 Antony Polukhin.
+// Copyright 2013-2026 Antony Polukhin.
 //
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
@@ -10,13 +10,15 @@
 #define BOOST_TYPE_INDEX_CTTI_TYPE_INDEX_HPP
 
 /// \file ctti_type_index.hpp
-/// \brief Contains boost::typeindex::ctti_type_index class that is constexpr if C++14 constexpr is supported by compiler.
+/// \brief Contains boost::typeindex::ctti_type_index class that is constexpr if C++14
+/// constexpr is supported by compiler.
 ///
 /// boost::typeindex::ctti_type_index class can be used as a drop-in replacement
-/// for std::type_index.
+/// for std::type_index or as a type index that works at compile time, can provide a
+/// type name at compile time.
 ///
-/// It is used in situations when typeid() method is not available or 
-/// BOOST_TYPE_INDEX_FORCE_NO_RTTI_COMPATIBILITY macro is defined.
+/// It is used as the boost::typeindex::type_index when `typeid()` is not 
+/// available or BOOST_TYPE_INDEX_FORCE_NO_RTTI_COMPATIBILITY macro is defined.
 
 #include <boost/type_index/detail/config.hpp>
 
@@ -26,8 +28,10 @@
 #include <boost/type_index/detail/compile_time_type_info.hpp>
 
 #if !defined(BOOST_TYPE_INDEX_INTERFACE_UNIT)
+#ifndef BOOST_TYPE_INDEX_USE_STD_MODULE
 #include <cstring>
 #include <type_traits>
+#endif
 
 #include <boost/container_hash/hash.hpp>
 #endif
@@ -39,6 +43,8 @@
 namespace boost { namespace typeindex {
 
 namespace detail {
+
+BOOST_TYPE_INDEX_BEGIN_MODULE_EXPORT
 
 // That's the most trickiest part of the TypeIndex library:
 //      1) we do not want to give user ability to manually construct and compare `struct-that-represents-type`
@@ -67,12 +73,36 @@ public:
     ctti_data() = delete;
     ctti_data(const ctti_data&) = delete;
     ctti_data& operator=(const ctti_data&) = delete;
+
+    /// \cond
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
+    inline const char* internal_name() const noexcept {
+        return reinterpret_cast<const char*>(this);
+    }
+#else
+    constexpr const char* internal_name() const noexcept {
+        return data_;
+    }
+
+    static constexpr ctti_data internal_make(const char* data) noexcept {
+        return ctti_data(data);
+    }
+
+private:
+    constexpr ctti_data(const char* data) noexcept : data_(data) {}
+
+    const char* const data_;
+#endif
+    /// \endcond
 };
+
+BOOST_TYPE_INDEX_END_MODULE_EXPORT
 
 } // namespace detail
 
 BOOST_TYPE_INDEX_BEGIN_MODULE_EXPORT
 
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
 /// Helper method for getting detail::ctti_data of a template parameter T.
 template <class T>
 inline const detail::ctti_data& ctti_construct() noexcept {
@@ -86,43 +116,76 @@ inline const detail::ctti_data& ctti_construct() noexcept {
     // value.
     //
     // Alignments are checked in `type_index_test_ctti_alignment.cpp` test.
-    return *reinterpret_cast<const detail::ctti_data*>(boost::detail::ctti<T>::n());
+    return *reinterpret_cast<const detail::ctti_data*>(boost::typeindex::detail::postprocessed_name<T>());
 }
+#else
+/// Helper method for getting detail::ctti_data of a template parameter T.
+template <class T>
+constexpr const detail::ctti_data& ctti_construct() noexcept {
+    static constexpr detail::ctti_data tag = detail::ctti_data::internal_make(
+        boost::typeindex::detail::postprocessed_name<T>()
+    );
+    return tag;
+}
+#endif
 
 /// \class ctti_type_index
 /// This class is a wrapper that pretends to work exactly like stl_type_index, but does
 /// not require RTTI support. \b For \b description \b of \b functions \b see type_index_facade.
 ///
-/// This class on C++14 compatible compilers has following functions marked as constexpr:
+/// This class on C++14 compatible compilers can be used at compile time and has the following
+/// functions marked as constexpr:
 ///     * default constructor
-///     * copy constructors and assignemnt operations
+///     * copy constructors and assignment operations
 ///     * class methods: name(), before(const ctti_type_index& rhs), equal(const ctti_type_index& rhs)
 ///     * static methods type_id<T>(), type_id_with_cvr<T>()
 ///     * comparison operators
 ///
-/// This class produces slightly longer type names, so consider using stl_type_index
-/// in situations when typeid() is working.
+/// Moreover, starting from C++14 the name() function always outputs the pretty_name() of a
+/// type. For example the following static assert holds:
+/// \code
+/// static_assert(
+///     boost::typeindex::ctti_type_index:::type_id<int>().name()
+///     == std::string_view{"int"}
+/// );
+/// \endcode
+///
+/// This class produces slightly longer type names in C++11 than stl_type_index, see
+/// "Code Bloat" fore more info.
 class ctti_type_index: public type_index_facade<ctti_type_index, detail::ctti_data> {
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
     const char* data_;
+
+    BOOST_CXX14_CONSTEXPR explicit ctti_type_index(const char* data) noexcept
+        : data_(data)
+    {}
+#else
+    const detail::ctti_data* data_;
+#endif
 
     inline std::size_t get_raw_name_length() const noexcept;
 
-    BOOST_CXX14_CONSTEXPR inline explicit ctti_type_index(const char* data) noexcept
-        : data_(data)
-    {}
-
 public:
-    typedef detail::ctti_data type_info_t;
+    using type_info_t = detail::ctti_data;
 
     BOOST_CXX14_CONSTEXPR inline ctti_type_index() noexcept
-        : data_(boost::detail::ctti<void>::n())
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
+        : data_(boost::typeindex::detail::postprocessed_name<void>())
+#else
+        : data_(&boost::typeindex::ctti_construct<void>())
+#endif
     {}
 
-    inline ctti_type_index(const type_info_t& data) noexcept
-        : data_(reinterpret_cast<const char*>(&data))
+    BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR ctti_type_index(const type_info_t& data) noexcept
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
+        : data_(data.internal_name())
+#else
+        : data_(&data)
+#endif
     {}
 
-    inline const type_info_t& type_info() const noexcept;
+    BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR const type_info_t& type_info() const noexcept;
+
     BOOST_CXX14_CONSTEXPR inline const char* raw_name() const noexcept;
     BOOST_CXX14_CONSTEXPR inline const char* name() const noexcept;
     inline std::string  pretty_name() const;
@@ -143,37 +206,63 @@ public:
 
 BOOST_TYPE_INDEX_END_MODULE_EXPORT
 
-
-inline const ctti_type_index::type_info_t& ctti_type_index::type_info() const noexcept {
+BOOST_TYPE_INDEX_IMPL_TYPE_INFO_CONSTEXPR const ctti_type_index::type_info_t& ctti_type_index::type_info() const noexcept {
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
     return *reinterpret_cast<const detail::ctti_data*>(data_);
+#else
+    return *data_;
+#endif
 }
 
 
 BOOST_CXX14_CONSTEXPR inline bool ctti_type_index::equal(const ctti_type_index& rhs) const noexcept {
     const char* const left = raw_name();
     const char* const right = rhs.raw_name();
-    return /*left == right ||*/ !boost::typeindex::detail::constexpr_strcmp(left, right);
+#ifdef __cpp_lib_is_constant_evaluated
+    if (!std::is_constant_evaluated()) {
+        if (left == right) {
+            return true;
+        }
+    }
+#endif
+    return !boost::typeindex::detail::constexpr_strcmp(left, right);
 }
 
 BOOST_CXX14_CONSTEXPR inline bool ctti_type_index::before(const ctti_type_index& rhs) const noexcept {
     const char* const left = raw_name();
     const char* const right = rhs.raw_name();
-    return /*left != right &&*/ boost::typeindex::detail::constexpr_strcmp(left, right) < 0;
+#ifdef __cpp_lib_is_constant_evaluated
+    if (!std::is_constant_evaluated()) {
+        if (left == right) {
+            return false;
+        }
+    }
+#endif
+    return boost::typeindex::detail::constexpr_strcmp(left, right) < 0;
 }
 
 
 template <class T>
 BOOST_CXX14_CONSTEXPR inline ctti_type_index ctti_type_index::type_id() noexcept {
-    typedef typename std::remove_reference<T>::type no_ref_t;
-    typedef typename std::remove_cv<no_ref_t>::type no_cvr_t;
-    return ctti_type_index(boost::detail::ctti<no_cvr_t>::n());
+    using no_ref_t = typename std::remove_reference<T>::type;
+    using no_cvr_t = typename std::remove_cv<no_ref_t>::type;
+
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
+    return ctti_type_index(boost::typeindex::detail::postprocessed_name<no_cvr_t>());
+#else
+    return ctti_type_index(boost::typeindex::ctti_construct<no_cvr_t>());
+#endif
 }
 
 
 
 template <class T>
 BOOST_CXX14_CONSTEXPR inline ctti_type_index ctti_type_index::type_id_with_cvr() noexcept {
-    return ctti_type_index(boost::detail::ctti<T>::n());
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
+    return ctti_type_index(boost::typeindex::detail::postprocessed_name<T>());
+#else
+    return ctti_type_index(boost::typeindex::ctti_construct<T>());
+#endif
 }
 
 
@@ -184,22 +273,33 @@ inline ctti_type_index ctti_type_index::type_id_runtime(const T& variable) noexc
 
 
 BOOST_CXX14_CONSTEXPR inline const char* ctti_type_index::raw_name() const noexcept {
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
     return data_;
+#else
+    return data_->internal_name();
+#endif
 }
 
 
 BOOST_CXX14_CONSTEXPR inline const char* ctti_type_index::name() const noexcept {
+#ifdef BOOST_TYPE_INDEX_IMPL_CTTI_DATA_VIA_CAST
     return data_;
+#else
+    return data_->internal_name();
+#endif
 }
 
 inline std::size_t ctti_type_index::get_raw_name_length() const noexcept {
-    return std::strlen(raw_name() + detail::skip().size_at_end);
+#if defined(BOOST_NO_CXX14_CONSTEXPR)
+    return detail::constexpr_significant_part_length(raw_name());
+#else
+    return std::strlen(raw_name());
+#endif
 }
 
 
 inline std::string ctti_type_index::pretty_name() const {
     std::size_t len = get_raw_name_length();
-    while (raw_name()[len - 1] == ' ') --len; // MSVC sometimes adds whitespaces
     return std::string(raw_name(), len);
 }
 

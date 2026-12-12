@@ -19,11 +19,27 @@
 // in a 128-bit int (39) so we can safely ignore
 #if defined(__GNUC__) && __GNUC__ >= 10
 #  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wstringop-overflow"
+// #  pragma GCC diagnostic ignored "-Wstringop-overflow"
 #  define BOOST_CHARCONV_STRINGOP_OVERFLOW_DISABLED
 #endif
 
 namespace boost { namespace charconv { namespace detail {
+
+#if defined(BOOST_CHARCONV_ENABLE_CUDA) && defined(__CUDACC__)
+
+__host__ __device__ constexpr char* memcpy(char* dest, const char* src, std::size_t count)
+{
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        *(dest + i) = *(src + i);
+    }
+
+    return dest;
+}
+
+#define BOOST_CHARCONV_CONSTEXPR constexpr
+
+#else
 
 #if !defined(BOOST_CHARCONV_NO_CONSTEXPR_DETECTION) && defined(BOOST_CXX14_CONSTEXPR)
 
@@ -68,6 +84,8 @@ inline void* memcpy(void* dest, const void* src, std::size_t count)
 }
 
 #endif
+
+#endif // NVCC
 
 }}} // Namespace boost::charconv::detail
 

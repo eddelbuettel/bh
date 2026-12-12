@@ -2,7 +2,7 @@
 // impl/system_executor.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -15,6 +15,7 @@
 # pragma once
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
+#include <boost/asio/detail/executor_function.hpp>
 #include <boost/asio/detail/executor_op.hpp>
 #include <boost/asio/detail/global.hpp>
 #include <boost/asio/detail/type_traits.hpp>
@@ -24,6 +25,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 template <typename Blocking, typename Relationship, typename Allocator>
 inline system_context&
@@ -118,6 +120,29 @@ void basic_system_executor<Blocking, Relationship, Allocator>::do_execute(
   p.v = p.p = 0;
 }
 
+template <typename Blocking, typename Relationship, typename Allocator>
+void basic_system_executor<Blocking, Relationship, Allocator>::do_execute(
+    detail::executor_function&& f, execution::blocking_t::never_t) const
+{
+  system_context& ctx = detail::global<system_context>();
+
+  bool is_continuation =
+    is_same<Relationship, execution::relationship_t::continuation_t>::value;
+
+  if (is_continuation)
+  {
+    BOOST_ASIO_HANDLER_CREATION((ctx, *f.get(),
+          "system_executor", &ctx, 0, "execute(blk=never,rel=cont)"));
+  }
+  else
+  {
+    BOOST_ASIO_HANDLER_CREATION((ctx, *f.get(),
+          "system_executor", &ctx, 0, "execute(blk=never,rel=fork)"));
+  }
+
+  ctx.scheduler_.post_immediate_completion(f.release(), is_continuation);
+}
+
 #if !defined(BOOST_ASIO_NO_TS_EXECUTORS)
 template <typename Blocking, typename Relationship, typename Allocator>
 inline system_context& basic_system_executor<
@@ -173,6 +198,7 @@ void basic_system_executor<Blocking, Relationship, Allocator>::defer(
 }
 #endif // !defined(BOOST_ASIO_NO_TS_EXECUTORS)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

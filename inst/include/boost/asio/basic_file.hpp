@@ -2,7 +2,7 @@
 // basic_file.hpp
 // ~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -44,6 +44,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 #if !defined(BOOST_ASIO_BASIC_FILE_FWD_DECL)
 #define BOOST_ASIO_BASIC_FILE_FWD_DECL
@@ -854,7 +855,7 @@ public:
   /// Synchronise the file to disk.
   /**
    * This function synchronises the file data and metadata to disk. Note that
-   * the semantics of this synchronisation vary between operation systems.
+   * the semantics of this synchronisation vary between operating systems.
    *
    * @throws boost::system::system_error Thrown on failure.
    */
@@ -868,7 +869,7 @@ public:
   /// Synchronise the file to disk.
   /**
    * This function synchronises the file data and metadata to disk. Note that
-   * the semantics of this synchronisation vary between operation systems.
+   * the semantics of this synchronisation vary between operating systems.
    *
    * @param ec Set to indicate what error occurred, if any.
    */
@@ -881,7 +882,7 @@ public:
   /// Synchronise the file data to disk.
   /**
    * This function synchronises the file data to disk. Note that the semantics
-   * of this synchronisation vary between operation systems.
+   * of this synchronisation vary between operating systems.
    *
    * @throws boost::system::system_error Thrown on failure.
    */
@@ -895,7 +896,7 @@ public:
   /// Synchronise the file data to disk.
   /**
    * This function synchronises the file data to disk. Note that the semantics
-   * of this synchronisation vary between operation systems.
+   * of this synchronisation vary between operating systems.
    *
    * @param ec Set to indicate what error occurred, if any.
    */
@@ -927,6 +928,7 @@ private:
   basic_file& operator=(const basic_file&) = delete;
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

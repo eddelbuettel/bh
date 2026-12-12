@@ -2,7 +2,7 @@
 // basic_writable_pipe.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -43,6 +43,16 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
+
+#if !defined(BOOST_ASIO_BASIC_WRITABLE_PIPE_FWD_DECL)
+#define BOOST_ASIO_BASIC_WRITABLE_PIPE_FWD_DECL
+
+// Forward declaration with defaulted arguments.
+template <typename Executor = any_io_executor>
+class basic_writable_pipe;
+
+#endif // !defined(BOOST_ASIO_BASIC_WRITABLE_PIPE_FWD_DECL)
 
 /// Provides pipe functionality.
 /**
@@ -52,8 +62,10 @@ namespace asio {
  * @par Thread Safety
  * @e Distinct @e objects: Safe.@n
  * @e Shared @e objects: Unsafe.
+ *
+ * @sa @ref overview_pipes "Pipes"
  */
-template <typename Executor = any_io_executor>
+template <typename Executor>
 class basic_writable_pipe
 {
 private:
@@ -561,7 +573,7 @@ public:
         void (boost::system::error_code, std::size_t)>(
           declval<initiate_async_write_some>(), token, buffers))
   {
-    return async_initiate<WriteToken,
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WriteToken,
       void (boost::system::error_code, std::size_t)>(
         initiate_async_write_some(this), token, buffers);
   }
@@ -595,7 +607,7 @@ private:
       BOOST_ASIO_WRITE_HANDLER_CHECK(WriteHandler, handler) type_check;
 
       detail::non_const_lvalue<WriteHandler> handler2(handler);
-      self_->impl_.get_service().async_write_some(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_write_some(
           self_->impl_.get_implementation(), buffers,
           handler2.value, self_->impl_.get_executor());
     }
@@ -613,6 +625,7 @@ private:
 #endif
 };
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

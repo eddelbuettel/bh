@@ -2,7 +2,7 @@
 // impl/src.hpp
 // ~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -23,28 +23,31 @@
 #include <boost/asio/impl/any_io_executor.ipp>
 #include <boost/asio/impl/awaitable.ipp>
 #include <boost/asio/impl/cancellation_signal.ipp>
+#include <boost/asio/impl/channel_error.ipp>
 #include <boost/asio/impl/config.ipp>
 #include <boost/asio/impl/connect_pipe.ipp>
 #include <boost/asio/impl/error.ipp>
 #include <boost/asio/impl/execution_context.ipp>
-#include <boost/asio/impl/executor.ipp>
 #include <boost/asio/impl/io_context.ipp>
-#include <boost/asio/impl/multiple_exceptions.ipp>
 #include <boost/asio/impl/serial_port_base.ipp>
 #include <boost/asio/impl/system_context.ipp>
 #include <boost/asio/impl/thread_pool.ipp>
+#include <boost/asio/impl/trampoline.ipp>
+#include <boost/asio/detail/impl/asm_fiber.ipp>
 #include <boost/asio/detail/impl/buffer_sequence_adapter.ipp>
+#include <boost/asio/detail/impl/default_stack_allocator.ipp>
 #include <boost/asio/detail/impl/descriptor_ops.ipp>
 #include <boost/asio/detail/impl/dev_poll_reactor.ipp>
 #include <boost/asio/detail/impl/epoll_reactor.ipp>
 #include <boost/asio/detail/impl/eventfd_select_interrupter.ipp>
-#include <boost/asio/detail/impl/handler_tracking.ipp>
 #include <boost/asio/detail/impl/io_uring_descriptor_service.ipp>
 #include <boost/asio/detail/impl/io_uring_file_service.ipp>
 #include <boost/asio/detail/impl/io_uring_socket_service_base.ipp>
 #include <boost/asio/detail/impl/io_uring_service.ipp>
 #include <boost/asio/detail/impl/kqueue_reactor.ipp>
 #include <boost/asio/detail/impl/null_event.ipp>
+#include <boost/asio/detail/impl/perfetto_handler_tracking.ipp>
+#include <boost/asio/detail/impl/perfetto_writer.ipp>
 #include <boost/asio/detail/impl/pipe_select_interrupter.ipp>
 #include <boost/asio/detail/impl/posix_event.ipp>
 #include <boost/asio/detail/impl/posix_mutex.ipp>
@@ -61,6 +64,8 @@
 #include <boost/asio/detail/impl/signal_set_service.ipp>
 #include <boost/asio/detail/impl/socket_ops.ipp>
 #include <boost/asio/detail/impl/socket_select_interrupter.ipp>
+#include <boost/asio/detail/impl/spin_reactor.ipp>
+#include <boost/asio/detail/impl/stderr_handler_tracking.ipp>
 #include <boost/asio/detail/impl/strand_executor_service.ipp>
 #include <boost/asio/detail/impl/strand_service.ipp>
 #include <boost/asio/detail/impl/thread_context.ipp>
@@ -72,7 +77,7 @@
 #include <boost/asio/detail/impl/win_iocp_serial_port_service.ipp>
 #include <boost/asio/detail/impl/win_iocp_socket_service_base.ipp>
 #include <boost/asio/detail/impl/win_event.ipp>
-#include <boost/asio/detail/impl/win_mutex.ipp>
+#include <boost/asio/detail/impl/win_critsec_mutex.ipp>
 #include <boost/asio/detail/impl/win_object_handle_service.ipp>
 #include <boost/asio/detail/impl/win_static_mutex.ipp>
 #include <boost/asio/detail/impl/win_thread.ipp>
@@ -80,8 +85,6 @@
 #include <boost/asio/detail/impl/winrt_ssocket_service_base.ipp>
 #include <boost/asio/detail/impl/winrt_timer_scheduler.ipp>
 #include <boost/asio/detail/impl/winsock_init.ipp>
-#include <boost/asio/execution/impl/bad_executor.ipp>
-#include <boost/asio/experimental/impl/channel_error.ipp>
 #include <boost/asio/generic/detail/impl/endpoint.ipp>
 #include <boost/asio/ip/impl/address.ipp>
 #include <boost/asio/ip/impl/address_v4.ipp>

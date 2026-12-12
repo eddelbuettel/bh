@@ -1,8 +1,8 @@
 //
 // detail/completion_message.hpp
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -24,6 +24,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 template <typename Signature>
@@ -42,13 +43,21 @@ public:
   {
     static_cast<Handler&&>(handler)();
   }
+
+  template <typename Handler>
+  void peek(Handler& handler) const
+  {
+    static_cast<Handler&&>(handler)();
+  }
 };
 
 template <typename R, typename Arg0>
 class completion_message<R(Arg0)>
 {
 public:
-  template <typename T0>
+  template <typename T0,
+      typename = enable_if_t<
+        is_constructible<decay_t<Arg0>, T0>::value>>
   completion_message(int, T0&& t0)
     : arg0_(static_cast<T0&&>(t0))
   {
@@ -61,6 +70,12 @@ public:
         static_cast<arg0_type&&>(arg0_));
   }
 
+  template <typename Handler>
+  void peek(Handler& handler) const
+  {
+    static_cast<Handler&&>(handler)(arg0_);
+  }
+
 private:
   typedef decay_t<Arg0> arg0_type;
   arg0_type arg0_;
@@ -70,7 +85,10 @@ template <typename R, typename Arg0, typename Arg1>
 class completion_message<R(Arg0, Arg1)>
 {
 public:
-  template <typename T0, typename T1>
+  template <typename T0, typename T1,
+      typename = enable_if_t<
+        is_constructible<decay_t<Arg0>, T0>::value
+          && is_constructible<decay_t<Arg1>, T1>::value>>
   completion_message(int, T0&& t0, T1&& t1)
     : arg0_(static_cast<T0&&>(t0)),
       arg1_(static_cast<T1&&>(t1))
@@ -85,6 +103,12 @@ public:
         static_cast<arg1_type&&>(arg1_));
   }
 
+  template <typename Handler>
+  void peek(Handler& handler) const
+  {
+    static_cast<Handler&&>(handler)(arg0_, arg1_);
+  }
+
 private:
   typedef decay_t<Arg0> arg0_type;
   arg0_type arg0_;
@@ -96,7 +120,9 @@ template <typename R, typename... Args>
 class completion_message<R(Args...)>
 {
 public:
-  template <typename... T>
+  template <typename... T,
+      typename = enable_if_t<
+        is_constructible<std::tuple<decay_t<Args>...>, T&&...>::value>>
   completion_message(int, T&&... t)
     : args_(static_cast<T&&>(t)...)
   {
@@ -108,6 +134,12 @@ public:
     this->do_receive(h, boost::asio::detail::index_sequence_for<Args...>());
   }
 
+  template <typename Handler>
+  void peek(Handler& h) const
+  {
+    this->do_peek(h, boost::asio::detail::index_sequence_for<Args...>());
+  }
+
 private:
   template <typename Handler, std::size_t... I>
   void do_receive(Handler& h, boost::asio::detail::index_sequence<I...>)
@@ -116,11 +148,18 @@ private:
         std::get<I>(static_cast<args_type&&>(args_))...);
   }
 
+  template <typename Handler, std::size_t... I>
+  void do_peek(Handler& h, boost::asio::detail::index_sequence<I...>) const
+  {
+    static_cast<Handler&&>(h)(std::get<I>(args_)...);
+  }
+
   typedef std::tuple<decay_t<Args>...> args_type;
   args_type args_;
 };
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

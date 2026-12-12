@@ -1,9 +1,9 @@
-//           Copyright Maksym Zhelyenzyakov 2025-2026.
+//           Copyright Maksym Zhelyeznyakov 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //      (See accompanying file LICENSE_1_0.txt or copy at
 //           https://www.boost.org/LICENSE_1_0.txt)
-#ifndef BOOST_MATH_DIFFERENTIATION_AUTODIFF_HPP
-#define BOOST_MATH_DIFFERENTIATION_AUTODIFF_HPP
+#ifndef BOOST_MATH_DIFFERENTIATION_AUTODIFF_REVERSE_HPP
+#define BOOST_MATH_DIFFERENTIATION_AUTODIFF_REVERSE_HPP
 
 #include <boost/math/constants/constants.hpp>
 
@@ -23,7 +23,7 @@
 #include <boost/math/differentiation/detail/reverse_mode_autodiff_stl_no_et.hpp>
 #endif
 
-#include <boost/math/differentiation/detail/reverse_mode_autodiff_comp_ops_overloads.hpp>
+#include <boost/math/differentiation/detail/reverse_mode_autodiff_comparison_op_ovld.hpp>
 #include <boost/math/differentiation/detail/reverse_mode_autodiff_erf_overloads.hpp>
 #include <boost/math/differentiation/detail/reverse_mode_autodiff_expression_template_base.hpp>
 #include <boost/math/differentiation/detail/reverse_mode_autodiff_memory_management.hpp>
@@ -38,14 +38,15 @@
 #include <boost/math/special_functions/trunc.hpp>
 #include <boost/math/tools/config.hpp>
 #include <boost/math/tools/promotion.hpp>
+#ifndef BOOST_MATH_BUILD_MODULE
 #include <cstddef>
 #include <iostream>
 #include <type_traits>
 #include <vector>
+#endif
 #define BOOST_MATH_BUFFER_SIZE 65536
 
-namespace boost {
-namespace math {
+BOOST_MATH_NAMESPACE_BEGIN
 namespace differentiation {
 namespace reverse_mode {
 
@@ -307,7 +308,7 @@ public:
         if (!n_) // leaf node
             return;
 
-        using boost::math::differentiation::reverse_mode::fabs;
+        using BOOST_MATH_NAMESPACE::differentiation::reverse_mode::fabs;
         using std::fabs;
         if (!adjoint_ || fabs(*adjoint_) < 2 * std::numeric_limits<RealType>::epsilon())
             return;
@@ -580,6 +581,8 @@ public:
         }
         it->backward();
     }
+
+    void set_item(RealType value) { value_ = inner_t(value); }
 };
 
 template<typename RealType, size_t DerivativeOrder>
@@ -608,6 +611,15 @@ rvar<RealType, DerivativeOrder> make_rvar(const expression<RealType, DerivativeO
 {
     static_assert(DerivativeOrder > 0, "rvar order must be >= 1");
     return rvar<RealType, DerivativeOrder>(expr);
+}
+
+// The value is a*b + c rounded twice, not once; the derivatives are exact either way.
+template<typename RealType, size_t DerivativeOrder, typename A, typename B, typename C>
+rvar<RealType, DerivativeOrder> fma(const expression<RealType, DerivativeOrder, A> &a,
+                                    const expression<RealType, DerivativeOrder, B> &b,
+                                    const expression<RealType, DerivativeOrder, C> &c)
+{
+    return a * b + c;
 }
 
 namespace detail {
@@ -795,14 +807,13 @@ auto grad_nd(ftype &f, First first, Other... other)
 }
 } // namespace reverse_mode
 } // namespace differentiation
-} // namespace math
-} // namespace boost
+BOOST_MATH_NAMESPACE_END
 namespace std {
 
 // copied from forward mode
 template<typename RealType, size_t DerivativeOrder>
-class numeric_limits<boost::math::differentiation::reverse_mode::rvar<RealType, DerivativeOrder>>
-    : public numeric_limits<typename boost::math::differentiation::reverse_mode::
+class numeric_limits<BOOST_MATH_NAMESPACE::differentiation::reverse_mode::rvar<RealType, DerivativeOrder>>
+    : public numeric_limits<typename BOOST_MATH_NAMESPACE::differentiation::reverse_mode::
                                 rvar<RealType, DerivativeOrder>::value_type>
 {};
 } // namespace std

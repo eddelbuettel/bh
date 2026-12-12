@@ -2,7 +2,7 @@
 // ip/address_v6.hpp
 // ~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -34,6 +34,7 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace ip {
 
 template <typename> class basic_address_iterator;
@@ -56,7 +57,7 @@ public:
   /// The type used to represent an address as an array of bytes.
   /**
    * @note This type is defined in terms of the C++0x template @c std::array
-   * when it is available. Otherwise, it uses @c boost:array.
+   * when it is available. Otherwise, it uses @c boost::array.
    */
 #if defined(GENERATING_DOCUMENTATION)
   typedef array<unsigned char, 16> bytes_type;
@@ -159,7 +160,7 @@ public:
   /// Determine whether the address is a node-local multicast address.
   BOOST_ASIO_DECL bool is_multicast_node_local() const noexcept;
 
-  /// Determine whether the address is a org-local multicast address.
+  /// Determine whether the address is an org-local multicast address.
   BOOST_ASIO_DECL bool is_multicast_org_local() const noexcept;
 
   /// Determine whether the address is a site-local multicast address.
@@ -203,7 +204,7 @@ public:
 
   /// Obtain an address object that represents any address.
   /**
-   * This functions returns an address that represents the "any" address
+   * This function returns an address that represents the "any" address
    * <tt>::</tt>.
    *
    * @returns A default-constructed @c address_v6 object.
@@ -253,7 +254,7 @@ BOOST_ASIO_DECL address_v6 make_address_v6(const char* str);
 BOOST_ASIO_DECL address_v6 make_address_v6(const char* str,
     boost::system::error_code& ec) noexcept;
 
-/// Createan IPv6 address from an IP address string.
+/// Create an IPv6 address from an IP address string.
 /**
  * @relates address_v6
  */
@@ -289,7 +290,7 @@ BOOST_ASIO_DECL address_v6 make_address_v6(string_view str,
 /// addresses.
 enum v4_mapped_t { v4_mapped };
 
-/// Create an IPv4 address from a IPv4-mapped IPv6 address.
+/// Create an IPv4 address from an IPv4-mapped IPv6 address.
 /**
  * @relates address_v4
  */
@@ -324,6 +325,7 @@ std::basic_ostream<Elem, Traits>& operator<<(
 #endif // !defined(BOOST_ASIO_NO_IOSTREAM)
 
 } // namespace ip
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

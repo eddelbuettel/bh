@@ -27,6 +27,15 @@ class string;
 
 namespace detail {
 
+inline
+bool
+ptr_in_range(char const* first, char const* last, char const* ptr) noexcept
+{
+    return std::less<char const*>()(ptr, last) &&
+        std::greater_equal<char const*>()(ptr, first);
+}
+
+
 class string_impl
 {
     struct table
@@ -258,7 +267,7 @@ public:
             // kind increases the cost of the destructor.
             // This function should be skipped when using
             // monotonic_resource.
-            sp->deallocate(k_.s, k_.n + 1);
+            sp->deallocate(k_.s, k_.n + 1, alignof(char));
         }
     }
 

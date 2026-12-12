@@ -2,7 +2,7 @@
 // detail/handler_alloc_helpers.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -28,7 +28,7 @@
     Handler* h; \
     op* v; \
     op* p; \
-    ~ptr() \
+    BOOST_ASIO_ALWAYS_INLINE ~ptr() \
     { \
       reset(); \
     } \
@@ -44,7 +44,7 @@
                 ::boost::asio::get_associated_allocator(handler))); \
       return a.allocate(1); \
     } \
-    void reset() \
+    BOOST_ASIO_ALWAYS_INLINE void reset() \
     { \
       if (p) \
       { \
@@ -79,7 +79,7 @@
     const Alloc* a; \
     void* v; \
     op* p; \
-    ~ptr() \
+    BOOST_ASIO_ALWAYS_INLINE ~ptr() \
     { \
       reset(); \
     } \
@@ -92,7 +92,7 @@
               Alloc, purpose>::get(a)); \
       return a1.allocate(1); \
     } \
-    void reset() \
+    BOOST_ASIO_ALWAYS_INLINE void reset() \
     { \
       if (p) \
       { \

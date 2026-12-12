@@ -2,7 +2,7 @@
 // detail/strand_executor_service.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -17,11 +17,13 @@
 
 #include <boost/asio/detail/config.hpp>
 #include <boost/asio/detail/atomic_count.hpp>
+#include <boost/asio/detail/call_stack.hpp>
 #include <boost/asio/detail/executor_op.hpp>
 #include <boost/asio/detail/memory.hpp>
 #include <boost/asio/detail/mutex.hpp>
 #include <boost/asio/detail/op_queue.hpp>
-#include <boost/asio/detail/scheduler_operation.hpp>
+#include <boost/asio/detail/operation.hpp>
+#include <boost/asio/detail/slim_mutex.hpp>
 #include <boost/asio/detail/type_traits.hpp>
 #include <boost/asio/execution.hpp>
 #include <boost/asio/execution_context.hpp>
@@ -30,7 +32,10 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
+
+class executor_function;
 
 // Default service implementation for a strand.
 class strand_executor_service
@@ -47,7 +52,34 @@ public:
     friend class strand_executor_service;
 
     // Mutex to protect access to internal data.
+#if defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT) \
+  || defined(BOOST_ASIO_HAS_FUTEX)
+    slim_mutex mutex_;
+
+    void lock_mutex()
+    {
+      mutex_.lock();
+    }
+
+    void unlock_mutex()
+    {
+      mutex_.unlock();
+    }
+#else // defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+      //   || defined(BOOST_ASIO_HAS_FUTEX)
     mutex* mutex_;
+
+    void lock_mutex()
+    {
+      mutex_->lock();
+    }
+
+    void unlock_mutex()
+    {
+      mutex_->unlock();
+    }
+#endif // defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+       //   || defined(BOOST_ASIO_HAS_FUTEX)
 
     // Indicates whether the strand is currently "locked" by a handler. This
     // means that there is a handler upcall in progress, or that the strand
@@ -61,12 +93,12 @@ public:
     // The handlers that are waiting on the strand but should not be run until
     // after the next time the strand is scheduled. This queue must only be
     // modified while the mutex is locked.
-    op_queue<scheduler_operation> waiting_queue_;
+    op_queue<operation> waiting_queue_;
 
     // The handlers that are ready to be run. Logically speaking, these are the
     // handlers that hold the strand's lock. The ready queue is only modified
     // from within the strand and so may be accessed without locking the mutex.
-    op_queue<scheduler_operation> ready_queue_;
+    op_queue<operation> ready_queue_;
 
     // Pointers to adjacent handle implementations in linked list.
     strand_impl* next_;
@@ -129,23 +161,30 @@ private:
 
   // Adds a function to the strand. Returns true if it acquires the lock.
   BOOST_ASIO_DECL static bool enqueue(const implementation_type& impl,
-      scheduler_operation* op);
+      operation* op);
 
   // Transfers waiting handlers to the ready queue. Returns true if one or more
   // handlers were transferred.
   BOOST_ASIO_DECL static bool push_waiting_to_ready(implementation_type& impl);
 
   // Invokes all ready-to-run handlers.
-  BOOST_ASIO_DECL static void run_ready_handlers(implementation_type& impl);
+  BOOST_ASIO_DECL void run_ready_handlers(implementation_type& impl);
 
   // Helper function to request invocation of the given function.
   template <typename Executor, typename Function, typename Allocator>
   static void do_execute(const implementation_type& impl, Executor& ex,
       Function&& function, const Allocator& a);
 
+  // Helper function to request invocation of a type-erased function.
+  template <typename Executor, typename Allocator>
+  static void do_execute(const implementation_type& impl, Executor& ex,
+      executor_function&& function, const Allocator& a);
+
   // Mutex to protect access to the service-wide state.
   mutex mutex_;
 
+#if !defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT) \
+  && !defined(BOOST_ASIO_HAS_FUTEX)
   // Number of mutexes shared between all strand objects.
   enum { num_mutexes = 193 };
 
@@ -155,12 +194,15 @@ private:
   // Extra value used when hashing to prevent recycled memory locations from
   // getting the same mutex.
   std::size_t salt_;
+#endif // !defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+       //   && !defined(BOOST_ASIO_HAS_FUTEX)
 
   // The head of a linked list of all implementations.
   strand_impl* impl_list_;
 };
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

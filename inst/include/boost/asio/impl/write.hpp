@@ -2,7 +2,7 @@
 // impl/write.hpp
 // ~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -28,11 +28,13 @@
 #include <boost/asio/detail/handler_type_requirements.hpp>
 #include <boost/asio/detail/non_const_lvalue.hpp>
 #include <boost/asio/detail/throw_error.hpp>
+#include <boost/asio/error.hpp>
 
 #include <boost/asio/detail/push_options.hpp>
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 
 namespace detail
 {
@@ -42,7 +44,7 @@ namespace detail
       const ConstBufferSequence& buffers, const ConstBufferIterator&,
       CompletionCondition completion_condition, boost::system::error_code& ec)
   {
-    ec = boost::system::error_code();
+    boost::asio::error::clear(ec);
     boost::asio::detail::consuming_buffers<const_buffer,
         ConstBufferSequence, ConstBufferIterator> tmp(buffers);
     while (!tmp.empty())
@@ -326,27 +328,11 @@ namespace detail
     {
     }
 
-    write_op(const write_op& other)
-      : base_from_cancellation_state<WriteHandler>(other),
-        base_from_completion_cond<CompletionCondition>(other),
-        stream_(other.stream_),
-        buffers_(other.buffers_),
-        start_(other.start_),
-        handler_(other.handler_)
-    {
-    }
+    write_op(const write_op& other) = default;
+    write_op(write_op&& other) = default;
 
-    write_op(write_op&& other)
-      : base_from_cancellation_state<WriteHandler>(
-          static_cast<base_from_cancellation_state<WriteHandler>&&>(other)),
-        base_from_completion_cond<CompletionCondition>(
-          static_cast<base_from_completion_cond<CompletionCondition>&&>(other)),
-        stream_(other.stream_),
-        buffers_(static_cast<buffers_type&&>(other.buffers_)),
-        start_(other.start_),
-        handler_(static_cast<WriteHandler&&>(other.handler_))
-    {
-    }
+    write_op& operator=(const write_op&) = delete;
+    write_op& operator=(write_op&&) = delete;
 
     void operator()(boost::system::error_code ec,
         std::size_t bytes_transferred, int start = 0)
@@ -377,7 +363,7 @@ namespace detail
           }
         }
 
-        static_cast<WriteHandler&&>(handler_)(
+        BOOST_ASIO_INVOKE_INLINE static_cast<WriteHandler&&>(handler_)(
             static_cast<const boost::system::error_code&>(ec),
             static_cast<const std::size_t&>(buffers_.total_consumed()));
       }
@@ -401,7 +387,7 @@ namespace detail
         CompletionCondition, WriteHandler>* this_handler)
   {
     return this_handler->start_ == 0 ? true
-      : boost_asio_handler_cont_helpers::is_continuation(
+      : BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
           this_handler->handler_);
   }
 
@@ -508,23 +494,11 @@ namespace detail
     {
     }
 
-    write_dynbuf_v1_op(const write_dynbuf_v1_op& other)
-      : stream_(other.stream_),
-        buffers_(other.buffers_),
-        completion_condition_(other.completion_condition_),
-        handler_(other.handler_)
-    {
-    }
+    write_dynbuf_v1_op(const write_dynbuf_v1_op& other) = default;
+    write_dynbuf_v1_op(write_dynbuf_v1_op&& other) = default;
 
-    write_dynbuf_v1_op(write_dynbuf_v1_op&& other)
-      : stream_(other.stream_),
-        buffers_(static_cast<DynamicBuffer_v1&&>(other.buffers_)),
-        completion_condition_(
-          static_cast<CompletionCondition&&>(
-            other.completion_condition_)),
-        handler_(static_cast<WriteHandler&&>(other.handler_))
-    {
-    }
+    write_dynbuf_v1_op& operator=(const write_dynbuf_v1_op&) = delete;
+    write_dynbuf_v1_op& operator=(write_dynbuf_v1_op&&) = delete;
 
     void operator()(const boost::system::error_code& ec,
         std::size_t bytes_transferred, int start = 0)
@@ -555,7 +529,7 @@ namespace detail
       write_dynbuf_v1_op<AsyncWriteStream, DynamicBuffer_v1,
         CompletionCondition, WriteHandler>* this_handler)
   {
-    return boost_asio_handler_cont_helpers::is_continuation(
+    return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
         this_handler->handler_);
   }
 
@@ -652,23 +626,11 @@ namespace detail
     {
     }
 
-    write_dynbuf_v2_op(const write_dynbuf_v2_op& other)
-      : stream_(other.stream_),
-        buffers_(other.buffers_),
-        completion_condition_(other.completion_condition_),
-        handler_(other.handler_)
-    {
-    }
+    write_dynbuf_v2_op(const write_dynbuf_v2_op& other) = default;
+    write_dynbuf_v2_op(write_dynbuf_v2_op&& other) = default;
 
-    write_dynbuf_v2_op(write_dynbuf_v2_op&& other)
-      : stream_(other.stream_),
-        buffers_(static_cast<DynamicBuffer_v2&&>(other.buffers_)),
-        completion_condition_(
-          static_cast<CompletionCondition&&>(
-            other.completion_condition_)),
-        handler_(static_cast<WriteHandler&&>(other.handler_))
-    {
-    }
+    write_dynbuf_v2_op& operator=(const write_dynbuf_v2_op&) = delete;
+    write_dynbuf_v2_op& operator=(write_dynbuf_v2_op&&) = delete;
 
     void operator()(const boost::system::error_code& ec,
         std::size_t bytes_transferred, int start = 0)
@@ -699,7 +661,7 @@ namespace detail
       write_dynbuf_v2_op<AsyncWriteStream, DynamicBuffer_v2,
         CompletionCondition, WriteHandler>* this_handler)
   {
-    return boost_asio_handler_cont_helpers::is_continuation(
+    return BOOST_ASIO_VERSIONED_NAME(handler_cont_helpers)::is_continuation(
         this_handler->handler_);
   }
 
@@ -774,6 +736,7 @@ struct associator<Associator,
 
 #endif // !defined(GENERATING_DOCUMENTATION)
 
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

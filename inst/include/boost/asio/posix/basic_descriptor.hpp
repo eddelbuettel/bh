@@ -2,7 +2,7 @@
 // posix/basic_descriptor.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -41,7 +41,17 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace posix {
+
+#if !defined(BOOST_ASIO_POSIX_BASIC_DESCRIPTOR_FWD_DECL)
+#define BOOST_ASIO_POSIX_BASIC_DESCRIPTOR_FWD_DECL
+
+// Forward declaration with defaulted arguments.
+template <typename Executor = any_io_executor>
+class basic_descriptor;
+
+#endif // !defined(BOOST_ASIO_POSIX_BASIC_DESCRIPTOR_FWD_DECL)
 
 /// Provides POSIX descriptor functionality.
 /**
@@ -52,7 +62,7 @@ namespace posix {
  * @e Distinct @e objects: Safe.@n
  * @e Shared @e objects: Unsafe.
  */
-template <typename Executor = any_io_executor>
+template <typename Executor>
 class basic_descriptor
   : public descriptor_base
 {
@@ -413,9 +423,8 @@ public:
    *
    * @throws boost::system::system_error Thrown on failure.
    *
-   * @sa IoControlCommand @n
-   * boost::asio::posix::descriptor_base::bytes_readable @n
-   * boost::asio::posix::descriptor_base::non_blocking_io
+   * @sa
+   * @li boost::asio::posix::descriptor_base::bytes_readable
    *
    * @par Example
    * Getting the number of bytes ready to read:
@@ -443,9 +452,8 @@ public:
    *
    * @param ec Set to indicate what error occurred, if any.
    *
-   * @sa IoControlCommand @n
-   * boost::asio::posix::descriptor_base::bytes_readable @n
-   * boost::asio::posix::descriptor_base::non_blocking_io
+   * @sa
+   * @li boost::asio::posix::descriptor_base::bytes_readable
    *
    * @par Example
    * Getting the number of bytes ready to read:
@@ -704,7 +712,8 @@ public:
       async_initiate<WaitToken, void (boost::system::error_code)>(
         declval<initiate_async_wait>(), token, w))
   {
-    return async_initiate<WaitToken, void (boost::system::error_code)>(
+    BOOST_ASIO_INVOKE_INLINE return async_initiate<WaitToken,
+      void (boost::system::error_code)>(
         initiate_async_wait(this), token, w);
   }
 
@@ -753,7 +762,7 @@ private:
       BOOST_ASIO_WAIT_HANDLER_CHECK(WaitHandler, handler) type_check;
 
       detail::non_const_lvalue<WaitHandler> handler2(handler);
-      self_->impl_.get_service().async_wait(
+      BOOST_ASIO_INVOKE_INLINE self_->impl_.get_service().async_wait(
           self_->impl_.get_implementation(), w,
           handler2.value, self_->impl_.get_executor());
     }
@@ -764,6 +773,7 @@ private:
 };
 
 } // namespace posix
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

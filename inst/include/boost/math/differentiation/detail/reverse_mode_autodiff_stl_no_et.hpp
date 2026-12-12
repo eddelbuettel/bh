@@ -1,4 +1,4 @@
-//           Copyright Maksym Zhelyenzyakov 2025-2026.
+//           Copyright Maksym Zhelyeznyakov 2025-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //      (See accompanying file LICENSE_1_0.txt or copy at
 //           https://www.boost.org/LICENSE_1_0.txt)
@@ -6,8 +6,7 @@
 #define REVERSE_MODE_AUTODIFF_STL_NO_ET_HPP
 
 #include <boost/math/differentiation/detail/reverse_mode_autodiff_stl_expressions.hpp>
-namespace boost {
-namespace math {
+BOOST_MATH_NAMESPACE_BEGIN
 namespace differentiation {
 namespace reverse_mode {
 
@@ -260,7 +259,6 @@ rvar<RealType, DerivativeOrder> atanh(const expression<RealType, DerivativeOrder
 }
 } // namespace reverse_mode
 } // namespace differentiation
-} // namespace math
-} // namespace boost
+BOOST_MATH_NAMESPACE_END
 
 #endif

@@ -47,9 +47,36 @@
 #include <boost/interprocess/timed_utils.hpp>
 #include <boost/assert.hpp>
 
+#if defined(BOOST_INTERPROCESS_THREAD_SANITIZER)
+//ThreadSanitizer's runtime always exports these, but <sanitizer/tsan_interface.h>
+//does not declare them
+extern "C" void __tsan_ignore_thread_begin();
+extern "C" void __tsan_ignore_thread_end();
+#endif
+
 namespace boost {
 namespace interprocess {
 namespace ipcdetail {
+
+//!spin_recursive_mutex has to know whether the calling thread is already the
+//!owner of the mutex before locking it, so it reads the stored owner id without
+//!holding the internal mutex. Only the owner writes that id, and a thread can
+//!only read its own id while it really is the owner, so the outcome of the test
+//!is always correct, but ThreadSanitizer sees a plain read concurrent with the
+//!write of the owner thread and reports a data race. Hide only that read from
+//!ThreadSanitizer.
+BOOST_INTERPROCESS_FORCEINLINE OS_systemwide_thread_id_t
+   load_owner_id(const volatile OS_systemwide_thread_id_t &id)
+{
+   #if defined(BOOST_INTERPROCESS_THREAD_SANITIZER)
+   __tsan_ignore_thread_begin();
+   const OS_systemwide_thread_id_t ret = const_cast<const OS_systemwide_thread_id_t &>(id);
+   __tsan_ignore_thread_end();
+   return ret;
+   #else
+   return const_cast<const OS_systemwide_thread_id_t &>(id);
+   #endif
+}
 
 class spin_recursive_mutex
 {
@@ -76,7 +103,7 @@ class spin_recursive_mutex
    private:
    spin_mutex     m_mutex;
    unsigned int   m_nLockCount;
-   volatile ipcdetail::OS_systemwide_thread_id_t   m_nOwner;
+   volatile OS_systemwide_thread_id_t   m_nOwner;
    volatile boost::uint32_t m_s;
 };
 
@@ -87,11 +114,10 @@ inline spin_recursive_mutex::~spin_recursive_mutex(){}
 
 inline void spin_recursive_mutex::lock()
 {
-   typedef ipcdetail::OS_systemwide_thread_id_t handle_t;
-   const handle_t thr_id(ipcdetail::get_current_systemwide_thread_id());
-   handle_t old_id;
-   ipcdetail::systemwide_thread_id_copy(m_nOwner, old_id);
-   if(ipcdetail::equal_systemwide_thread_id(thr_id , old_id)){
+   const OS_systemwide_thread_id_t thr_id(ipcdetail::get_current_systemwide_thread_id());
+   OS_systemwide_thread_id_t old_id = ipcdetail::load_owner_id(m_nOwner);
+
+   if(thr_id == old_id){
       if((unsigned int)(m_nLockCount+1) == 0){
          //Overflow, throw an exception
          throw interprocess_exception("boost::interprocess::spin_recursive_mutex recursive lock overflow");
@@ -100,18 +126,17 @@ inline void spin_recursive_mutex::lock()
    }
    else{
       m_mutex.lock();
-      ipcdetail::systemwide_thread_id_copy(thr_id, m_nOwner);
+      const_cast<OS_systemwide_thread_id_t &>(m_nOwner) = thr_id;
       m_nLockCount = 1;
    }
 }
 
 inline bool spin_recursive_mutex::try_lock()
 {
-   typedef ipcdetail::OS_systemwide_thread_id_t handle_t;
-   handle_t thr_id(ipcdetail::get_current_systemwide_thread_id());
-   handle_t old_id;
-   ipcdetail::systemwide_thread_id_copy(m_nOwner, old_id);
-   if(ipcdetail::equal_systemwide_thread_id(thr_id , old_id)) {  // we own it
+   OS_systemwide_thread_id_t thr_id(ipcdetail::get_current_systemwide_thread_id());
+   OS_systemwide_thread_id_t old_id = ipcdetail::load_owner_id(m_nOwner);
+
+   if(thr_id == old_id) {  // we own it
       if((unsigned int)(m_nLockCount+1) == 0){
          //Overflow, throw an exception
          throw interprocess_exception("boost::interprocess::spin_recursive_mutex recursive lock overflow");
@@ -120,7 +145,7 @@ inline bool spin_recursive_mutex::try_lock()
       return true;
    }
    if(m_mutex.try_lock()){
-      ipcdetail::systemwide_thread_id_copy(thr_id, m_nOwner);
+      const_cast<OS_systemwide_thread_id_t &>(m_nOwner) = thr_id;
       m_nLockCount = 1;
       return true;
    }
@@ -130,11 +155,10 @@ inline bool spin_recursive_mutex::try_lock()
 template<class TimePoint>
 inline bool spin_recursive_mutex::timed_lock(const TimePoint &abs_time)
 {
-   typedef ipcdetail::OS_systemwide_thread_id_t handle_t;
-   const handle_t thr_id(ipcdetail::get_current_systemwide_thread_id());
-   handle_t old_id;
-   ipcdetail::systemwide_thread_id_copy(m_nOwner, old_id);
-   if(ipcdetail::equal_systemwide_thread_id(thr_id , old_id)) {  // we own it
+   OS_systemwide_thread_id_t thr_id(ipcdetail::get_current_systemwide_thread_id());
+   OS_systemwide_thread_id_t old_id = ipcdetail::load_owner_id(m_nOwner);
+
+   if(thr_id == old_id) {  // we own it
       if((unsigned int)(m_nLockCount+1) == 0){
          //Overflow, throw an exception
          throw interprocess_exception("boost::interprocess::spin_recursive_mutex recursive lock overflow");
@@ -144,7 +168,7 @@ inline bool spin_recursive_mutex::timed_lock(const TimePoint &abs_time)
    }
    //m_mutex supports abs_time so no need to check it
    if(m_mutex.timed_lock(abs_time)){
-      ipcdetail::systemwide_thread_id_copy(thr_id, m_nOwner);
+      const_cast<OS_systemwide_thread_id_t &>(m_nOwner) = thr_id;
       m_nLockCount = 1;
       return true;
    }
@@ -153,27 +177,21 @@ inline bool spin_recursive_mutex::timed_lock(const TimePoint &abs_time)
 
 inline void spin_recursive_mutex::unlock()
 {
-   typedef ipcdetail::OS_systemwide_thread_id_t handle_t;
-   handle_t old_id;
-   ipcdetail::systemwide_thread_id_copy(m_nOwner, old_id);
-   const handle_t thr_id(ipcdetail::get_current_systemwide_thread_id());
-   (void)old_id;
-   (void)thr_id;
-   BOOST_ASSERT(ipcdetail::equal_systemwide_thread_id(thr_id, old_id));
+   BOOST_ASSERT(ipcdetail::get_current_systemwide_thread_id() == const_cast<const OS_systemwide_thread_id_t &>(m_nOwner));
+
    --m_nLockCount;
    if(!m_nLockCount){
-      const handle_t new_id(ipcdetail::get_invalid_systemwide_thread_id());
-      ipcdetail::systemwide_thread_id_copy(new_id, m_nOwner);
+      const OS_systemwide_thread_id_t new_id(ipcdetail::get_invalid_systemwide_thread_id());
+      const_cast<OS_systemwide_thread_id_t &>(m_nOwner) = new_id;
       m_mutex.unlock();
    }
 }
 
 inline void spin_recursive_mutex::take_ownership()
 {
-   typedef ipcdetail::OS_systemwide_thread_id_t handle_t;
    this->m_nLockCount = 1;
-   const handle_t thr_id(ipcdetail::get_current_systemwide_thread_id());
-   ipcdetail::systemwide_thread_id_copy(thr_id, m_nOwner);
+   const OS_systemwide_thread_id_t thr_id(ipcdetail::get_current_systemwide_thread_id());
+   const_cast<OS_systemwide_thread_id_t &>(m_nOwner) = thr_id;
 }
 
 }  //namespace ipcdetail {

@@ -17,7 +17,6 @@
 // http://www.boost.org/more/separate_compilation.html
 
 #include <boost/config.hpp>
-#include <boost/system/api_config.hpp> // for BOOST_POSIX_API or BOOST_WINDOWS_API
 #include <boost/detail/workaround.hpp>
 
 #if defined(BOOST_FILESYSTEM_VERSION) && BOOST_FILESYSTEM_VERSION != 3 && BOOST_FILESYSTEM_VERSION != 4
@@ -52,6 +51,31 @@
 
 #if defined(BOOST_FILESYSTEM_DEPRECATED) && defined(BOOST_FILESYSTEM_NO_DEPRECATED)
 #error Both BOOST_FILESYSTEM_DEPRECATED and BOOST_FILESYSTEM_NO_DEPRECATED are defined
+#endif
+
+//  BOOST_FILESYSTEM_WINDOWS_API or BOOST_FILESYSTEM_POSIX_API -------------------------//
+
+#if defined(BOOST_FILESYSTEM_WINDOWS_API) || defined(BOOST_FILESYSTEM_POSIX_API)
+#error BOOST_FILESYSTEM_WINDOWS_API and BOOST_FILESYSTEM_POSIX_API must not be defined by users
+#endif
+
+//  Note: Cygwin is treated as a POSIX platform
+#if defined(BOOST_WINDOWS)
+#define BOOST_FILESYSTEM_WINDOWS_API
+#else
+#define BOOST_FILESYSTEM_POSIX_API
+#endif
+
+#if !defined(BOOST_FILESYSTEM_ALLOW_SYSTEM_API_MISMATCH) || (BOOST_FILESYSTEM_ALLOW_SYSTEM_API_MISMATCH < 2)
+#include <boost/system/api_config.hpp>
+#if (defined(BOOST_FILESYSTEM_POSIX_API) && !defined(BOOST_POSIX_API)) || (defined(BOOST_FILESYSTEM_WINDOWS_API) && !defined(BOOST_WINDOWS_API))
+#if !defined(BOOST_FILESYSTEM_ALLOW_SYSTEM_API_MISMATCH) || (BOOST_FILESYSTEM_ALLOW_SYSTEM_API_MISMATCH < 1)
+#error Boost.Filesystem: Platform API mismatch between Boost.System and Boost.Filesystem, reported error code values will not match the error category
+#else
+#include <boost/config/pragma_message.hpp>
+BOOST_PRAGMA_MESSAGE("Boost.Filesystem: Platform API mismatch between Boost.System and Boost.Filesystem, reported error code values will not match the error category")
+#endif
+#endif
 #endif
 
 //  throw an exception  ----------------------------------------------------------------//
@@ -148,6 +172,26 @@
 // This was later rectified by marking the constructor explicit (https://wg21.link/p2499). Unfortunately, some compilers
 // were released with the constructor being implicit.
 #define BOOST_FILESYSTEM_DETAIL_CXX23_STRING_VIEW_HAS_IMPLICIT_RANGE_CTOR
+#endif
+
+#if !defined(BOOST_FILESYSTEM_DETAIL_DOC_ALT)
+#if !defined(BOOST_FILESYSTEM_DOXYGEN)
+#define BOOST_FILESYSTEM_DETAIL_DOC_ALT(alt, ...) __VA_ARGS__
+#else
+#define BOOST_FILESYSTEM_DETAIL_DOC_ALT(alt, ...) alt
+#endif
+#endif
+
+#if !defined(BOOST_FILESYSTEM_DETAIL_DOC_HIDDEN)
+#define BOOST_FILESYSTEM_DETAIL_DOC_HIDDEN(...) BOOST_FILESYSTEM_DETAIL_DOC_ALT(..., __VA_ARGS__)
+#endif
+
+#if !defined(BOOST_FILESYSTEM_DETAIL_DOC)
+#if !defined(BOOST_FILESYSTEM_DOXYGEN)
+#define BOOST_FILESYSTEM_DETAIL_DOC(...)
+#else
+#define BOOST_FILESYSTEM_DETAIL_DOC(...) __VA_ARGS__
+#endif
 #endif
 
 #endif // BOOST_FILESYSTEM_CONFIG_HPP

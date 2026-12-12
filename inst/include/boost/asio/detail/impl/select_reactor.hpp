@@ -2,7 +2,7 @@
 // detail/impl/select_reactor.hpp
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -33,12 +33,34 @@
 
 namespace boost {
 namespace asio {
+BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
 inline void select_reactor::post_immediate_completion(
     operation* op, bool is_continuation) const
 {
   scheduler_.post_immediate_completion(op, is_continuation);
+}
+
+template <int OpType, reactor_op::perform_func_type Perform>
+inline bool select_reactor::start_op(socket_type descriptor,
+    select_reactor::per_descriptor_data&, reactor_op* op)
+{
+  boost::asio::detail::mutex::scoped_lock lock(mutex_);
+
+  if (Perform != nullptr
+      && !op_queue_[OpType].has_operation(descriptor)
+      && (OpType != read_op
+        || !op_queue_[except_op].has_operation(descriptor)))
+  {
+    if (Perform(op))
+    {
+      lock.unlock();
+      return true;
+    }
+  }
+
+  return start_unready_op(OpType, descriptor, lock, op);
 }
 
 template <typename TimeTraits, typename Allocator>
@@ -118,6 +140,7 @@ void select_reactor::move_timer(timer_queue<TimeTraits, Allocator>& queue,
 }
 
 } // namespace detail
+BOOST_ASIO_INLINE_NAMESPACE_END
 } // namespace asio
 } // namespace boost
 

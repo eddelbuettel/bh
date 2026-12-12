@@ -16,13 +16,15 @@
 #ifndef BOOST_GEOMETRY_INDEX_DETAIL_RTREE_NODE_WEAK_DYNAMIC_HPP
 #define BOOST_GEOMETRY_INDEX_DETAIL_RTREE_NODE_WEAK_DYNAMIC_HPP
 
+#include <memory>
+
 #include <boost/container/allocator_traits.hpp>
-#include <boost/container/vector.hpp>
 #include <boost/core/pointer_traits.hpp>
 #include <boost/core/invoke_swap.hpp>
 
 #include <boost/geometry/index/detail/rtree/options.hpp>
 #include <boost/geometry/index/detail/rtree/node/concept.hpp>
+#include <boost/geometry/index/detail/rtree/node/node_elements.hpp>
 #include <boost/geometry/index/detail/rtree/node/pairs.hpp>
 #include <boost/geometry/index/detail/rtree/node/scoped_deallocator.hpp>
 #include <boost/geometry/index/detail/rtree/node/weak_visitor.hpp>
@@ -46,7 +48,7 @@ struct weak_internal_node
             typename Allocators::internal_node_allocator_type
         >::template rebind_alloc<element_type> allocator_type;
 
-    typedef boost::container::vector<element_type, allocator_type> elements_type;
+    using elements_type = rtree::dynamic_container<element_type, allocator_type>;
 
     template <typename Al>
     inline weak_internal_node(Al const& al)
@@ -65,7 +67,7 @@ struct weak_leaf
             typename Allocators::leaf_allocator_type
         >::template rebind_alloc<Value> allocator_type;
 
-    typedef boost::container::vector<Value, allocator_type> elements_type;
+    using elements_type = rtree::dynamic_container<Value, allocator_type>;
 
     template <typename Al>
     inline weak_leaf(Al const& al)
@@ -281,7 +283,7 @@ struct destroy_weak_node
         typedef typename Al::pointer P;
 
         P p(&static_cast<Node&>(rtree::get<Node>(*n)));
-        Al::destroy(alloc_node, boost::addressof(*p));
+        Al::destroy(alloc_node, std::addressof(*p));
         Al::deallocate(alloc_node, p, 1);
     }
 };

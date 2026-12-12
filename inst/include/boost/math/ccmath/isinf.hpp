@@ -13,9 +13,9 @@
 #error "The header <boost/math/isinf.hpp> can only be used in C++17 and later."
 #endif
 
-namespace boost::math::ccmath {
+BOOST_MATH_NAMESPACE_BEGIN namespace ccmath {
 
-template <typename T>
+BOOST_MATH_EXPORT template <typename T>
 constexpr bool isinf BOOST_MATH_PREVENT_MACRO_SUBSTITUTION(T x) noexcept
 {
     if(BOOST_MATH_IS_CONSTANT_EVALUATED(x))
@@ -24,10 +24,10 @@ constexpr bool isinf BOOST_MATH_PREVENT_MACRO_SUBSTITUTION(T x) noexcept
         {
 #if defined(__clang_major__) && __clang_major__ >= 6
 #  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wtautological-constant-compare"
+          // #  pragma clang diagnostic ignored "-Wtautological-constant-compare"
 #  if defined(__has_warning)
 #    if __has_warning("-Wnan-infinity-disabled")
-#      pragma clang diagnostic ignored "-Wnan-infinity-disabled"
+          // #      pragma clang diagnostic ignored "-Wnan-infinity-disabled"
 #    endif
 #  endif
 #endif
@@ -43,7 +43,7 @@ constexpr bool isinf BOOST_MATH_PREVENT_MACRO_SUBSTITUTION(T x) noexcept
     }
     else
     {
-        using boost::math::isinf;
+        using BOOST_MATH_NAMESPACE::isinf;
 
         if constexpr (!std::is_integral_v<T>)
         {
@@ -56,6 +56,6 @@ constexpr bool isinf BOOST_MATH_PREVENT_MACRO_SUBSTITUTION(T x) noexcept
     }
 }
 
-}
+} BOOST_MATH_NAMESPACE_END
 
 #endif // BOOST_MATH_CCMATH_ISINF

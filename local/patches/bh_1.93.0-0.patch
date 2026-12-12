@@ -1,0 +1,3488 @@
+diff --git i/inst/include/boost/asio/detail/impl/asm_fiber.ipp w/inst/include/boost/asio/detail/impl/asm_fiber.ipp
+index d248c264..4367fd32 100644
+--- i/inst/include/boost/asio/detail/impl/asm_fiber.ipp
++++ w/inst/include/boost/asio/detail/impl/asm_fiber.ipp
+@@ -54,7 +54,7 @@ namespace detail {
+ // It is marked noinline to prevent a copy from being generated per caller.
+ #if defined(__GNUC__) && !defined(__clang__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wattributes"
++// # pragma GCC diagnostic ignored "-Wattributes"
+ #endif // defined(__GNUC__) && !defined(__clang__)
+ BOOST_ASIO_NEVER_INLINE void asm_fiber_definitions()
+ {
+diff --git i/inst/include/boost/asio/detail/impl/socket_ops.ipp w/inst/include/boost/asio/detail/impl/socket_ops.ipp
+index f9bef715..23eb6354 100644
+--- i/inst/include/boost/asio/detail/impl/socket_ops.ipp
++++ w/inst/include/boost/asio/detail/impl/socket_ops.ipp
+@@ -1797,7 +1797,7 @@ inline signed_size_type recvmmsg(socket_type s, mmsghdr* bufs,
+ #if (defined(__MACH__) && defined(__APPLE__))
+ # if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ # endif // defined(__clang__)
+   signed_size_type result = ::syscall(SYS_recvmsg_x, s, bufs, count, flags);
+ # if defined(__clang__)
+@@ -2561,7 +2561,7 @@ inline signed_size_type sendmmsg(socket_type s, mmsghdr* bufs,
+ #if (defined(__MACH__) && defined(__APPLE__))
+ # if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ # endif // defined(__clang__)
+   signed_size_type result = ::syscall(SYS_sendmsg_x, s, bufs, count, flags);
+ # if defined(__clang__)
+diff --git i/inst/include/boost/asio/detail/push_options.hpp w/inst/include/boost/asio/detail/push_options.hpp
+index 8b800385..6a1ad42e 100644
+--- i/inst/include/boost/asio/detail/push_options.hpp
++++ w/inst/include/boost/asio/detail/push_options.hpp
+@@ -61,11 +61,11 @@
+ # endif // !defined(_WIN32) && !defined(__WIN32__) && !defined(WIN32)
+ 
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+-# pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
++// # pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++// # pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// # pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
+ # if (__clang_major__ >= 6)
+-#  pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
++// #  pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
+ # endif // (__clang_major__ >= 6)
+ 
+ # pragma push_macro ("emit")
+@@ -104,15 +104,15 @@
+ # endif // (__GNUC__ == 4 && __GNUC_MINOR__ >= 1) || (__GNUC__ > 4)
+ 
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++// # pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+ # if (__GNUC__ == 4 && __GNUC_MINOR__ >= 7) || (__GNUC__ > 4)
+-#  pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
++// #  pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
+ # endif // (__GNUC__ == 4 && __GNUC_MINOR__ >= 7) || (__GNUC__ > 4)
+ # if (__GNUC__ == 4 && __GNUC_MINOR__ >= 6) || (__GNUC__ > 4)
+-#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ # endif // (__GNUC__ == 4 && __GNUC_MINOR__ >= 6) || (__GNUC__ > 4)
+ # if (__GNUC__ >= 7)
+-#  pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
++// #  pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
+ # endif // (__GNUC__ >= 7)
+ 
+ # pragma push_macro ("emit")
+diff --git i/inst/include/boost/atomic/detail/bitwise_cast.hpp w/inst/include/boost/atomic/detail/bitwise_cast.hpp
+index 969a048e..d3feab35 100644
+--- i/inst/include/boost/atomic/detail/bitwise_cast.hpp
++++ w/inst/include/boost/atomic/detail/bitwise_cast.hpp
+@@ -56,7 +56,7 @@
+ #if defined(BOOST_GCC) && BOOST_GCC >= 80000
+ #pragma GCC diagnostic push
+ // copying an object of non-trivial type X from an array of Y. This is benign because we use memcpy to copy trivially copyable objects.
+-#pragma GCC diagnostic ignored "-Wclass-memaccess"
++// #pragma GCC diagnostic ignored "-Wclass-memaccess"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/atomic/detail/extra_fp_ops_generic.hpp w/inst/include/boost/atomic/detail/extra_fp_ops_generic.hpp
+index bb148bc0..106d966b 100644
+--- i/inst/include/boost/atomic/detail/extra_fp_ops_generic.hpp
++++ w/inst/include/boost/atomic/detail/extra_fp_ops_generic.hpp
+@@ -31,7 +31,7 @@
+ #if defined(BOOST_GCC) && BOOST_GCC >= 60000
+ #pragma GCC diagnostic push
+ // ignoring attributes on template argument X - this warning is because we need to pass storage_type as a template argument; no problem in this case
+-#pragma GCC diagnostic ignored "-Wignored-attributes"
++// #pragma GCC diagnostic ignored "-Wignored-attributes"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/atomic/detail/header.hpp w/inst/include/boost/atomic/detail/header.hpp
+index 0251c616..3470a355 100644
+--- i/inst/include/boost/atomic/detail/header.hpp
++++ w/inst/include/boost/atomic/detail/header.hpp
+@@ -55,17 +55,17 @@
+ 
+ #pragma GCC diagnostic push
+ // unused parameter 'arg'
+-#pragma GCC diagnostic ignored "-Wunused-parameter"
++// #pragma GCC diagnostic ignored "-Wunused-parameter"
+ // missing initializer for member var
+-#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++// #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ 
+ #elif defined(BOOST_CLANG)
+ 
+ #pragma clang diagnostic push
+ // unused parameter 'arg'
+-#pragma clang diagnostic ignored "-Wunused-parameter"
++// #pragma clang diagnostic ignored "-Wunused-parameter"
+ // missing initializer for member var
+-#pragma clang diagnostic ignored "-Wmissing-field-initializers"
++// #pragma clang diagnostic ignored "-Wmissing-field-initializers"
+ 
+ #endif
+ 
+diff --git i/inst/include/boost/beast/_experimental/unit_test/suite.hpp w/inst/include/boost/beast/_experimental/unit_test/suite.hpp
+index b82eb539..a36148a1 100644
+--- i/inst/include/boost/beast/_experimental/unit_test/suite.hpp
++++ w/inst/include/boost/beast/_experimental/unit_test/suite.hpp
+@@ -18,7 +18,7 @@
+ 
+ #if defined(BOOST_GCC) && BOOST_GCC >= 70000 && BOOST_GCC < 80000
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnoexcept-type"
++// #pragma GCC diagnostic ignored "-Wnoexcept-type"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/bind.hpp w/inst/include/boost/bind.hpp
+index 48cc4094..cd7c5792 100644
+--- i/inst/include/boost/bind.hpp
++++ w/inst/include/boost/bind.hpp
+@@ -45,7 +45,7 @@ BOOST_PRAGMA_MESSAGE(
+ #if defined(BOOST_CLANG)
+ # pragma clang diagnostic push
+ # if  __has_warning("-Wheader-hygiene")
+-#  pragma clang diagnostic ignored "-Wheader-hygiene"
++// #  pragma clang diagnostic ignored "-Wheader-hygiene"
+ # endif
+ #endif
+ 
+diff --git i/inst/include/boost/charconv/detail/apply_sign.hpp w/inst/include/boost/charconv/detail/apply_sign.hpp
+index 5e5c79e6..bb2792ba 100644
+--- i/inst/include/boost/charconv/detail/apply_sign.hpp
++++ w/inst/include/boost/charconv/detail/apply_sign.hpp
+@@ -16,10 +16,10 @@
+ # pragma warning(disable: 4146)
+ #elif defined(__GNUC__) && __GNUC__ >= 5
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wconversion"
++// # pragma GCC diagnostic ignored "-Wconversion"
+ #elif defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wconversion"
++// # pragma clang diagnostic ignored "-Wconversion"
+ #endif
+ 
+ namespace boost { namespace charconv { namespace detail {
+diff --git i/inst/include/boost/charconv/detail/from_chars_integer_impl.hpp w/inst/include/boost/charconv/detail/from_chars_integer_impl.hpp
+index 6680c06a..5b7a93df 100644
+--- i/inst/include/boost/charconv/detail/from_chars_integer_impl.hpp
++++ w/inst/include/boost/charconv/detail/from_chars_integer_impl.hpp
+@@ -122,18 +122,18 @@ BOOST_CHARCONV_HOST_DEVICE constexpr unsigned char digit_from_char(const char va
+ # pragma warning(disable: 4127) // Conditional expression is constant (if constexpr pre-c++17)
+ #elif defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wconstant-conversion"
++// # pragma clang diagnostic ignored "-Wconstant-conversion"
+ 
+ #elif defined(__GNUC__) && (__GNUC__ < 7)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Woverflow"
+-# pragma GCC diagnostic ignored "-Wconversion"
+-# pragma GCC diagnostic ignored "-Wsign-conversion"
++// # pragma GCC diagnostic ignored "-Woverflow"
++// # pragma GCC diagnostic ignored "-Wconversion"
++// # pragma GCC diagnostic ignored "-Wsign-conversion"
+ 
+ #elif defined(__GNUC__) && (__GNUC__ >= 7)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+-# pragma GCC diagnostic ignored "-Wconversion"
++// # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// # pragma GCC diagnostic ignored "-Wconversion"
+ 
+ #endif
+ 
+diff --git i/inst/include/boost/charconv/detail/memcpy.hpp w/inst/include/boost/charconv/detail/memcpy.hpp
+index e3edf587..b0c5e479 100644
+--- i/inst/include/boost/charconv/detail/memcpy.hpp
++++ w/inst/include/boost/charconv/detail/memcpy.hpp
+@@ -19,7 +19,7 @@
+ // in a 128-bit int (39) so we can safely ignore
+ #if defined(__GNUC__) && __GNUC__ >= 10
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wstringop-overflow"
++// #  pragma GCC diagnostic ignored "-Wstringop-overflow"
+ #  define BOOST_CHARCONV_STRINGOP_OVERFLOW_DISABLED
+ #endif
+ 
+diff --git i/inst/include/boost/charconv/detail/to_chars_integer_impl.hpp w/inst/include/boost/charconv/detail/to_chars_integer_impl.hpp
+index 8fde5c69..e6efe786 100644
+--- i/inst/include/boost/charconv/detail/to_chars_integer_impl.hpp
++++ w/inst/include/boost/charconv/detail/to_chars_integer_impl.hpp
+@@ -308,10 +308,10 @@ BOOST_CHARCONV_CONSTEXPR to_chars_result to_chars_128integer_impl(char* first, c
+ // Conversion warning from shift operators with unsigned char
+ #if defined(__GNUC__) && __GNUC__ >= 5
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wconversion"
++// # pragma GCC diagnostic ignored "-Wconversion"
+ #elif defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wconversion"
++// # pragma clang diagnostic ignored "-Wconversion"
+ #endif
+ 
+ // All other bases
+diff --git i/inst/include/boost/concept/detail/general.hpp w/inst/include/boost/concept/detail/general.hpp
+index 8d7d6f69..e57ce96e 100644
+--- i/inst/include/boost/concept/detail/general.hpp
++++ w/inst/include/boost/concept/detail/general.hpp
+@@ -30,7 +30,7 @@ struct requirement
+ {
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+ #   pragma GCC diagnostic push
+-#   pragma GCC diagnostic ignored "-Wnonnull"
++  // #   pragma GCC diagnostic ignored "-Wnonnull"
+ #   endif
+     static void failed() { ((Model*)0)->~Model(); }
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+@@ -45,7 +45,7 @@ struct requirement<failed ************ Model::************>
+ {
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+ #   pragma GCC diagnostic push
+-#   pragma GCC diagnostic ignored "-Wnonnull"
++  // #   pragma GCC diagnostic ignored "-Wnonnull"
+ #   endif
+     static void failed() { ((Model*)0)->~Model(); }
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+@@ -60,7 +60,7 @@ struct constraint
+ {
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+ #   pragma GCC diagnostic push
+-#   pragma GCC diagnostic ignored "-Wnonnull"
++  // #   pragma GCC diagnostic ignored "-Wnonnull"
+ #   endif
+     static void failed() { ((Model*)0)->constraints(); }
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+diff --git i/inst/include/boost/concept/usage.hpp w/inst/include/boost/concept/usage.hpp
+index fe88b5f5..6acf5433 100644
+--- i/inst/include/boost/concept/usage.hpp
++++ w/inst/include/boost/concept/usage.hpp
+@@ -15,7 +15,7 @@ struct usage_requirements
+ {
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+ #   pragma GCC diagnostic push
+-#   pragma GCC diagnostic ignored "-Wnonnull"
++  // #   pragma GCC diagnostic ignored "-Wnonnull"
+ #   endif
+     ~usage_requirements() { ((Model*)0)->~Model(); }
+ #   if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+diff --git i/inst/include/boost/container/allocator_traits.hpp w/inst/include/boost/container/allocator_traits.hpp
+index cc9502d5..7570e61a 100644
+--- i/inst/include/boost/container/allocator_traits.hpp
++++ w/inst/include/boost/container/allocator_traits.hpp
+@@ -54,8 +54,8 @@
+ 
+ #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wunused-result"
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wunused-result"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ #define BOOST_INTRUSIVE_HAS_MEMBER_FUNCTION_CALLABLE_WITH_FUNCNAME allocate
+@@ -251,7 +251,7 @@ struct is_not_std_allocator
+ 
+ #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  // #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ BOOST_INTRUSIVE_INSTANTIATE_DEFAULT_TYPE_TMPLT(pointer)
+@@ -294,7 +294,7 @@ struct allocator_destroy_is_destructor
+ 
+ #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  // #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ //True if allocator_traits<Allocator>::destroy(a, p) can not throw: a.destroy(p) is noexcept or,
+@@ -373,7 +373,7 @@ struct allocator_traits
+    typedef Allocator allocator_type;
+    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+ 
+    //value_type (std::allocator<void>::value_type is deprecated since C++17)
+@@ -675,7 +675,7 @@ struct allocator_traits
+    private:
+    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+ 
+    //std::allocator<T>::allocate(n, hint) is deprecated since C++17
+@@ -691,7 +691,7 @@ struct allocator_traits
+ 
+    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+ 
+    template<class T>
+@@ -712,7 +712,7 @@ struct allocator_traits
+ 
+    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+ 
+    inline static size_type priv_max_size(dtl::true_type, const Allocator &a) BOOST_NOEXCEPT_OR_NOTHROW
+@@ -734,7 +734,7 @@ struct allocator_traits
+ 
+    #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+ 
+    #if !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
+@@ -855,7 +855,7 @@ struct allocator_traits
+ 
+ #if defined(BOOST_CONTAINER_GCC_COMPATIBLE_HAS_DIAGNOSTIC_IGNORED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace dtl {
+diff --git i/inst/include/boost/container/detail/config_begin.hpp w/inst/include/boost/container/detail/config_begin.hpp
+index 73936e69..9b739ba9 100644
+--- i/inst/include/boost/container/detail/config_begin.hpp
++++ w/inst/include/boost/container/detail/config_begin.hpp
+@@ -57,21 +57,21 @@
+ //Sign conversion warnings broken before GCC 9.3
+ //(https://gcc.gnu.org/bugzilla/show_bug.cgi?id=87519)
+ #if BOOST_GCC < 90300
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ //-Wsuggest-override asks for a keyword the language does not have
+ #if defined(BOOST_NO_CXX11_OVERRIDE) && (BOOST_GCC >= 50100)
+-#pragma GCC diagnostic ignored "-Wsuggest-override"
++// #pragma GCC diagnostic ignored "-Wsuggest-override"
+ #endif
+ #endif
+ 
+ #if defined(BOOST_CLANG)
+ #pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Wpass-failed"   // ignore some missed optimization warnings
++// #pragma clang diagnostic ignored "-Wpass-failed"   // ignore some missed optimization warnings
+ //See the note on -Wsuggest-override above
+ #if defined(BOOST_NO_CXX11_OVERRIDE) && defined(__has_warning)
+ #if __has_warning("-Wsuggest-override")
+-#pragma clang diagnostic ignored "-Wsuggest-override"
++// #pragma clang diagnostic ignored "-Wsuggest-override"
+ #endif
+ #endif
+ #endif
+diff --git i/inst/include/boost/container/detail/copy_move_algo.hpp w/inst/include/boost/container/detail/copy_move_algo.hpp
+index 96b1a8d3..bf034bd9 100644
+--- i/inst/include/boost/container/detail/copy_move_algo.hpp
++++ w/inst/include/boost/container/detail/copy_move_algo.hpp
+@@ -42,29 +42,29 @@
+ #pragma GCC diagnostic push
+ //pair memcpy optimizations rightfully detected by GCC
+ #  if defined(BOOST_GCC) && (BOOST_GCC >= 80000)
+-#     pragma GCC diagnostic ignored "-Wclass-memaccess"
++// #     pragma GCC diagnostic ignored "-Wclass-memaccess"
+ #  endif
+ //GCC 8 seems a bit confused about array access error with static_vector
+ //when out of bound exceptions are being thrown.
+ #  if defined(BOOST_GCC) && ((BOOST_GCC >= 80000) && (BOOST_GCC < 80200))
+-#     pragma GCC diagnostic ignored "-Wstringop-overflow"
++// #     pragma GCC diagnostic ignored "-Wstringop-overflow"
+ #  endif
+ //GCC 12 seems a bit confused about array access error with small_vector
+ #  if defined(BOOST_GCC) && (BOOST_GCC >= 110000)
+-#     pragma GCC diagnostic ignored "-Wstringop-overread"
++// #     pragma GCC diagnostic ignored "-Wstringop-overread"
+ #  endif
+ //GCC 10 reports a spurious -Wstringop-overflow on vector reallocation: once
+ //uninitialized_move_and_insert_alloc is inlined it cannot prove that the tail
+ //range [pos, last) is empty for a push_back, so the one-past-the-end 'pos' of
+ //the old buffer is diagnosed as a source region of size 0. Cf. GCC PR100366.
+ #  if defined(BOOST_GCC) && (BOOST_GCC >= 100000)
+-#     pragma GCC diagnostic ignored "-Wstringop-overflow"
++// #     pragma GCC diagnostic ignored "-Wstringop-overflow"
+ #  endif
+-#  pragma GCC diagnostic ignored "-Warray-bounds"
++// #  pragma GCC diagnostic ignored "-Warray-bounds"
+ //GCC reports a spurious -Wnonnull on memmove/memset once empty-container
+ //insert paths are inlined: the call is on a dead branch, but the compiler
+ //still sees a null buffer pointer.
+-#  pragma GCC diagnostic ignored "-Wnonnull"
++// #  pragma GCC diagnostic ignored "-Wnonnull"
+ #endif
+ 
+ namespace boost {
+@@ -606,7 +606,7 @@ inline typename dtl::disable_if_memtransfer_copy_constructible<I, F, F>::type
+    //insert: it cannot prove the just-built trailing slot is initialized.
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40700)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++   // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+    while (n) {
+       --n;
+diff --git i/inst/include/boost/container/detail/deque_impl.hpp w/inst/include/boost/container/detail/deque_impl.hpp
+index 737e4556..204c0a8a 100644
+--- i/inst/include/boost/container/detail/deque_impl.hpp
++++ w/inst/include/boost/container/detail/deque_impl.hpp
+@@ -275,7 +275,7 @@ class deque_iterator
+    //Some GCC versions issue bogus warnings about array bounds here
+    #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+    #  pragma GCC diagnostic push
+-   #  pragma GCC diagnostic ignored "-Warray-bounds"
++  //    #  pragma GCC diagnostic ignored "-Warray-bounds"
+    #endif
+ 
+    deque_iterator& operator--() BOOST_NOEXCEPT_OR_NOTHROW
+diff --git i/inst/include/boost/container/detail/flat_tree.hpp w/inst/include/boost/container/detail/flat_tree.hpp
+index ca4c07d2..1bcd35ed 100644
+--- i/inst/include/boost/container/detail/flat_tree.hpp
++++ w/inst/include/boost/container/detail/flat_tree.hpp
+@@ -61,7 +61,7 @@
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wunused-result"
++// #pragma GCC diagnostic ignored "-Wunused-result"
+ #endif
+ 
+ //merge_unique
+diff --git i/inst/include/boost/container/detail/intermodule_globals.hpp w/inst/include/boost/container/detail/intermodule_globals.hpp
+index 38d74b12..4d5e2716 100644
+--- i/inst/include/boost/container/detail/intermodule_globals.hpp
++++ w/inst/include/boost/container/detail/intermodule_globals.hpp
+@@ -186,10 +186,10 @@
+     BOOST_CONTAINER_HAS_BUILTIN(__builtin_has_attribute)
+ #  define BOOST_CONTAINER_INTERMODULE_ASSERT_VISIBLE(T, MSG)                   \
+       _Pragma("GCC diagnostic push")                                           \
+-      _Pragma("GCC diagnostic ignored \"-Wattributes\"")                       \
++      //       _Pragma("GCC diagnostic ignored \"-Wattributes\"")        \
+       BOOST_CONTAINER_STATIC_ASSERT_MSG                                        \
+          (__builtin_has_attribute(T, visibility("default")), MSG);             \
+-      _Pragma("GCC diagnostic pop")                                            \
++      _Pragma("GCC diagnostic pop")
+       typedef int boost_container_intermodule_visibility_checked_t
+ #else
+ #  define BOOST_CONTAINER_INTERMODULE_ASSERT_VISIBLE(T, MSG)                   \
+diff --git i/inst/include/boost/container/detail/is_container.hpp w/inst/include/boost/container/detail/is_container.hpp
+index fe44b465..cda4786e 100644
+--- i/inst/include/boost/container/detail/is_container.hpp
++++ w/inst/include/boost/container/detail/is_container.hpp
+@@ -20,7 +20,7 @@
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wunused-result"
++// #pragma GCC diagnostic ignored "-Wunused-result"
+ #endif
+ 
+ //empty
+diff --git i/inst/include/boost/container/detail/is_contiguous_container.hpp w/inst/include/boost/container/detail/is_contiguous_container.hpp
+index a6800920..fa5dc241 100644
+--- i/inst/include/boost/container/detail/is_contiguous_container.hpp
++++ w/inst/include/boost/container/detail/is_contiguous_container.hpp
+@@ -20,7 +20,7 @@
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wunused-result"
++// #pragma GCC diagnostic ignored "-Wunused-result"
+ #endif
+ 
+ //data
+diff --git i/inst/include/boost/container/detail/node_alloc_holder.hpp w/inst/include/boost/container/detail/node_alloc_holder.hpp
+index ac02e11b..835b284a 100644
+--- i/inst/include/boost/container/detail/node_alloc_holder.hpp
++++ w/inst/include/boost/container/detail/node_alloc_holder.hpp
+@@ -83,7 +83,7 @@ struct base_node
+ 
+    #if defined(BOOST_GCC) && (BOOST_GCC >= 40600) && (BOOST_GCC < 80000)
+       #pragma GCC diagnostic push
+-      #pragma GCC diagnostic ignored "-Wstrict-aliasing"
++  //       #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+       #define BOOST_CONTAINER_DISABLE_ALIASING_WARNING
+    #  endif
+    public:
+diff --git i/inst/include/boost/container/detail/workaround.hpp w/inst/include/boost/container/detail/workaround.hpp
+index 534fa1ce..543a113d 100644
+--- i/inst/include/boost/container/detail/workaround.hpp
++++ w/inst/include/boost/container/detail/workaround.hpp
+@@ -360,7 +360,7 @@ namespace boost {
+ //all support them as an extension, but -pedantic triggers the warning).
+ #if defined(__GNUC__) || defined(__clang__)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wvariadic-macros"
++// #  pragma GCC diagnostic ignored "-Wvariadic-macros"
+ #endif
+ #if defined(__has_attribute)
+ #  if __has_attribute(nonnull)
+diff --git i/inst/include/boost/container/hub.hpp w/inst/include/boost/container/hub.hpp
+index 1c90f8dd..078414bc 100644
+--- i/inst/include/boost/container/hub.hpp
++++ w/inst/include/boost/container/hub.hpp
+@@ -796,14 +796,14 @@ _STL_DISABLE_DEPRECATED_WARNING
+ #if defined(__clang__) && defined(__has_warning)
+ # if __has_warning("-Wdeprecated-declarations")
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ # endif
+ #elif defined(_MSC_VER)
+ # pragma warning(push)
+ # pragma warning(disable: 4996)
+ #elif defined(BOOST_GCC) && BOOST_GCC >= 40600
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// # pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ template<typename Allocator, typename Ptr, typename = void>
+diff --git i/inst/include/boost/container/node_handle.hpp w/inst/include/boost/container/node_handle.hpp
+index cd590296..5dcd4b4d 100644
+--- i/inst/include/boost/container/node_handle.hpp
++++ w/inst/include/boost/container/node_handle.hpp
+@@ -37,7 +37,7 @@
+ //GCC 12 is confused about maybe uninitialized allocators
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 120000) && (BOOST_GCC < 130000)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+ 
+diff --git i/inst/include/boost/container/small_vector.hpp w/inst/include/boost/container/small_vector.hpp
+index 5bd20c42..52425d9e 100644
+--- i/inst/include/boost/container/small_vector.hpp
++++ w/inst/include/boost/container/small_vector.hpp
+@@ -765,8 +765,8 @@ inline std::size_t get_small_vector_storage_offset()
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wcast-align"
+-#pragma GCC diagnostic ignored "-Wstrict-aliasing"
++// #pragma GCC diagnostic ignored "-Wcast-align"
++// #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+ #endif
+ 
+ //Internal storage hack
+diff --git i/inst/include/boost/container/stable_vector.hpp w/inst/include/boost/container/stable_vector.hpp
+index 96beeeb7..8c48cc4f 100644
+--- i/inst/include/boost/container/stable_vector.hpp
++++ w/inst/include/boost/container/stable_vector.hpp
+@@ -163,7 +163,7 @@ struct node
+ 
+    #if defined(BOOST_GCC) && (BOOST_GCC >= 40600) && (BOOST_GCC < 80000)
+       #pragma GCC diagnostic push
+-      #pragma GCC diagnostic ignored "-Wstrict-aliasing"
++  //       #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+       #define BOOST_CONTAINER_DISABLE_ALIASING_WARNING
+    #  endif
+ 
+diff --git i/inst/include/boost/container/string.hpp w/inst/include/boost/container/string.hpp
+index 7a3192d4..6971a77d 100644
+--- i/inst/include/boost/container/string.hpp
++++ w/inst/include/boost/container/string.hpp
+@@ -68,7 +68,7 @@
+ //GCC before 13 gives false array-bounds warnings
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600) && (BOOST_GCC < 130000)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Warray-bounds"
++// #pragma GCC diagnostic ignored "-Warray-bounds"
+ #endif
+ 
+ 
+@@ -101,7 +101,7 @@ namespace dtl {
+ //paths where the count is zero and the call can not run: a false positive.
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnonnull"
++  // #pragma GCC diagnostic ignored "-Wnonnull"
+ #endif
+ 
+ template<class Traits, class CharT>
+@@ -205,7 +205,7 @@ class basic_string_base
+ 
+    #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  //    #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+    #endif
+ 
+    //This is the structure controlling a long string
+@@ -552,7 +552,7 @@ class basic_string_base
+    //GCC seems a bit confused about uninitialized accesses
+    #if defined(BOOST_GCC) && (BOOST_GCC >= 40700)
+    #pragma GCC diagnostic push
+-   #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  //    #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+    #endif
+ 
+    inline pointer priv_long_addr() const
+diff --git i/inst/include/boost/core/allocator_access.hpp w/inst/include/boost/core/allocator_access.hpp
+index 0f0ed325..791a9629 100644
+--- i/inst/include/boost/core/allocator_access.hpp
++++ w/inst/include/boost/core/allocator_access.hpp
+@@ -46,14 +46,14 @@ _STL_DISABLE_DEPRECATED_WARNING
+ #if defined(__clang__) && defined(__has_warning)
+ # if __has_warning("-Wdeprecated-declarations")
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ # endif
+ #elif defined(_MSC_VER)
+ # pragma warning(push)
+ # pragma warning(disable: 4996)
+ #elif defined(BOOST_GCC) && BOOST_GCC >= 40600
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// # pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/core/detail/lwt_unattended.hpp w/inst/include/boost/core/detail/lwt_unattended.hpp
+index 96fc5fc5..d23f1298 100644
+--- i/inst/include/boost/core/detail/lwt_unattended.hpp
++++ w/inst/include/boost/core/detail/lwt_unattended.hpp
+@@ -32,7 +32,7 @@ inline void lwt_unattended()
+ 
+ # if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ # endif
+ 
+ #if !defined(WINAPI_FAMILY) || WINAPI_FAMILY == 100 /*WINAPI_FAMILY_DESKTOP_APP*/
+diff --git i/inst/include/boost/core/detail/string_view.hpp w/inst/include/boost/core/detail/string_view.hpp
+index b0c256f5..c1bae0ec 100644
+--- i/inst/include/boost/core/detail/string_view.hpp
++++ w/inst/include/boost/core/detail/string_view.hpp
+@@ -61,7 +61,7 @@ template<> struct sv_to_uchar<char>
+ 
+ #if defined(__GNUC__) && __GNUC__ * 100 + __GNUC_MINOR__ >= 406
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wtype-limits"
++  // # pragma GCC diagnostic ignored "-Wtype-limits"
+ #endif
+ 
+ template<class Ch> BOOST_CXX14_CONSTEXPR std::size_t find_first_of( Ch const* p_, std::size_t n_, Ch const* s, std::size_t pos, std::size_t n ) BOOST_NOEXCEPT
+diff --git i/inst/include/boost/core/lightweight_test.hpp w/inst/include/boost/core/lightweight_test.hpp
+index f786deb2..27bac3c0 100644
+--- i/inst/include/boost/core/lightweight_test.hpp
++++ w/inst/include/boost/core/lightweight_test.hpp
+@@ -145,15 +145,15 @@ inline void no_throw_failed_impl(const char* expr, const char* what, const char*
+ #if defined(__clang__) && defined(__has_warning)
+ # if __has_warning("-Wsign-compare")
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wsign-compare"
++  // #  pragma clang diagnostic ignored "-Wsign-compare"
+ # endif
+ #elif defined(_MSC_VER)
+ # pragma warning(push)
+ # pragma warning(disable: 4389)
+ #elif defined(__GNUC__) && !(defined(__INTEL_COMPILER) || defined(__ICL) || defined(__ICC) || defined(__ECC)) && (__GNUC__ * 100 + __GNUC_MINOR__) >= 406
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wsign-compare"
+-# pragma GCC diagnostic ignored "-Wsign-conversion"
++  // # pragma GCC diagnostic ignored "-Wsign-compare"
++  // # pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ // specialize test output for pointers to avoid printing as cstring
+diff --git i/inst/include/boost/date_time/c_time.hpp w/inst/include/boost/date_time/c_time.hpp
+index 24286f8a..74f34200 100644
+--- i/inst/include/boost/date_time/c_time.hpp
++++ w/inst/include/boost/date_time/c_time.hpp
+@@ -92,7 +92,7 @@ namespace date_time {
+ 
+ #if defined(__clang__) // Clang has to be checked before MSVC
+ #pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
++    // #pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #elif (defined(_MSC_VER) && (_MSC_VER >= 1400))
+ #pragma warning(push) // preserve warning settings
+ #pragma warning(disable : 4996) // disable depricated localtime/gmtime warning on vc8
+diff --git i/inst/include/boost/filesystem/detail/header.hpp w/inst/include/boost/filesystem/detail/header.hpp
+index f98b0aba..2ec5df4e 100644
+--- i/inst/include/boost/filesystem/detail/header.hpp
++++ w/inst/include/boost/filesystem/detail/header.hpp
+@@ -40,13 +40,13 @@
+ 
+ #pragma GCC diagnostic push
+ // unused parameter 'arg'
+-#pragma GCC diagnostic ignored "-Wunused-parameter"
++// #pragma GCC diagnostic ignored "-Wunused-parameter"
+ // unused function 'foo'
+-#pragma GCC diagnostic ignored "-Wunused-function"
++// #pragma GCC diagnostic ignored "-Wunused-function"
+ 
+ #if defined(__clang__)
+ // template argument uses unnamed type
+-#pragma clang diagnostic ignored "-Wunnamed-type-template-args"
++// #pragma clang diagnostic ignored "-Wunnamed-type-template-args"
+ #endif // defined(__clang__)
+ 
+ #endif
+diff --git i/inst/include/boost/filesystem/directory.hpp w/inst/include/boost/filesystem/directory.hpp
+index c97d54eb..072c6cac 100644
+--- i/inst/include/boost/filesystem/directory.hpp
++++ w/inst/include/boost/filesystem/directory.hpp
+@@ -39,7 +39,7 @@
+ #pragma GCC diagnostic push
+ // 'function' redeclared without dllimport attribute: previous dllimport ignored
+ // gcc bug on MinGW-w64 and Cygwin: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=106395
+-#pragma GCC diagnostic ignored "-Wattributes"
++// #pragma GCC diagnostic ignored "-Wattributes"
+ #endif
+ 
+ //--------------------------------------------------------------------------------------//
+diff --git i/inst/include/boost/function/function_base.hpp w/inst/include/boost/function/function_base.hpp
+index ca15b7b7..f9e7a374 100644
+--- i/inst/include/boost/function/function_base.hpp
++++ w/inst/include/boost/function/function_base.hpp
+@@ -581,7 +581,7 @@ public: // should be protected, but GCC 2.95.3 will fail to allow access
+ 
+ #if defined(BOOST_CLANG)
+ #   pragma clang diagnostic push
+-#   pragma clang diagnostic ignored "-Wweak-vtables"
++  // #   pragma clang diagnostic ignored "-Wweak-vtables"
+ #endif
+ /**
+  * The bad_function_call exception class is thrown when a boost::function
+diff --git i/inst/include/boost/function/function_template.hpp w/inst/include/boost/function/function_template.hpp
+index ac4a5b24..fc45430a 100644
+--- i/inst/include/boost/function/function_template.hpp
++++ w/inst/include/boost/function/function_template.hpp
+@@ -436,7 +436,7 @@ namespace boost {
+ #if defined(BOOST_GCC) && (__GNUC__ >= 11)
+ # pragma GCC diagnostic push
+ // False positive in GCC 11/12 for empty function objects
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+           if (base.manager)
+             base.manager(functor, functor, destroy_functor_tag);
+@@ -899,10 +899,10 @@ namespace boost {
+ #           pragma GCC diagnostic push
+             // This warning is technically correct, but we don't want to pay the price for initializing
+             // just to silence a warning: https://github.com/boostorg/function/issues/27
+-#           pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++          // #           pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #           if (BOOST_GCC >= 110000)
+               // GCC 11.3, 12 emit a different warning: https://github.com/boostorg/function/issues/42
+-#             pragma GCC diagnostic ignored "-Wuninitialized"
++          // #             pragma GCC diagnostic ignored "-Wuninitialized"
+ #           endif
+ #         endif
+           std::memcpy(this->functor.data, f.functor.data, sizeof(boost::detail::function::function_buffer));
+@@ -999,10 +999,10 @@ namespace boost {
+ #             pragma GCC diagnostic push
+               // This warning is technically correct, but we don't want to pay the price for initializing
+               // just to silence a warning: https://github.com/boostorg/function/issues/27
+-#             pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++            // #             pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #             if (BOOST_GCC >= 120000)
+                 // GCC 12 emits a different warning: https://github.com/boostorg/function/issues/42
+-#               pragma GCC diagnostic ignored "-Wuninitialized"
++            // #               pragma GCC diagnostic ignored "-Wuninitialized"
+ #             endif
+ #           endif
+             std::memcpy(this->functor.data, f.functor.data, sizeof(this->functor.data));
+@@ -1013,7 +1013,7 @@ namespace boost {
+ #if defined(BOOST_GCC) && (__GNUC__ >= 11)
+ # pragma GCC diagnostic push
+ // False positive in GCC 11/12 for empty function objects (function_n_test.cpp:673)
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+             get_vtable()->base.manager(f.functor, this->functor,
+                                      boost::detail::function::move_functor_tag);
+diff --git i/inst/include/boost/get_pointer.hpp w/inst/include/boost/get_pointer.hpp
+index 36e2cd7d..32880e21 100644
+--- i/inst/include/boost/get_pointer.hpp
++++ w/inst/include/boost/get_pointer.hpp
+@@ -41,7 +41,7 @@ template<class T> T * get_pointer(T * p)
+ #if defined( BOOST_CORE_DETAIL_DISABLE_LIBSTDCXX_DEPRECATED_WARNINGS )
+ // Disable libstdc++ warnings about std::auto_ptr being deprecated in C++11 mode
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  // #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #define BOOST_CORE_DETAIL_DISABLED_DEPRECATED_WARNINGS
+ #endif
+ 
+diff --git i/inst/include/boost/int128/detail/common_div.hpp w/inst/include/boost/int128/detail/common_div.hpp
+index c2a69125..1f2ba5fc 100644
+--- i/inst/include/boost/int128/detail/common_div.hpp
++++ w/inst/include/boost/int128/detail/common_div.hpp
+@@ -22,7 +22,7 @@ namespace detail {
+ 
+ #if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wassume"
++  // #  pragma clang diagnostic ignored "-Wassume"
+ #endif
+ 
+ template <typename T>
+@@ -311,7 +311,7 @@ namespace impl {
+ #  pragma warning(disable : 4127) // Pre c++17 the if constexpr remainder part will hit this
+ #elif defined(__GNUC__) && __GNUC__ == 5
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Warray-bounds"
++  // #  pragma GCC diagnostic ignored "-Warray-bounds"
+ #endif
+ 
+ // See: The Art of Computer Programming Volume 2 (Semi-numerical algorithms) section 4.3.1
+diff --git i/inst/include/boost/int128/detail/int128_imp.hpp w/inst/include/boost/int128/detail/int128_imp.hpp
+index 109dea71..47ece51c 100644
+--- i/inst/include/boost/int128/detail/int128_imp.hpp
++++ w/inst/include/boost/int128/detail/int128_imp.hpp
+@@ -38,7 +38,7 @@ int128
+ 
+     #ifdef __GNUC__
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wreorder"
++  //     #  pragma GCC diagnostic ignored "-Wreorder"
+     #endif
+ 
+     std::uint64_t high {};
+@@ -518,12 +518,12 @@ BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr bool operator==(const boo
+ 
+ #if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wsign-conversion"
+-#  pragma clang diagnostic ignored "-Wsign-compare"
++// #  pragma clang diagnostic ignored "-Wsign-conversion"
++// #  pragma clang diagnostic ignored "-Wsign-compare"
+ #elif defined(__GNUC__)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wsign-conversion"
+-#  pragma GCC diagnostic ignored "-Wsign-compare"
++// #  pragma GCC diagnostic ignored "-Wsign-conversion"
++// #  pragma GCC diagnostic ignored "-Wsign-compare"
+ #endif
+ 
+ BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr bool operator==(const int128 lhs, const int128 rhs) noexcept
+@@ -1378,7 +1378,7 @@ BOOST_INT128_HOST_DEVICE int128 intrinsic_ls_impl(const int128 lhs, const Intege
+ 
+     #if defined(__GNUC__) && __GNUC__ >= 8
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wclass-memaccess"
++  //     #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+     #endif
+ 
+     builtin_u128 value;
+@@ -1588,7 +1588,7 @@ BOOST_INT128_HOST_DEVICE int128 intrinsic_rs_impl(const int128 lhs, const Intege
+ 
+     #if defined(__GNUC__) && __GNUC__ >= 8
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wclass-memaccess"
++  //     #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+     #endif
+ 
+     builtin_i128 value;
+@@ -2152,7 +2152,7 @@ BOOST_INT128_HOST_DEVICE BOOST_INT128_FORCE_INLINE constexpr int128 default_mul(
+     else
+     {
+         #pragma GCC diagnostic push
+-        #pragma GCC diagnostic ignored "-Wclass-memaccess"
++      //         #pragma GCC diagnostic ignored "-Wclass-memaccess"
+ 
+         detail::builtin_u128 new_lhs {};
+         detail::builtin_u128 new_rhs {};
+@@ -2296,7 +2296,7 @@ BOOST_INT128_HOST_DEVICE inline int128& int128::operator*=(const Integer rhs) no
+ 
+ #if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wassume"
++// #  pragma clang diagnostic ignored "-Wassume"
+ #endif
+ 
+ BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr int128 operator/(const int128 lhs, const int128 rhs) noexcept
+@@ -2755,7 +2755,7 @@ BOOST_INT128_DETAIL_I128_INTEGER_COMPOUND_OP(>>, >>=)
+ 
+ #ifdef __GNUC__
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wfloat-equal"
++// #  pragma GCC diagnostic ignored "-Wfloat-equal"
+ #endif
+ 
+ #define BOOST_INT128_DETAIL_I128_FLOAT_BINARY_OP(op, return_type)                                       \
+@@ -2861,7 +2861,7 @@ public:
+     // C++23 deprecated the following two members
+     #if defined(__GNUC__) && __cplusplus > 202002L
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //     #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+     #elif defined(_MSC_VER)
+     #  pragma warning(push)
+     #  pragma warning(disable:4996)
+@@ -2917,7 +2917,7 @@ template <bool b> constexpr bool numeric_limits_impl_i128<b>::has_signaling_NaN;
+ // than dropping the definitions.
+ #if defined(__GNUC__) && __cplusplus > 202002L
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #elif defined(_MSC_VER)
+ #  pragma warning(push)
+ #  pragma warning(disable:4996)
+@@ -2958,7 +2958,7 @@ namespace std {
+ 
+ #ifdef __clang__
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wmismatched-tags"
++  // #  pragma clang diagnostic ignored "-Wmismatched-tags"
+ #endif
+ 
+ template <>
+diff --git i/inst/include/boost/int128/detail/mini_from_chars.hpp w/inst/include/boost/int128/detail/mini_from_chars.hpp
+index 5e3894b7..08e97e5f 100644
+--- i/inst/include/boost/int128/detail/mini_from_chars.hpp
++++ w/inst/include/boost/int128/detail/mini_from_chars.hpp
+@@ -249,7 +249,7 @@ BOOST_INT128_HOST_DEVICE constexpr int from_chars_integer_impl(const char* first
+     // This cast is useless on 32-bit platforms
+     #if defined(__GNUC__) && !defined(__clang__)
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wuseless-cast"
++    //     #  pragma GCC diagnostic ignored "-Wuseless-cast"
+     #endif
+ 
+     return static_cast<int>(first - next);
+diff --git i/inst/include/boost/int128/detail/uint128_imp.hpp w/inst/include/boost/int128/detail/uint128_imp.hpp
+index e6a687ce..b1335cd0 100644
+--- i/inst/include/boost/int128/detail/uint128_imp.hpp
++++ w/inst/include/boost/int128/detail/uint128_imp.hpp
+@@ -39,7 +39,7 @@ uint128
+ 
+     #ifdef __GNUC__
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wreorder"
++  //     #  pragma GCC diagnostic ignored "-Wreorder"
+     #endif
+ 
+     std::uint64_t high {};
+@@ -534,10 +534,10 @@ BOOST_INT128_EXPORT BOOST_INT128_HOST_DEVICE constexpr bool operator==(const boo
+ 
+ #if defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wsign-conversion"
++// #  pragma clang diagnostic ignored "-Wsign-conversion"
+ #elif defined(__GNUC__)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wsign-conversion"
++// #  pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ BOOST_INT128_EXPORT template <BOOST_INT128_DEFAULTED_SIGNED_INTEGER_CONCEPT>
+@@ -1617,7 +1617,7 @@ BOOST_INT128_HOST_DEVICE uint128 intrinsic_ls_impl(const uint128 lhs, const T rh
+ 
+         #if defined(__GNUC__) && __GNUC__ >= 8
+         #  pragma GCC diagnostic push
+-        #  pragma GCC diagnostic ignored "-Wclass-memaccess"
++  //         #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+         #endif
+ 
+         builtin_u128 value;
+@@ -1824,7 +1824,7 @@ BOOST_INT128_HOST_DEVICE uint128 intrinsic_rs_impl(const uint128 lhs, const Inte
+ 
+         #if defined(__GNUC__) && __GNUC__ >= 8
+         #  pragma GCC diagnostic push
+-        #  pragma GCC diagnostic ignored "-Wclass-memaccess"
++  //         #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+         #endif
+ 
+         builtin_u128 value;
+@@ -2327,7 +2327,7 @@ BOOST_INT128_HOST_DEVICE inline uint128& uint128::operator-=(const Integer rhs)
+ 
+ #if defined(__GNUC__) && __GNUC__ >= 8
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wclass-memaccess"
++// #  pragma GCC diagnostic ignored "-Wclass-memaccess"
+ #endif
+ 
+ namespace detail {
+@@ -2967,10 +2967,10 @@ BOOST_INT128_DETAIL_U128_INTEGER_COMPOUND_OP(>>, >>=)
+ 
+ #ifdef __GNUC__
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wfloat-equal"
++// #  pragma GCC diagnostic ignored "-Wfloat-equal"
+ #elif defined(__clang__)
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wfloat-equal"
++// #  pragma clang diagnostic ignored "-Wfloat-equal"
+ #endif
+ 
+ #define BOOST_INT128_DETAIL_U128_FLOAT_BINARY_OP(op, return_type)                                       \
+@@ -3078,7 +3078,7 @@ public:
+     // C++23 deprecated the following two members
+     #if defined(__GNUC__) && __cplusplus > 202002L
+     #  pragma GCC diagnostic push
+-    #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  //     #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+     #elif defined(_MSC_VER)
+     #  pragma warning(push)
+     #  pragma warning(disable:4996)
+@@ -3134,7 +3134,7 @@ template <bool b> constexpr bool numeric_limits_impl_u128<b>::has_signaling_NaN;
+ // than dropping the definitions.
+ #if defined(__GNUC__) && __cplusplus > 202002L
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #elif defined(_MSC_VER)
+ #  pragma warning(push)
+ #  pragma warning(disable:4996)
+@@ -3176,7 +3176,7 @@ namespace std {
+ 
+ #ifdef __clang__
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wmismatched-tags"
++  // #  pragma clang diagnostic ignored "-Wmismatched-tags"
+ #endif
+ 
+ template <>
+diff --git i/inst/include/boost/int128/hash.hpp w/inst/include/boost/int128/hash.hpp
+index 3b760e4f..7abd491e 100644
+--- i/inst/include/boost/int128/hash.hpp
++++ w/inst/include/boost/int128/hash.hpp
+@@ -23,7 +23,7 @@ namespace detail {
+ // Without we get an implicit conversion warning which is arguably worse
+ #if defined(__GNUC__) && !defined(__clang__)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wuseless-cast"
++  // #  pragma GCC diagnostic ignored "-Wuseless-cast"
+ #endif
+ 
+ // splitmix64 finalizer: mixes all 64 input bits into the result before any narrowing to size_t.
+diff --git i/inst/include/boost/int128/iostream.hpp w/inst/include/boost/int128/iostream.hpp
+index 844a8e4c..02398e50 100644
+--- i/inst/include/boost/int128/iostream.hpp
++++ w/inst/include/boost/int128/iostream.hpp
+@@ -40,7 +40,7 @@ BOOST_INT128_INLINE_CONSTEXPR bool is_streamable_overload_v = streamable_overloa
+ 
+ #if defined(__GNUC__) && __GNUC__ >= 5 && __GNUC__ < 11
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wsign-conversion"
++  // #  pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ BOOST_INT128_EXPORT template <typename charT, typename traits, typename LibIntegerType>
+diff --git i/inst/include/boost/interprocess/detail/config_begin.hpp w/inst/include/boost/interprocess/detail/config_begin.hpp
+index 8c8a0ff5..85445bc6 100644
+--- i/inst/include/boost/interprocess/detail/config_begin.hpp
++++ w/inst/include/boost/interprocess/detail/config_begin.hpp
+@@ -46,5 +46,5 @@
+ 
+ #if (defined(BOOST_GCC) && (BOOST_GCC >= 40600)) || (defined(BOOST_CLANG) && defined(_MSC_VER))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+diff --git i/inst/include/boost/interprocess/detail/config_external_begin.hpp w/inst/include/boost/interprocess/detail/config_external_begin.hpp
+index e28f60f1..659a82f2 100644
+--- i/inst/include/boost/interprocess/detail/config_external_begin.hpp
++++ w/inst/include/boost/interprocess/detail/config_external_begin.hpp
+@@ -14,11 +14,11 @@
+ 
+ #if defined(__GNUC__) && ((__GNUC__*100 + __GNUC_MINOR__) >= 406)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wshadow"
+-#  pragma GCC diagnostic ignored "-Wsign-conversion"
+-#  pragma GCC diagnostic ignored "-Wconversion"
+-#  pragma GCC diagnostic ignored "-Wundef"
++// #  pragma GCC diagnostic ignored "-Wshadow"
++// #  pragma GCC diagnostic ignored "-Wsign-conversion"
++// #  pragma GCC diagnostic ignored "-Wconversion"
++// #  pragma GCC diagnostic ignored "-Wundef"
+ #  if (BOOST_GCC >= 100000)
+-#     pragma GCC diagnostic ignored "-Warith-conversion"
++// #     pragma GCC diagnostic ignored "-Warith-conversion"
+ #  endif
+ #endif
+diff --git i/inst/include/boost/interprocess/detail/timed_utils.hpp w/inst/include/boost/interprocess/detail/timed_utils.hpp
+index 268b6925..30aa9c23 100644
+--- i/inst/include/boost/interprocess/detail/timed_utils.hpp
++++ w/inst/include/boost/interprocess/detail/timed_utils.hpp
+@@ -109,7 +109,7 @@ struct enable_if_usduration
+ 
+    #if defined(__clang__) // Clang has to be checked before MSVC
+    #  pragma clang diagnostic push
+-   #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  //    #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    #elif (defined(_MSC_VER) && (_MSC_VER >= 1400))
+    #  pragma warning(push) // preserve warning settings
+    #  pragma warning(disable : 4996) // disable depricated localtime/gmtime warning on vc8
+diff --git i/inst/include/boost/interprocess/detail/win32_api.hpp w/inst/include/boost/interprocess/detail/win32_api.hpp
+index f87d3264..71df450b 100644
+--- i/inst/include/boost/interprocess/detail/win32_api.hpp
++++ w/inst/include/boost/interprocess/detail/win32_api.hpp
+@@ -60,17 +60,17 @@
+ #  if (BOOST_GCC >= 40600)
+ #     pragma GCC diagnostic push
+ #     if (BOOST_GCC >= 40800)
+-#        pragma GCC diagnostic ignored "-Wpedantic"
++// #        pragma GCC diagnostic ignored "-Wpedantic"
+ #     else
+-#        pragma GCC diagnostic ignored "-pedantic"
++// #        pragma GCC diagnostic ignored "-pedantic"
+ #     endif
+-#     pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++// #     pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+ #  else
+ #     pragma GCC system_header
+ #  endif
+ //When loading DLLs we have no option but reinterpret casting function types  
+ #  if (BOOST_GCC >= 80000)
+-#        pragma GCC diagnostic ignored "-Wcast-function-type"
++// #        pragma GCC diagnostic ignored "-Wcast-function-type"
+ #  endif
+ #endif
+ 
+diff --git i/inst/include/boost/interprocess/detail/workaround.hpp w/inst/include/boost/interprocess/detail/workaround.hpp
+index 27d577ae..0e5798e8 100644
+--- i/inst/include/boost/interprocess/detail/workaround.hpp
++++ w/inst/include/boost/interprocess/detail/workaround.hpp
+@@ -319,8 +319,8 @@
+ #define BOOST_INTERPROCESS_WCHAR_NAMED_RESOURCES
+ 
+ #ifdef __clang__
+-   #define BOOST_INTERPROCESS_DISABLE_DEPRECATED_WARNING _Pragma("clang diagnostic push") \
+-                                                         _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
++   #define BOOST_INTERPROCESS_DISABLE_DEPRECATED_WARNING _Pragma("clang diagnostic push")
++//_Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
+    #define BOOST_INTERPROCESS_RESTORE_WARNING            _Pragma("clang diagnostic pop")
+ #else // __clang__
+    #define BOOST_INTERPROCESS_DISABLE_DEPRECATED_WARNING __pragma(warning(push)) \
+diff --git i/inst/include/boost/interprocess/interprocess_printers.hpp w/inst/include/boost/interprocess/interprocess_printers.hpp
+index ea972479..e5a0f70c 100644
+--- i/inst/include/boost/interprocess/interprocess_printers.hpp
++++ w/inst/include/boost/interprocess/interprocess_printers.hpp
+@@ -11,7 +11,7 @@
+ #if defined(__ELF__)
+ #ifdef __clang__
+ #pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Woverlength-strings"
++// #pragma clang diagnostic ignored "-Woverlength-strings"
+ #endif
+ __asm__(".pushsection \".debug_gdb_scripts\", \"MS\",%progbits,1\n"
+         ".ascii \"\\4gdb.inlined-script.BOOST_INTERPROCESS_INTERPROCESS_PRINTERS_HPP\\n\"\n"
+diff --git i/inst/include/boost/interprocess/offset_ptr.hpp w/inst/include/boost/interprocess/offset_ptr.hpp
+index 95237cd8..dfebf4a8 100644
+--- i/inst/include/boost/interprocess/offset_ptr.hpp
++++ w/inst/include/boost/interprocess/offset_ptr.hpp
+@@ -35,7 +35,7 @@
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40700)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+ //!\file
+diff --git i/inst/include/boost/intrusive/pointer_plus_bits.hpp w/inst/include/boost/intrusive/pointer_plus_bits.hpp
+index b967bb63..60494ff2 100644
+--- i/inst/include/boost/intrusive/pointer_plus_bits.hpp
++++ w/inst/include/boost/intrusive/pointer_plus_bits.hpp
+@@ -29,9 +29,9 @@
+ #if defined(BOOST_GCC)
+ #  if (BOOST_GCC >= 40600)
+ #     pragma GCC diagnostic push
+-#     pragma GCC diagnostic ignored "-Wuninitialized"
++// #     pragma GCC diagnostic ignored "-Wuninitialized"
+ #     if (BOOST_GCC >= 40700)
+-#        pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// #        pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #     endif
+ #  endif
+ #endif
+diff --git i/inst/include/boost/intrusive/pointer_rebind.hpp w/inst/include/boost/intrusive/pointer_rebind.hpp
+index 5f7a986c..6dde7834 100644
+--- i/inst/include/boost/intrusive/pointer_rebind.hpp
++++ w/inst/include/boost/intrusive/pointer_rebind.hpp
+@@ -28,7 +28,7 @@ namespace intrusive {
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ /// @cond
+diff --git i/inst/include/boost/json/detail/charconv/detail/fast_float/parse_number.hpp w/inst/include/boost/json/detail/charconv/detail/fast_float/parse_number.hpp
+index a4944a28..bb5c5453 100644
+--- i/inst/include/boost/json/detail/charconv/detail/fast_float/parse_number.hpp
++++ w/inst/include/boost/json/detail/charconv/detail/fast_float/parse_number.hpp
+@@ -30,7 +30,7 @@ namespace detail {
+ 
+ #if defined(__GNUC__) && __GNUC__ < 5 && !defined(__clang__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++  // # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+ 
+ template <typename T, typename UC>
+@@ -128,10 +128,10 @@ BOOST_FORCEINLINE bool rounds_to_nearest() noexcept {
+   //  see https://stackoverflow.com/questions/46079446/is-there-a-warning-for-floating-point-equality-checking-in-visual-studio-2013
+   #elif defined(__clang__)
+   #   pragma clang diagnostic push
+-  #   pragma clang diagnostic ignored "-Wfloat-equal"
++  //   #   pragma clang diagnostic ignored "-Wfloat-equal"
+   #elif defined(__GNUC__)
+   #   pragma GCC diagnostic push
+-  #   pragma GCC diagnostic ignored "-Wfloat-equal"
++  //   #   pragma GCC diagnostic ignored "-Wfloat-equal"
+   #endif
+   return (fmini + 1.0f == 1.0f - fmini);
+   #ifdef BOOST_JSON_FASTFLOAT_VISUAL_STUDIO
+diff --git i/inst/include/boost/json/detail/charconv/detail/from_chars_float_impl.hpp w/inst/include/boost/json/detail/charconv/detail/from_chars_float_impl.hpp
+index 6ca5a250..c4ae117e 100644
+--- i/inst/include/boost/json/detail/charconv/detail/from_chars_float_impl.hpp
++++ w/inst/include/boost/json/detail/charconv/detail/from_chars_float_impl.hpp
+@@ -22,7 +22,7 @@ namespace boost { namespace json { namespace detail { namespace charconv { names
+ # pragma warning(disable: 4244) // Implict converion when BOOST_IF_CONSTEXPR expands to if
+ #elif defined(__GNUC__) && __GNUC__ < 5 && !defined(__clang__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++          // # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+ 
+ template <typename T>
+diff --git i/inst/include/boost/json/detail/charconv/detail/from_chars_integer_impl.hpp w/inst/include/boost/json/detail/charconv/detail/from_chars_integer_impl.hpp
+index f709ab7e..0851939f 100644
+--- i/inst/include/boost/json/detail/charconv/detail/from_chars_integer_impl.hpp
++++ w/inst/include/boost/json/detail/charconv/detail/from_chars_integer_impl.hpp
+@@ -51,15 +51,15 @@ constexpr unsigned char digit_from_char(char val) noexcept
+ 
+ #elif defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wconstant-conversion"
++          // # pragma clang diagnostic ignored "-Wconstant-conversion"
+ 
+ #elif defined(__GNUC__) && (__GNUC__ < 7)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Woverflow"
++          // # pragma GCC diagnostic ignored "-Woverflow"
+ 
+ #elif defined(__GNUC__) && (__GNUC__ >= 7)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++          // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ 
+ #endif
+ 
+diff --git i/inst/include/boost/json/detail/charconv/detail/parser.hpp w/inst/include/boost/json/detail/charconv/detail/parser.hpp
+index b24f47fa..658d9ea5 100644
+--- i/inst/include/boost/json/detail/charconv/detail/parser.hpp
++++ w/inst/include/boost/json/detail/charconv/detail/parser.hpp
+@@ -20,7 +20,7 @@
+ 
+ #if defined(__GNUC__) && __GNUC__ < 5 && !defined(__clang__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++// # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+ 
+ namespace boost { namespace json { namespace detail { namespace charconv { namespace detail {
+diff --git i/inst/include/boost/json/detail/charconv/impl/from_chars.ipp w/inst/include/boost/json/detail/charconv/impl/from_chars.ipp
+index e3ae6482..cf1c64fa 100644
+--- i/inst/include/boost/json/detail/charconv/impl/from_chars.ipp
++++ w/inst/include/boost/json/detail/charconv/impl/from_chars.ipp
+@@ -21,7 +21,7 @@
+ #include <cstring>
+ 
+ #if defined(__GNUC__) && __GNUC__ < 5
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++// # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+ 
+ std::errc boost::json::detail::charconv::detail::errno_to_errc(int errno_value) noexcept
+diff --git i/inst/include/boost/json/detail/gdb_printers.hpp w/inst/include/boost/json/detail/gdb_printers.hpp
+index 83e00882..fe49a035 100644
+--- i/inst/include/boost/json/detail/gdb_printers.hpp
++++ w/inst/include/boost/json/detail/gdb_printers.hpp
+@@ -16,10 +16,10 @@
+ 
+ #if defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Woverlength-strings"
++// # pragma clang diagnostic ignored "-Woverlength-strings"
+ #elif defined(__GNUC__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Woverlength-strings"
++// # pragma GCC diagnostic ignored "-Woverlength-strings"
+ #endif
+ 
+ __asm__(
+diff --git i/inst/include/boost/json/detail/parse_into.hpp w/inst/include/boost/json/detail/parse_into.hpp
+index b86a345a..f09e8776 100644
+--- i/inst/include/boost/json/detail/parse_into.hpp
++++ w/inst/include/boost/json/detail/parse_into.hpp
+@@ -147,7 +147,7 @@ protected:
+     P* parent_;
+ #if defined(__GNUC__) && __GNUC__ < 5 && !defined(__clang__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++  // # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+     V next_value_ = {};
+     inner_handler_type inner_;
+@@ -574,7 +574,7 @@ public:
+         *inserter++ = std::move(this->next_value_);
+ #if defined(__GNUC__) && __GNUC__ < 5 && !defined(__clang__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++        // # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+         this->next_value_ = {};
+ #if defined(__GNUC__) && __GNUC__ < 5 && !defined(__clang__)
+diff --git i/inst/include/boost/json/detail/sbo_buffer.hpp w/inst/include/boost/json/detail/sbo_buffer.hpp
+index 42132b3d..94e56ec2 100644
+--- i/inst/include/boost/json/detail/sbo_buffer.hpp
++++ w/inst/include/boost/json/detail/sbo_buffer.hpp
+@@ -53,7 +53,7 @@ class sbo_buffer
+         delete[] data_;
+ #if defined(__GNUC__)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++        // # pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ #endif
+         buffer_ = {};
+ #if defined(__GNUC__)
+diff --git i/inst/include/boost/json/detail/value_to.hpp w/inst/include/boost/json/detail/value_to.hpp
+index a82b662a..08b9be74 100644
+--- i/inst/include/boost/json/detail/value_to.hpp
++++ w/inst/include/boost/json/detail/value_to.hpp
+@@ -307,7 +307,7 @@ try_make_tuple_like(
+             ...);
+ #if defined(BOOST_GCC)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++    // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+     if( ec.failed() )
+         return {boost::system::in_place_error, ec};
+@@ -317,7 +317,7 @@ try_make_tuple_like(
+ 
+ #if defined(BOOST_CLANG)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wmissing-braces"
++    // # pragma clang diagnostic ignored "-Wmissing-braces"
+ #endif
+     return {
+         boost::system::in_place_value,
+@@ -390,8 +390,8 @@ struct to_described_member
+ 
+ #if defined(__GNUC__) && BOOST_GCC_VERSION >= 80000 && BOOST_GCC_VERSION < 11000
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wunused"
+-# pragma GCC diagnostic ignored "-Wunused-variable"
++        // # pragma GCC diagnostic ignored "-Wunused"
++        // # pragma GCC diagnostic ignored "-Wunused-variable"
+ #endif
+         auto member_res = try_value_to<M>( found->value(), ctx );
+ #if defined(__GNUC__) && BOOST_GCC_VERSION >= 80000 && BOOST_GCC_VERSION < 11000
+diff --git i/inst/include/boost/json/impl/serializer.hpp w/inst/include/boost/json/impl/serializer.hpp
+index dd7628de..b6928adb 100644
+--- i/inst/include/boost/json/impl/serializer.hpp
++++ w/inst/include/boost/json/impl/serializer.hpp
+@@ -112,10 +112,10 @@ write_impl(integer_category, writer& w, stream& ss0)
+ 
+ #if defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wsign-compare"
++        // # pragma clang diagnostic ignored "-Wsign-compare"
+ #elif defined(__GNUC__)
+ # pragma GCC diagnostic push
+-# pragma GCC  diagnostic ignored "-Wsign-compare"
++        // # pragma GCC  diagnostic ignored "-Wsign-compare"
+ #elif defined(_MSC_VER)
+ # pragma warning( push )
+ # pragma warning( disable : 4018 )
+diff --git i/inst/include/boost/json/value.hpp w/inst/include/boost/json/value.hpp
+index 3e93bcf2..16748e65 100644
+--- i/inst/include/boost/json/value.hpp
++++ w/inst/include/boost/json/value.hpp
+@@ -3750,7 +3750,7 @@ get<1>(key_value_pair&& kvp) noexcept
+ 
+ #ifdef __clang__
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wmismatched-tags"
++// # pragma clang diagnostic ignored "-Wmismatched-tags"
+ #endif
+ 
+ #ifndef BOOST_JSON_DOCS
+diff --git i/inst/include/boost/locale/detail/facet_id.hpp w/inst/include/boost/locale/detail/facet_id.hpp
+index 14ab4583..8eadb3bd 100644
+--- i/inst/include/boost/locale/detail/facet_id.hpp
++++ w/inst/include/boost/locale/detail/facet_id.hpp
+@@ -14,7 +14,7 @@
+ namespace boost { namespace locale { namespace detail {
+ #if BOOST_CLANG_VERSION >= 40900
+ #    pragma clang diagnostic push
+-#    pragma clang diagnostic ignored "-Wundefined-var-template"
++      // #    pragma clang diagnostic ignored "-Wundefined-var-template"
+ #endif
+     /// CRTP base class to hold the id required for facets
+     ///
+diff --git i/inst/include/boost/log/detail/header.hpp w/inst/include/boost/log/detail/header.hpp
+index cb7b3153..bf907e7c 100644
+--- i/inst/include/boost/log/detail/header.hpp
++++ w/inst/include/boost/log/detail/header.hpp
+@@ -56,20 +56,20 @@
+ 
+ #pragma GCC diagnostic push
+ // 'var' defined but not used
+-#pragma GCC diagnostic ignored "-Wunused-variable"
++// #pragma GCC diagnostic ignored "-Wunused-variable"
+ // unused parameter 'arg'
+-#pragma GCC diagnostic ignored "-Wunused-parameter"
++// #pragma GCC diagnostic ignored "-Wunused-parameter"
+ // missing initializer for member var
+-#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
++// #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ 
+ #if (__GNUC__ * 100 + __GNUC_MINOR__) >= 407
+ // typedef 'foo' locally defined but not used
+-#pragma GCC diagnostic ignored "-Wunused-local-typedefs"
++// #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
+ #endif
+ 
+ #if defined(__clang__)
+ // the argument to '__builtin_assume' has side effects that will be discarded
+-#pragma clang diagnostic ignored "-Wassume"
++// #pragma clang diagnostic ignored "-Wassume"
+ #endif // defined(__clang__)
+ 
+ #endif
+diff --git i/inst/include/boost/math/ccmath/isinf.hpp w/inst/include/boost/math/ccmath/isinf.hpp
+index 5c53d311..f82c35b0 100644
+--- i/inst/include/boost/math/ccmath/isinf.hpp
++++ w/inst/include/boost/math/ccmath/isinf.hpp
+@@ -24,10 +24,10 @@ constexpr bool isinf BOOST_MATH_PREVENT_MACRO_SUBSTITUTION(T x) noexcept
+         {
+ #if defined(__clang_major__) && __clang_major__ >= 6
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wtautological-constant-compare"
++          // #  pragma clang diagnostic ignored "-Wtautological-constant-compare"
+ #  if defined(__has_warning)
+ #    if __has_warning("-Wnan-infinity-disabled")
+-#      pragma clang diagnostic ignored "-Wnan-infinity-disabled"
++          // #      pragma clang diagnostic ignored "-Wnan-infinity-disabled"
+ #    endif
+ #  endif
+ #endif
+diff --git i/inst/include/boost/math/differentiation/autodiff_reverse.hpp w/inst/include/boost/math/differentiation/autodiff_reverse.hpp
+index 87e5076a..7b91b1a1 100644
+--- i/inst/include/boost/math/differentiation/autodiff_reverse.hpp
++++ w/inst/include/boost/math/differentiation/autodiff_reverse.hpp
+@@ -23,7 +23,7 @@
+ #include <boost/math/differentiation/detail/reverse_mode_autodiff_stl_no_et.hpp>
+ #endif
+ 
+-#include <boost/math/differentiation/detail/reverse_mode_autodiff_comparison_operator_overloads.hpp>
++#include <boost/math/differentiation/detail/reverse_mode_autodiff_comparison_op_ovld.hpp>
+ #include <boost/math/differentiation/detail/reverse_mode_autodiff_erf_overloads.hpp>
+ #include <boost/math/differentiation/detail/reverse_mode_autodiff_expression_template_base.hpp>
+ #include <boost/math/differentiation/detail/reverse_mode_autodiff_memory_management.hpp>
+diff --git i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_operator_expressions.hpp w/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_operator_expressions.hpp
+deleted file mode 100644
+index 927aa3c6..00000000
+--- i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_operator_expressions.hpp
++++ /dev/null
+@@ -1,276 +0,0 @@
+-//           Copyright Maksym Zhelyeznyakov 2025-2026.
+-// Distributed under the Boost Software License, Version 1.0.
+-//      (See accompanying file LICENSE_1_0.txt or copy at
+-//           https://www.boost.org/LICENSE_1_0.txt)
+-#ifndef REVERSE_MODE_AUTODOFF_BASIC_OPERATOR_OVERLOADS_HPP
+-#define REVERSE_MODE_AUTODOFF_BASIC_OPERATOR_OVERLOADS_HPP
+-
+-#include <boost/math/differentiation/detail/reverse_mode_autodiff_expression_template_base.hpp>
+-
+-#include <boost/math/tools/config.hpp>
+-
+-BOOST_MATH_NAMESPACE_BEGIN
+-namespace differentiation {
+-namespace reverse_mode {
+-/****************************************************************************************************************/
+-template<typename RealType, size_t DerivativeOrder, typename LHS, typename RHS>
+-struct add_expr : public abstract_binary_expression<RealType,
+-                                                    DerivativeOrder,
+-                                                    LHS,
+-                                                    RHS,
+-                                                    add_expr<RealType, DerivativeOrder, LHS, RHS>>
+-{
+-    /* @brief addition
+-   * rvar+rvar
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-    // Explicitly define constructor to forward to base class
+-    explicit add_expr(const expression<RealType, DerivativeOrder, LHS> &left_hand_expr,
+-                      const expression<RealType, DerivativeOrder, RHS> &right_hand_expr)
+-        : abstract_binary_expression<RealType,
+-                                     DerivativeOrder,
+-                                     LHS,
+-                                     RHS,
+-                                     add_expr<RealType, DerivativeOrder, LHS, RHS>>(left_hand_expr,
+-                                                                                    right_hand_expr)
+-    {}
+-
+-    inner_t              evaluate() const { return this->lhs.evaluate() + this->rhs.evaluate(); }
+-    static const inner_t left_derivative(const inner_t & /*l*/,
+-                                         const inner_t & /*r*/,
+-                                         const inner_t & /*v*/)
+-    {
+-        return inner_t(static_cast<RealType>(1.0));
+-    }
+-    static const inner_t right_derivative(const inner_t & /*l*/,
+-                                          const inner_t & /*r*/,
+-                                          const inner_t & /*v*/)
+-    {
+-        return inner_t(static_cast<RealType>(1.0));
+-    }
+-};
+-template<typename RealType, size_t DerivativeOrder, typename ARG>
+-struct add_const_expr
+-    : public abstract_unary_expression<RealType,
+-                                       DerivativeOrder,
+-                                       ARG,
+-                                       add_const_expr<RealType, DerivativeOrder, ARG>>
+-{
+-    /* @brief
+-   * rvar+float or float+rvar
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-    explicit add_const_expr(const expression<RealType, DerivativeOrder, ARG> &arg_expr,
+-                            const RealType                                    v)
+-        : abstract_unary_expression<RealType,
+-                                    DerivativeOrder,
+-                                    ARG,
+-                                    add_const_expr<RealType, DerivativeOrder, ARG>>(arg_expr, v){};
+-    inner_t              evaluate() const { return this->arg.evaluate() + inner_t(this->constant); }
+-    static const inner_t derivative(const inner_t & /*argv*/,
+-                                    const inner_t & /*v*/,
+-                                    const RealType & /*constant*/)
+-    {
+-        return inner_t(static_cast<RealType>(1.0));
+-    }
+-};
+-/****************************************************************************************************************/
+-template<typename RealType, size_t DerivativeOrder, typename LHS, typename RHS>
+-struct mult_expr : public abstract_binary_expression<RealType,
+-                                                     DerivativeOrder,
+-                                                     LHS,
+-                                                     RHS,
+-                                                     mult_expr<RealType, DerivativeOrder, LHS, RHS>>
+-{
+-    /* @brief multiplication
+-   * rvar * rvar
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-    explicit mult_expr(const expression<RealType, DerivativeOrder, LHS> &left_hand_expr,
+-                       const expression<RealType, DerivativeOrder, RHS> &right_hand_expr)
+-        : abstract_binary_expression<RealType,
+-                                     DerivativeOrder,
+-                                     LHS,
+-                                     RHS,
+-                                     mult_expr<RealType, DerivativeOrder, LHS, RHS>>(left_hand_expr,
+-                                                                                     right_hand_expr)
+-    {}
+-
+-    inner_t              evaluate() const { return this->lhs.evaluate() * this->rhs.evaluate(); };
+-    static const inner_t left_derivative(const inner_t & /*l*/,
+-                                         const inner_t &r,
+-                                         const inner_t & /*v*/) noexcept
+-    {
+-        return r;
+-    };
+-    static const inner_t right_derivative(const inner_t &l,
+-                                          const inner_t & /*r*/,
+-                                          const inner_t & /*v*/) noexcept
+-    {
+-        return l;
+-    };
+-};
+-template<typename RealType, size_t DerivativeOrder, typename ARG>
+-struct mult_const_expr
+-    : public abstract_unary_expression<RealType,
+-                                       DerivativeOrder,
+-                                       ARG,
+-                                       mult_const_expr<RealType, DerivativeOrder, ARG>>
+-{
+-    /* @brief
+-   * rvar+float or float+rvar
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-
+-    explicit mult_const_expr(const expression<RealType, DerivativeOrder, ARG> &arg_expr,
+-                             const RealType                                    v)
+-        : abstract_unary_expression<RealType,
+-                                    DerivativeOrder,
+-                                    ARG,
+-                                    mult_const_expr<RealType, DerivativeOrder, ARG>>(arg_expr, v){};
+-
+-    inner_t              evaluate() const { return this->arg.evaluate() * inner_t(this->constant); }
+-    static const inner_t derivative(const inner_t & /*argv*/,
+-                                    const inner_t & /*v*/,
+-                                    const RealType &constant)
+-    {
+-        return inner_t(constant);
+-    }
+-};
+-/****************************************************************************************************************/
+-template<typename RealType, size_t DerivativeOrder, typename LHS, typename RHS>
+-struct sub_expr : public abstract_binary_expression<RealType,
+-                                                    DerivativeOrder,
+-                                                    LHS,
+-                                                    RHS,
+-                                                    sub_expr<RealType, DerivativeOrder, LHS, RHS>>
+-{
+-    /* @brief addition
+-   * rvar-rvar
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-    // Explicitly define constructor to forward to base class
+-    explicit sub_expr(const expression<RealType, DerivativeOrder, LHS> &left_hand_expr,
+-                      const expression<RealType, DerivativeOrder, RHS> &right_hand_expr)
+-        : abstract_binary_expression<RealType,
+-                                     DerivativeOrder,
+-                                     LHS,
+-                                     RHS,
+-                                     sub_expr<RealType, DerivativeOrder, LHS, RHS>>(left_hand_expr,
+-                                                                                    right_hand_expr)
+-    {}
+-
+-    inner_t              evaluate() const { return this->lhs.evaluate() - this->rhs.evaluate(); }
+-    static const inner_t left_derivative(const inner_t & /*l*/,
+-                                         const inner_t & /*r*/,
+-                                         const inner_t & /*v*/)
+-    {
+-        return inner_t(static_cast<RealType>(1.0));
+-    }
+-    static const inner_t right_derivative(const inner_t & /*l*/,
+-                                          const inner_t & /*r*/,
+-                                          const inner_t & /*v*/)
+-    {
+-        return inner_t(static_cast<RealType>(-1.0));
+-    }
+-};
+-
+-/****************************************************************************************************************/
+-template<typename RealType, size_t DerivativeOrder, typename LHS, typename RHS>
+-struct div_expr : public abstract_binary_expression<RealType,
+-                                                    DerivativeOrder,
+-                                                    LHS,
+-                                                    RHS,
+-                                                    div_expr<RealType, DerivativeOrder, LHS, RHS>>
+-{
+-    /* @brief multiplication
+-   * rvar / rvar
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-    // Explicitly define constructor to forward to base class
+-    explicit div_expr(const expression<RealType, DerivativeOrder, LHS> &left_hand_expr,
+-                      const expression<RealType, DerivativeOrder, RHS> &right_hand_expr)
+-        : abstract_binary_expression<RealType,
+-                                     DerivativeOrder,
+-                                     LHS,
+-                                     RHS,
+-                                     div_expr<RealType, DerivativeOrder, LHS, RHS>>(left_hand_expr,
+-                                                                                    right_hand_expr)
+-    {}
+-
+-    inner_t              evaluate() const { return this->lhs.evaluate() / this->rhs.evaluate(); };
+-    static const inner_t left_derivative(const inner_t & /*l*/,
+-                                         const inner_t &r,
+-                                         const inner_t & /*v*/)
+-    {
+-        return static_cast<RealType>(1.0) / r;
+-    };
+-    static const inner_t right_derivative(const inner_t &l, const inner_t &r, const inner_t & /*v*/)
+-    {
+-        return -l / (r * r);
+-    };
+-};
+-template<typename RealType, size_t DerivativeOrder, typename ARG>
+-struct div_by_const_expr
+-    : public abstract_unary_expression<RealType,
+-                                       DerivativeOrder,
+-                                       ARG,
+-                                       div_by_const_expr<RealType, DerivativeOrder, ARG>>
+-{
+-    /* @brief
+-   * rvar/float
+-   * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-
+-    explicit div_by_const_expr(const expression<RealType, DerivativeOrder, ARG> &arg_expr,
+-                               const RealType                                    v)
+-        : abstract_unary_expression<RealType,
+-                                    DerivativeOrder,
+-                                    ARG,
+-                                    div_by_const_expr<RealType, DerivativeOrder, ARG>>(arg_expr,
+-                                                                                       v){};
+-
+-    inner_t              evaluate() const { return this->arg.evaluate() / inner_t(this->constant); }
+-    static const inner_t derivative(const inner_t & /*argv*/,
+-                                    const inner_t & /*v*/,
+-                                    const RealType &constant)
+-    {
+-        return inner_t(1.0 / constant);
+-    }
+-};
+-
+-template<typename RealType, size_t DerivativeOrder, typename ARG>
+-struct const_div_by_expr
+-    : public abstract_unary_expression<RealType,
+-                                       DerivativeOrder,
+-                                       ARG,
+-                                       const_div_by_expr<RealType, DerivativeOrder, ARG>>
+-{
+-    /** @brief
+-    * float/rvar
+-    * */
+-    using inner_t = rvar_t<RealType, DerivativeOrder - 1>;
+-
+-    explicit const_div_by_expr(const expression<RealType, DerivativeOrder, ARG> &arg_expr,
+-                               const RealType                                    v)
+-        : abstract_unary_expression<RealType,
+-                                    DerivativeOrder,
+-                                    ARG,
+-                                    const_div_by_expr<RealType, DerivativeOrder, ARG>>(arg_expr,
+-                                                                                       v){};
+-
+-    inner_t              evaluate() const { return inner_t(this->constant) / this->arg.evaluate(); }
+-    static const inner_t derivative(const inner_t &argv,
+-                                    const inner_t & /*v*/,
+-                                    const RealType &constant)
+-    {
+-        return -inner_t{constant} / (argv * argv);
+-    }
+-};
+-/****************************************************************************************************************/
+-
+-} // namespace reverse_mode
+-} // namespace differentiation
+-BOOST_MATH_NAMESPACE_END
+-
+-#endif
+diff --git i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_et.hpp w/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_et.hpp
+index f5c5c7e8..692d94dc 100644
+--- i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_et.hpp
++++ w/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_et.hpp
+@@ -6,7 +6,7 @@
+ #ifndef REVERSE_MODE_AUTODIFF_BASIC_OPS_ET_HPP
+ #define REVERSE_MODE_AUTODIFF_BASIC_OPS_ET_HPP
+ 
+-#include <boost/math/differentiation/detail/reverse_mode_autodiff_basic_operator_expressions.hpp>
++#include <boost/math/differentiation/detail/reverse_mode_autodiff_basic_op_expr.hpp>
+ #include <boost/math/tools/config.hpp>
+ 
+ BOOST_MATH_NAMESPACE_BEGIN
+diff --git i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_no_et.hpp w/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_no_et.hpp
+index 5c13b1b7..54259aba 100644
+--- i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_no_et.hpp
++++ w/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_basic_ops_no_et.hpp
+@@ -4,7 +4,7 @@
+ //           https://www.boost.org/LICENSE_1_0.txt)
+ #ifndef REVERSE_MODE_AUTODIFF_BASIC_OPS_NO_ET_HPP
+ #define REVERSE_MODE_AUTODIFF_BASIC_OPS_NO_ET_HPP
+-#include <boost/math/differentiation/detail/reverse_mode_autodiff_basic_operator_expressions.hpp>
++#include <boost/math/differentiation/detail/reverse_mode_autodiff_basic_op_expr.hpp>
+ #include <boost/math/tools/config.hpp>
+ 
+ BOOST_MATH_NAMESPACE_BEGIN
+diff --git i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_comparison_operator_overloads.hpp w/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_comparison_operator_overloads.hpp
+deleted file mode 100644
+index c51bfea2..00000000
+--- i/inst/include/boost/math/differentiation/detail/reverse_mode_autodiff_comparison_operator_overloads.hpp
++++ /dev/null
+@@ -1,167 +0,0 @@
+-//           Copyright Maksym Zhelyeznyakov 2025-2026.
+-// Distributed under the Boost Software License, Version 1.0.
+-//      (See accompanying file LICENSE_1_0.txt or copy at
+-//           https://www.boost.org/LICENSE_1_0.txt)
+-
+-#ifndef REVERSE_MODE_AUTODIFF_COMPARISON_OPERATOR_OVERLOADS_HPP
+-#define REVERSE_MODE_AUTODIFF_COMPARISON_OPERATOR_OVERLOADS_HPP
+-#include <boost/math/differentiation/detail/reverse_mode_autodiff_expression_template_base.hpp>
+-#include <boost/math/tools/config.hpp>
+-
+-BOOST_MATH_NAMESPACE_BEGIN
+-namespace differentiation {
+-namespace reverse_mode {
+-template<typename RealType, size_t DerivativeOrder1, size_t DerivativeOrder2, class LhsExpr, class RhsExpr>
+-bool operator==(const expression<RealType, DerivativeOrder1, LhsExpr> &lhs,
+-                const expression<RealType, DerivativeOrder2, RhsExpr> &rhs)
+-{
+-    return lhs.evaluate() == rhs.evaluate();
+-}
+-
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator==(const expression<RealType1, DerivativeOrder, ArgExpr> &lhs, const RealType2 &rhs)
+-{
+-    return lhs.evaluate() == static_cast<RealType1>(rhs);
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator==(const RealType2 &lhs, const expression<RealType1, DerivativeOrder, ArgExpr> &rhs)
+-{
+-    return lhs == rhs.evaluate();
+-}
+-
+-template<typename RealType, size_t DerivativeOrder1, size_t DerivativeOrder2, class LhsExpr, class RhsExpr>
+-bool operator!=(const expression<RealType, DerivativeOrder1, LhsExpr> &lhs,
+-                const expression<RealType, DerivativeOrder2, RhsExpr> &rhs)
+-{
+-    return lhs.evaluate() != rhs.evaluate();
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator!=(const expression<RealType1, DerivativeOrder, ArgExpr> &lhs, const RealType2 &rhs)
+-{
+-    return lhs.evaluate() != rhs;
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator!=(const RealType2 &lhs, const expression<RealType1, DerivativeOrder, ArgExpr> &rhs)
+-{
+-    return lhs != rhs.evaluate();
+-}
+-
+-template<typename RealType, size_t DerivativeOrder1, size_t DerivativeOrder2, class LhsExpr, class RhsExpr>
+-bool operator<(const expression<RealType, DerivativeOrder1, LhsExpr> &lhs,
+-               const expression<RealType, DerivativeOrder2, RhsExpr> &rhs)
+-{
+-    return lhs.evaluate() < rhs.evaluate();
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator<(const expression<RealType1, DerivativeOrder, ArgExpr> &lhs, const RealType2 &rhs)
+-{
+-    return lhs.evaluate() < rhs;
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator<(const RealType2 &lhs, const expression<RealType1, DerivativeOrder, ArgExpr> &rhs)
+-{
+-    return lhs < rhs.evaluate();
+-}
+-
+-template<typename RealType, size_t DerivativeOrder1, size_t DerivativeOrder2, class LhsExpr, class RhsExpr>
+-bool operator>(const expression<RealType, DerivativeOrder1, LhsExpr> &lhs,
+-               const expression<RealType, DerivativeOrder2, RhsExpr> &rhs)
+-{
+-    return lhs.evaluate() > rhs.evaluate();
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator>(const expression<RealType1, DerivativeOrder, ArgExpr> &lhs, const RealType2 &rhs)
+-{
+-    return lhs.evaluate() > rhs;
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator>(const RealType2 &lhs, const expression<RealType1, DerivativeOrder, ArgExpr> &rhs)
+-{
+-    return lhs > rhs.evaluate();
+-}
+-
+-template<typename RealType, size_t DerivativeOrder1, size_t DerivativeOrder2, class LhsExpr, class RhsExpr>
+-bool operator<=(const expression<RealType, DerivativeOrder1, LhsExpr> &lhs,
+-                const expression<RealType, DerivativeOrder2, RhsExpr> &rhs)
+-{
+-    return lhs.evaluate() <= rhs.evaluate();
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator<=(const expression<RealType1, DerivativeOrder, ArgExpr> &lhs, const RealType2 &rhs)
+-{
+-    return lhs.evaluate() <= rhs;
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator<=(const RealType2 &lhs, const expression<RealType1, DerivativeOrder, ArgExpr> &rhs)
+-{
+-    return lhs <= rhs.evaluate();
+-}
+-
+-template<typename RealType, size_t DerivativeOrder1, size_t DerivativeOrder2, class LhsExpr, class RhsExpr>
+-bool operator>=(const expression<RealType, DerivativeOrder1, LhsExpr> &lhs,
+-                const expression<RealType, DerivativeOrder2, RhsExpr> &rhs)
+-{
+-    return lhs.evaluate() >= rhs.evaluate();
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator>=(const expression<RealType1, DerivativeOrder, ArgExpr> &lhs, const RealType2 &rhs)
+-{
+-    return lhs.evaluate() >= rhs;
+-}
+-template<typename RealType2,
+-         typename RealType1,
+-         size_t DerivativeOrder,
+-         class ArgExpr,
+-         typename = typename std::enable_if<!detail::is_expression<RealType2>::value>::type>
+-bool operator>=(const RealType2 &lhs, const expression<RealType1, DerivativeOrder, ArgExpr> &rhs)
+-{
+-    return lhs >= rhs.evaluate();
+-}
+-} // namespace reverse_mode
+-} // namespace differentiation
+-BOOST_MATH_NAMESPACE_END
+-#endif // REVERSE_MODE_AUTODIFF_COMPARISON_OPERATOR_OVERLOADS_HPP
+diff --git i/inst/include/boost/math/special_functions/detail/hypergeometric_1F1_small_a_negative_b_by_ratio.hpp w/inst/include/boost/math/special_functions/detail/hypergeometric_1F1_small_a_negative_b_by_ratio.hpp
+deleted file mode 100644
+index 91d18127..00000000
+--- i/inst/include/boost/math/special_functions/detail/hypergeometric_1F1_small_a_negative_b_by_ratio.hpp
++++ /dev/null
+@@ -1,72 +0,0 @@
+-
+-///////////////////////////////////////////////////////////////////////////////
+-//  Copyright 2018 John Maddock
+-//  Distributed under the Boost
+-//  Software License, Version 1.0. (See accompanying file
+-//  LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+-//
+-#ifndef BOOST_MATH_HYPERGEOMETRIC_1F1_SMALL_A_NEG_B_HPP
+-#define BOOST_MATH_HYPERGEOMETRIC_1F1_SMALL_A_NEG_B_HPP
+-
+-#ifndef BOOST_MATH_BUILD_MODULE
+-#include <algorithm>
+-#endif
+-#include <boost/math/tools/recurrence.hpp>
+-
+-  BOOST_MATH_NAMESPACE_BEGIN namespace detail {
+-
+-     // forward declaration for initial values
+-     template <class T, class Policy>
+-     inline T hypergeometric_1F1_imp(const T& a, const T& b, const T& z, const Policy& pol);
+-
+-     template <class T, class Policy>
+-     inline T hypergeometric_1F1_imp(const T& a, const T& b, const T& z, const Policy& pol, long long& log_scaling);
+-
+-      template <class T>
+-      T max_b_for_1F1_small_a_negative_b_by_ratio(const T& z)
+-      {
+-         if (z < -998)
+-            return (z * 2) / 3;
+-         float max_b[][2] = 
+-         {
+-            { 0.0f, -47.3046f }, {-6.7275f, -52.0351f }, { -8.9543f, -57.2386f }, {-11.9182f, -62.9625f }, {-14.421f, -69.2587f }, {-19.1943f, -76.1846f }, {-23.2252f, -83.803f }, {-28.1024f, -92.1833f }, {-34.0039f, -101.402f }, {-37.4043f, -111.542f }, {-45.2593f, -122.696f }, {-54.7637f, -134.966f }, {-60.2401f, -148.462f }, {-72.8905f, -163.308f }, {-88.1975f, -179.639f }, {-88.1975f, -197.603f }, {-106.719f, -217.363f }, {-129.13f, -239.1f }, {-142.043f, -263.01f }, {-156.247f, -289.311f }, {-189.059f, -318.242f }, {-207.965f, -350.066f }, {-228.762f, -385.073f }, {-276.801f, -423.58f }, {-304.482f, -465.938f }, {-334.93f, -512.532f }, {-368.423f, -563.785f }, {-405.265f, -620.163f }, {-445.792f, -682.18f }, {-539.408f, -750.398f }, {-593.349f, -825.437f }, {-652.683f, -907.981f }, {-717.952f, -998.779f }
+-         };
+-         auto p = std::lower_bound(max_b, max_b + sizeof(max_b) / sizeof(max_b[0]), z, [](const float (&a)[2], const T& value) { return a[1] > value; });
+-         T b = p - max_b ? (*--p)[0] : 0;
+-         //
+-         // We need approximately an extra 10 recurrences per 50 binary digits precision above that of double:
+-         //
+-         b += (std::max)(0, BOOST_MATH_NAMESPACE::tools::digits<T>() - 53) / 5;
+-         return b;
+-      }
+-
+-      template <class T, class Policy>
+-      T hypergeometric_1F1_small_a_negative_b_by_ratio(const T& a, const T& b, const T& z, const Policy& pol, long long& log_scaling)
+-      {
+-         BOOST_MATH_STD_USING
+-         //
+-         // We grab the ratio for M[a, b, z] / M[a, b+1, z] and use it to seed 2 initial values,
+-         // then recurse until b > 0, compute a reference value and normalize (Millers method).
+-         //
+-         int iterations = itrunc(-b, pol);
+-         std::uintmax_t max_iter = BOOST_MATH_NAMESPACE::policies::get_max_series_iterations<Policy>();
+-         T ratio = BOOST_MATH_NAMESPACE::tools::function_ratio_from_forwards_recurrence(BOOST_MATH_NAMESPACE::detail::hypergeometric_1F1_recurrence_b_coefficients<T>(a, b, z), BOOST_MATH_NAMESPACE::tools::epsilon<T>(), max_iter);
+-         BOOST_MATH_NAMESPACE::policies::check_series_iterations<T>("boost::math::hypergeometric_1F1_small_a_negative_b_by_ratio<%1%>(%1%,%1%,%1%)", max_iter, pol);
+-         T first = 1;
+-         T second = 1 / ratio;
+-         long long scaling1 = 0;
+-         BOOST_MATH_ASSERT(b + iterations != a);
+-         second = BOOST_MATH_NAMESPACE::tools::apply_recurrence_relation_forward(BOOST_MATH_NAMESPACE::detail::hypergeometric_1F1_recurrence_b_coefficients<T>(a, b + 1, z), iterations, first, second, &scaling1);
+-         long long scaling2 = 0;
+-         first = hypergeometric_1F1_imp(a, T(b + iterations + 1), z, pol, scaling2);
+-         //
+-         // Result is now first/second * e^(scaling2 - scaling1)
+-         //
+-         log_scaling += scaling2 - scaling1;
+-         return first / second;
+-      }
+-
+-
+-  } BOOST_MATH_NAMESPACE_END
+-
+-#endif // BOOST_MATH_HYPERGEOMETRIC_1F1_SMALL_A_NEG_B_HPP
+diff --git i/inst/include/boost/math/special_functions/hypergeometric_1F1.hpp w/inst/include/boost/math/special_functions/hypergeometric_1F1.hpp
+index 76cdf28f..cb2f115d 100644
+--- i/inst/include/boost/math/special_functions/hypergeometric_1F1.hpp
++++ w/inst/include/boost/math/special_functions/hypergeometric_1F1.hpp
+@@ -25,7 +25,7 @@
+ #include <boost/math/special_functions/detail/hypergeometric_pFq_checked_series.hpp>
+ #include <boost/math/special_functions/detail/hypergeometric_1F1_addition_theorems_on_z.hpp>
+ #include <boost/math/special_functions/detail/hypergeometric_1F1_large_abz.hpp>
+-#include <boost/math/special_functions/detail/hypergeometric_1F1_small_a_negative_b_by_ratio.hpp>
++#include <boost/math/special_functions/detail/hypergeometric_1F1_small_a_neg_b_by_rat.hpp>
+ #include <boost/math/special_functions/detail/hypergeometric_1F1_negative_b_regions.hpp>
+ 
+ BOOST_MATH_NAMESPACE_BEGIN namespace detail {
+diff --git i/inst/include/boost/math/special_functions/zeta.hpp w/inst/include/boost/math/special_functions/zeta.hpp
+index 78fe81cd..ca1aaef1 100644
+--- i/inst/include/boost/math/special_functions/zeta.hpp
++++ w/inst/include/boost/math/special_functions/zeta.hpp
+@@ -910,12 +910,21 @@ T zeta_imp_odd_integer(int s, const T&, const Policy&, const std::true_type&)
+    return s > 113 ? 1 : results[(s - 3) / 2];
+ }
+ 
++#ifdef BOOST_MATH_NO_THREAD_LOCAL_WITH_NON_TRIVIAL_TYPES
++// No thread_local for types with destructors (some mingw builds, see
++// https://sourceforge.net/p/mingw-w64/bugs/527/): they do without the cache below.
++template <class T, class Policy>
++typename std::enable_if<!std::is_trivially_destructible<T>::value, T>::type zeta_imp_odd_integer(int s, const T& sc, const Policy& pol, const std::false_type&)
++{
++  return zeta_polynomial_series(T(s), sc, pol);
++}
++template <class T, class Policy>
++typename std::enable_if<std::is_trivially_destructible<T>::value, T>::type zeta_imp_odd_integer(int s, const T& sc, const Policy& pol, const std::false_type&)
++#else
+ template <class T, class Policy>
+ T zeta_imp_odd_integer(int s, const T& sc, const Policy& pol, const std::false_type&)
+-{
+-#ifdef BOOST_MATH_NO_THREAD_LOCAL_WITH_NON_TRIVIAL_TYPES
+-   static_assert(std::is_trivially_destructible<T>::value, "Your platform does not support thread_local with non-trivial types, last checked with Mingw-x64-8.1, Jan 2021.  Please try a Mingw build with the POSIX threading model, see https://sourceforge.net/p/mingw-w64/bugs/527/");
+ #endif
++{
+    // LCOV_EXCL_START
+    static BOOST_MATH_THREAD_LOCAL bool is_init = false;
+    static BOOST_MATH_THREAD_LOCAL T results[50] = {};
+diff --git i/inst/include/boost/move/algo/adaptive_merge.hpp w/inst/include/boost/move/algo/adaptive_merge.hpp
+index ee6e3024..2920b1ec 100644
+--- i/inst/include/boost/move/algo/adaptive_merge.hpp
++++ w/inst/include/boost/move/algo/adaptive_merge.hpp
+@@ -19,8 +19,8 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
+-#pragma GCC diagnostic ignored "-Wconversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wconversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/adaptive_sort.hpp w/inst/include/boost/move/algo/adaptive_sort.hpp
+index 9cf86a31..99fba516 100644
+--- i/inst/include/boost/move/algo/adaptive_sort.hpp
++++ w/inst/include/boost/move/algo/adaptive_sort.hpp
+@@ -21,8 +21,8 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
+-#pragma GCC diagnostic ignored "-Wconversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wconversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/detail/adaptive_sort_merge.hpp w/inst/include/boost/move/algo/detail/adaptive_sort_merge.hpp
+index 2ed7edf3..e58c5071 100644
+--- i/inst/include/boost/move/algo/detail/adaptive_sort_merge.hpp
++++ w/inst/include/boost/move/algo/detail/adaptive_sort_merge.hpp
+@@ -60,8 +60,8 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
+-#pragma GCC diagnostic ignored "-Wconversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wconversion"
+ #endif
+ 
+ #ifndef BOOST_MOVE_ADAPTIVE_SORT_STATS_LEVEL
+diff --git i/inst/include/boost/move/algo/detail/heap_sort.hpp w/inst/include/boost/move/algo/detail/heap_sort.hpp
+index 4ed5a1c7..18e25a61 100644
+--- i/inst/include/boost/move/algo/detail/heap_sort.hpp
++++ w/inst/include/boost/move/algo/detail/heap_sort.hpp
+@@ -32,7 +32,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {  namespace movelib{
+diff --git i/inst/include/boost/move/algo/detail/insertion_sort.hpp w/inst/include/boost/move/algo/detail/insertion_sort.hpp
+index e696ed5b..b71d6f69 100644
+--- i/inst/include/boost/move/algo/detail/insertion_sort.hpp
++++ w/inst/include/boost/move/algo/detail/insertion_sort.hpp
+@@ -35,7 +35,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {  namespace movelib{
+diff --git i/inst/include/boost/move/algo/detail/merge.hpp w/inst/include/boost/move/algo/detail/merge.hpp
+index e07710dc..6779e088 100644
+--- i/inst/include/boost/move/algo/detail/merge.hpp
++++ w/inst/include/boost/move/algo/detail/merge.hpp
+@@ -29,7 +29,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/detail/merge_sort.hpp w/inst/include/boost/move/algo/detail/merge_sort.hpp
+index c7ffa21c..eb7af732 100644
+--- i/inst/include/boost/move/algo/detail/merge_sort.hpp
++++ w/inst/include/boost/move/algo/detail/merge_sort.hpp
+@@ -36,7 +36,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/detail/pdqsort.hpp w/inst/include/boost/move/algo/detail/pdqsort.hpp
+index b75627aa..c35b9210 100644
+--- i/inst/include/boost/move/algo/detail/pdqsort.hpp
++++ w/inst/include/boost/move/algo/detail/pdqsort.hpp
+@@ -60,7 +60,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/detail/rotate.hpp w/inst/include/boost/move/algo/detail/rotate.hpp
+index c49672a7..54ff5d3d 100644
+--- i/inst/include/boost/move/algo/detail/rotate.hpp
++++ w/inst/include/boost/move/algo/detail/rotate.hpp
+@@ -18,7 +18,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/detail/search.hpp w/inst/include/boost/move/algo/detail/search.hpp
+index 1783c9bb..5a48bf39 100644
+--- i/inst/include/boost/move/algo/detail/search.hpp
++++ w/inst/include/boost/move/algo/detail/search.hpp
+@@ -15,7 +15,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/algo/detail/set_difference.hpp w/inst/include/boost/move/algo/detail/set_difference.hpp
+index f1e72e2f..7d4ecc13 100644
+--- i/inst/include/boost/move/algo/detail/set_difference.hpp
++++ w/inst/include/boost/move/algo/detail/set_difference.hpp
+@@ -18,7 +18,7 @@
+ 
+ #if defined(BOOST_CLANG) || (defined(BOOST_GCC) && (BOOST_GCC >= 40600))
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wsign-conversion"
++// #pragma GCC diagnostic ignored "-Wsign-conversion"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/move/detail/std_new_fwd.hpp w/inst/include/boost/move/detail/std_new_fwd.hpp
+index dfa556bb..71b4eeb4 100644
+--- i/inst/include/boost/move/detail/std_new_fwd.hpp
++++ w/inst/include/boost/move/detail/std_new_fwd.hpp
+@@ -97,7 +97,7 @@
+ #  pragma warning (disable : 28251) //Inconsistent annotation (/analyze): <new> uses SAL annotations
+ #elif defined(__GNUC__)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wredundant-decls"
++// #  pragma GCC diagnostic ignored "-Wredundant-decls"
+ #endif
+ 
+ #if defined(BOOST_DINKUMWARE_STDLIB)
+diff --git i/inst/include/boost/move/detail/std_ns_begin.hpp w/inst/include/boost/move/detail/std_ns_begin.hpp
+index 51145627..861cb3b6 100644
+--- i/inst/include/boost/move/detail/std_ns_begin.hpp
++++ w/inst/include/boost/move/detail/std_ns_begin.hpp
+@@ -16,12 +16,12 @@
+    #if defined(__clang__)
+       #define BOOST_MOVE_STD_NS_GCC_DIAGNOSTIC_PUSH
+       #pragma GCC diagnostic push
+-      #pragma GCC diagnostic ignored "-Wc++11-extensions"
++//       #pragma GCC diagnostic ignored "-Wc++11-extensions"
+       //libc++ >= 23 pushes "#pragma clang attribute" regions in _LIBCPP_BEGIN_NAMESPACE_STD
+       //that are unused if only classes are declared (see https://github.com/boostorg/move/issues/67)
+       #if defined(__has_warning)
+          #if __has_warning("-Wpragma-clang-attribute")
+-            #pragma GCC diagnostic ignored "-Wpragma-clang-attribute"
++//             #pragma GCC diagnostic ignored "-Wpragma-clang-attribute"
+          #endif
+       #endif
+    #endif
+diff --git i/inst/include/boost/mp11/function.hpp w/inst/include/boost/mp11/function.hpp
+index e20b4520..a31e6047 100644
+--- i/inst/include/boost/mp11/function.hpp
++++ w/inst/include/boost/mp11/function.hpp
+@@ -200,7 +200,7 @@ template<class... T> using mp_similar = typename detail::mp_similar_impl<T...>::
+ 
+ #if BOOST_MP11_GCC
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wsign-compare"
++  // # pragma GCC diagnostic ignored "-Wsign-compare"
+ #endif
+ 
+ // mp_less<T1, T2>
+diff --git i/inst/include/boost/mpl/assert.hpp w/inst/include/boost/mpl/assert.hpp
+index c7ecddf0..50e98cdc 100644
+--- i/inst/include/boost/mpl/assert.hpp
++++ w/inst/include/boost/mpl/assert.hpp
+@@ -187,7 +187,7 @@ template< typename P > struct assert_arg_pred_not
+ #if BOOST_WORKAROUND(BOOST_GCC_VERSION, >= 80000)
+ #define BOOST_MPL_IGNORE_PARENTHESES_WARNING
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wparentheses"
++// #pragma GCC diagnostic ignored "-Wparentheses"
+ #endif
+ 
+ template< typename Pred >
+diff --git i/inst/include/boost/mpl/print.hpp w/inst/include/boost/mpl/print.hpp
+index 36e25cd3..ee919416 100644
+--- i/inst/include/boost/mpl/print.hpp
++++ w/inst/include/boost/mpl/print.hpp
+@@ -48,7 +48,7 @@ struct print
+ {
+ #if defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wc++11-extensions"
++  // # pragma clang diagnostic ignored "-Wc++11-extensions"
+     const int m_x = 1 / (sizeof(T) - sizeof(T));
+ # pragma clang diagnostic pop
+ #elif defined(BOOST_MSVC)
+diff --git i/inst/include/boost/multi_array.hpp w/inst/include/boost/multi_array.hpp
+index c9ed215b..fbb6af6d 100644
+--- i/inst/include/boost/multi_array.hpp
++++ w/inst/include/boost/multi_array.hpp
+@@ -23,7 +23,7 @@
+ 
+ #if defined(__GNUC__) && ((__GNUC__*100 + __GNUC_MINOR__) >= 406)
+ #  pragma GCC diagnostic push
+-#  pragma GCC diagnostic ignored "-Wshadow"
++// #  pragma GCC diagnostic ignored "-Wshadow"
+ #endif
+ 
+ #include "boost/multi_array/base.hpp"
+diff --git i/inst/include/boost/multi_index/detail/ignore_wstrict_aliasing.hpp w/inst/include/boost/multi_index/detail/ignore_wstrict_aliasing.hpp
+index ae398456..6ebd97ef 100644
+--- i/inst/include/boost/multi_index/detail/ignore_wstrict_aliasing.hpp
++++ w/inst/include/boost/multi_index/detail/ignore_wstrict_aliasing.hpp
+@@ -11,7 +11,7 @@
+ #if defined(BOOST_GCC)&&(BOOST_GCC>=4*10000+6*100)
+ #if !defined(BOOST_MULTI_INDEX_DETAIL_RESTORE_WSTRICT_ALIASING)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wstrict-aliasing"
++// #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+ #else
+ #pragma GCC diagnostic pop
+ #endif
+diff --git i/inst/include/boost/multiprecision/cpp_bin_float.hpp w/inst/include/boost/multiprecision/cpp_bin_float.hpp
+index 487eb527..0f761c15 100644
+--- i/inst/include/boost/multiprecision/cpp_bin_float.hpp
++++ w/inst/include/boost/multiprecision/cpp_bin_float.hpp
+@@ -2277,7 +2277,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_bi
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style has_denorm                                                                                                      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -2344,7 +2344,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <unsigned Digits, boost::multiprecision::backends::digit_base_type DigitBase, class Allocator, class Exponent, Exponent MinE, Exponent MaxE, boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_bin_float<Digits, DigitBase, Allocator, Exponent, MinE, MaxE>, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/cpp_dec_float.hpp w/inst/include/boost/multiprecision/cpp_dec_float.hpp
+index 27cf3d6b..a87137b2 100644
+--- i/inst/include/boost/multiprecision/cpp_dec_float.hpp
++++ w/inst/include/boost/multiprecision/cpp_dec_float.hpp
+@@ -3690,7 +3690,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_de
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style      has_denorm        = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3746,7 +3746,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <unsigned Digits10, class ExponentType, class Allocator, boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_dec_float<Digits10, ExponentType, Allocator>, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/cpp_df_qf/cpp_df_qf_detail_ccmath_limits.hpp w/inst/include/boost/multiprecision/cpp_df_qf/cpp_df_qf_detail_ccmath_limits.hpp
+index 7f364b84..12bd8dcc 100644
+--- i/inst/include/boost/multiprecision/cpp_df_qf/cpp_df_qf_detail_ccmath_limits.hpp
++++ w/inst/include/boost/multiprecision/cpp_df_qf/cpp_df_qf_detail_ccmath_limits.hpp
+@@ -44,7 +44,7 @@ public:
+    #  pragma warning(disable : 4996)
+    #elif (defined(__clang__) && (__clang_major__ >= 17))
+    #  pragma clang diagnostic push
+-   #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  //    #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+    static constexpr std::float_denorm_style has_denorm                    = std::numeric_limits<float_type>::has_denorm;
+    #ifdef _MSC_VER
+@@ -104,7 +104,7 @@ public:
+    #  pragma warning(disable : 4996)
+    #elif (defined(__clang__) && (__clang_major__ >= 17))
+    #  pragma clang diagnostic push
+-   #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  //    #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    #endif
+    static constexpr std::float_denorm_style has_denorm                    = std::denorm_present;
+    #ifdef _MSC_VER
+diff --git i/inst/include/boost/multiprecision/cpp_double_fp.hpp w/inst/include/boost/multiprecision/cpp_double_fp.hpp
+index 554e2d9b..77d16f51 100644
+--- i/inst/include/boost/multiprecision/cpp_double_fp.hpp
++++ w/inst/include/boost/multiprecision/cpp_double_fp.hpp
+@@ -2560,7 +2560,7 @@ BOOST_MP_DF_QF_NUM_LIMITS_CLASS_TYPE numeric_limits<boost::multiprecision::numbe
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++   // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style      has_denorm                    = denorm_absent;
+ #ifdef _MSC_VER
+diff --git i/inst/include/boost/multiprecision/cpp_int.hpp w/inst/include/boost/multiprecision/cpp_int.hpp
+index f6bfdc43..e065c9f4 100644
+--- i/inst/include/boost/multiprecision/cpp_int.hpp
++++ w/inst/include/boost/multiprecision/cpp_int.hpp
+@@ -44,7 +44,7 @@ namespace multiprecision {
+ // see https://github.com/boostorg/multiprecision/issues/413
+ // and https://github.com/boostorg/multiprecision/issues/431
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+ namespace detail {
+diff --git i/inst/include/boost/multiprecision/cpp_int/bitwise.hpp w/inst/include/boost/multiprecision/cpp_int/bitwise.hpp
+index 3adf32a7..b9ea2269 100644
+--- i/inst/include/boost/multiprecision/cpp_int/bitwise.hpp
++++ w/inst/include/boost/multiprecision/cpp_int/bitwise.hpp
+@@ -566,7 +566,7 @@ inline BOOST_MP_CXX14_CONSTEXPR void right_shift_limb(Int& result, double_limb_t
+ // see discussion at https://github.com/boostorg/multiprecision/issues/686 for logic in disabling this.
+ #if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 12)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Warray-bounds"
++// #pragma GCC diagnostic ignored "-Warray-bounds"
+ #endif
+ template <class Int>
+ inline BOOST_MP_CXX14_CONSTEXPR void right_shift_generic(Int& result, double_limb_type s)
+diff --git i/inst/include/boost/multiprecision/cpp_int/limits.hpp w/inst/include/boost/multiprecision/cpp_int/limits.hpp
+index 280008ac..3e2f45a5 100644
+--- i/inst/include/boost/multiprecision/cpp_int/limits.hpp
++++ w/inst/include/boost/multiprecision/cpp_int/limits.hpp
+@@ -205,7 +205,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_in
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -259,7 +259,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++// #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <std::size_t MinBits, std::size_t MaxBits, boost::multiprecision::cpp_integer_type SignType, boost::multiprecision::cpp_int_check_type Checked, class Allocator, boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::cpp_int_backend<MinBits, MaxBits, SignType, Checked, Allocator>, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/cpp_int/misc.hpp w/inst/include/boost/multiprecision/cpp_int/misc.hpp
+index c464cfae..f6f7dd49 100644
+--- i/inst/include/boost/multiprecision/cpp_int/misc.hpp
++++ w/inst/include/boost/multiprecision/cpp_int/misc.hpp
+@@ -375,7 +375,7 @@ eval_msb(const cpp_int_backend<MinBits1, MaxBits1, SignType1, Checked1, Allocato
+ // spurious.  The warning appears only when in release mode, and asserts are on.
+ //
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Warray-bounds"
++// #pragma GCC diagnostic ignored "-Warray-bounds"
+ #endif
+ 
+ template <std::size_t MinBits1, std::size_t MaxBits1, cpp_integer_type SignType1, cpp_int_check_type Checked1, class Allocator1>
+diff --git i/inst/include/boost/multiprecision/float128.hpp w/inst/include/boost/multiprecision/float128.hpp
+index 6b544e75..f8917b09 100644
+--- i/inst/include/boost/multiprecision/float128.hpp
++++ w/inst/include/boost/multiprecision/float128.hpp
+@@ -869,7 +869,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::backen
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style                                has_denorm      = denorm_present;
+ #ifdef _MSC_VER
+@@ -945,7 +945,7 @@ constexpr float_round_style numeric_limits<boost::multiprecision::number<boost::
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::backends::float128_backend, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/gmp.hpp w/inst/include/boost/multiprecision/gmp.hpp
+index e15e2604..32763421 100644
+--- i/inst/include/boost/multiprecision/gmp.hpp
++++ w/inst/include/boost/multiprecision/gmp.hpp
+@@ -3595,7 +3595,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_fl
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3649,7 +3649,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <unsigned Digits10, boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_float<Digits10>, ExpressionTemplates> >::has_denorm;
+@@ -3704,7 +3704,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_fl
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3758,7 +3758,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_float<0>, ExpressionTemplates> >::has_denorm;
+@@ -3823,7 +3823,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_in
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3877,7 +3877,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_int, ExpressionTemplates> >::has_denorm;
+@@ -3943,7 +3943,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_ra
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3997,7 +3997,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::gmp_rational, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/mpfi.hpp w/inst/include/boost/multiprecision/mpfi.hpp
+index 828ee338..c5b7ba57 100644
+--- i/inst/include/boost/multiprecision/mpfi.hpp
++++ w/inst/include/boost/multiprecision/mpfi.hpp
+@@ -2377,7 +2377,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfi_f
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -2442,7 +2442,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <unsigned Digits10, boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfi_float_backend<Digits10>, ExpressionTemplates> >::has_denorm;
+@@ -2497,7 +2497,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfi_f
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -2551,7 +2551,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfi_float_backend<0>, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/mpfr.hpp w/inst/include/boost/multiprecision/mpfr.hpp
+index c426da53..0a3a2d2d 100644
+--- i/inst/include/boost/multiprecision/mpfr.hpp
++++ w/inst/include/boost/multiprecision/mpfr.hpp
+@@ -3433,7 +3433,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_f
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3500,7 +3500,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <unsigned Digits10, boost::multiprecision::mpfr_allocation_type AllocateType, boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_float_backend<Digits10, AllocateType>, ExpressionTemplates> >::has_denorm;
+@@ -3576,7 +3576,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_f
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -3640,7 +3640,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::mpfr_float_backend<0>, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/multiprecision/tommath.hpp w/inst/include/boost/multiprecision/tommath.hpp
+index 52db1b76..1383df88 100644
+--- i/inst/include/boost/multiprecision/tommath.hpp
++++ w/inst/include/boost/multiprecision/tommath.hpp
+@@ -961,7 +961,7 @@ class numeric_limits<boost::multiprecision::number<boost::multiprecision::tommat
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+    static constexpr float_denorm_style       has_denorm      = denorm_absent;
+ #ifdef _MSC_VER
+@@ -1015,7 +1015,7 @@ constexpr bool numeric_limits<boost::multiprecision::number<boost::multiprecisio
+ #  pragma warning(disable : 4996)
+ #elif (defined(__clang__) && (__clang_major__ >= 17))
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #  pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ template <boost::multiprecision::expression_template_option ExpressionTemplates>
+ constexpr float_denorm_style numeric_limits<boost::multiprecision::number<boost::multiprecision::tommath_int, ExpressionTemplates> >::has_denorm;
+diff --git i/inst/include/boost/numeric/odeint/stepper/generation.hpp w/inst/include/boost/numeric/odeint/stepper/generation.hpp
+index a051d13b..c57ded48 100644
+--- i/inst/include/boost/numeric/odeint/stepper/generation.hpp
++++ w/inst/include/boost/numeric/odeint/stepper/generation.hpp
+@@ -24,12 +24,12 @@
+ #include <boost/numeric/odeint/stepper/generation/generation_controlled_runge_kutta.hpp>
+ #include <boost/numeric/odeint/stepper/generation/generation_dense_output_runge_kutta.hpp>
+ 
+-#include <boost/numeric/odeint/stepper/generation/generation_runge_kutta_cash_karp54_classic.hpp>
++#include <boost/numeric/odeint/stepper/generation/generation_r_k_c_karp54_classic.hpp>
+ #include <boost/numeric/odeint/stepper/generation/generation_runge_kutta_cash_karp54.hpp>
+ #include <boost/numeric/odeint/stepper/generation/generation_runge_kutta_dopri5.hpp>
+ #include <boost/numeric/odeint/stepper/generation/generation_runge_kutta_fehlberg78.hpp>
+ 
+-#include <boost/numeric/odeint/stepper/generation/generation_controlled_adams_bashforth_moulton.hpp>
++#include <boost/numeric/odeint/stepper/generation/generation_controlled_a_b_m.hpp>
+ 
+ #include <boost/numeric/odeint/stepper/generation/generation_rosenbrock4.hpp>
+ 
+diff --git i/inst/include/boost/numeric/odeint/stepper/generation/generation_controlled_adams_bashforth_moulton.hpp w/inst/include/boost/numeric/odeint/stepper/generation/generation_controlled_adams_bashforth_moulton.hpp
+deleted file mode 100644
+index ca95a1f5..00000000
+--- i/inst/include/boost/numeric/odeint/stepper/generation/generation_controlled_adams_bashforth_moulton.hpp
++++ /dev/null
+@@ -1,59 +0,0 @@
+-/*
+- boost/numeric/odeint/stepper/detail/generation_controlled_adams_bashforth_moulton.hpp
+-
+- [begin_description]
+- Spezialization of the generation functions for creation of the controlled adams bashforth moulton stepper.
+- [end_description]
+-
+- Copyright 2017 Valentin Noah Hartmann
+-
+- Distributed under the Boost Software License, Version 1.0.
+- (See accompanying file LICENSE_1_0.txt or
+- copy at http://www.boost.org/LICENSE_1_0.txt)
+- */
+-
+-#ifndef GENERATION_CONTROLLED_ADAMS_BASHFORTH_MOULTON_HPP_INCLUDED
+-#define GENERATION_CONTROLLED_ADAMS_BASHFORTH_MOULTON_HPP_INCLUDED
+-
+-#include <boost/numeric/odeint/stepper/adaptive_adams_bashforth_moulton.hpp>
+-#include <boost/numeric/odeint/stepper/controlled_adams_bashforth_moulton.hpp>
+-#include <boost/numeric/odeint/stepper/generation/make_controlled.hpp>
+-
+-namespace boost {
+-namespace numeric {
+-namespace odeint {
+-
+-template< size_t Steps, class State , class Value , class Deriv , class Time , class Algebra , class Operations , class Resizer >
+-struct get_controller< adaptive_adams_bashforth_moulton< Steps, State , Value , Deriv , Time , Algebra , Operations , Resizer > >
+-{
+-	typedef adaptive_adams_bashforth_moulton<Steps, State, Value, Deriv, Time, Algebra, Operations, Resizer> stepper_type;
+-    typedef controlled_adams_bashforth_moulton< stepper_type > type;
+-};
+-
+-// controller factory for controlled_adams_bashforth_moulton
+-template< class Stepper >
+-struct controller_factory< Stepper , controlled_adams_bashforth_moulton< Stepper > >
+-{
+-    typedef Stepper stepper_type;
+-    typedef controlled_adams_bashforth_moulton< stepper_type > controller_type;
+-    typedef typename controller_type::step_adjuster_type step_adjuster_type;
+-    typedef typename stepper_type::value_type value_type;
+-    typedef typename stepper_type::value_type time_type;
+-
+-    controller_type operator()( value_type abs_error , value_type rel_error , const stepper_type &stepper )
+-    {
+-        return controller_type(step_adjuster_type(abs_error, rel_error));
+-    }
+-
+-    controller_type operator()( value_type abs_error , value_type rel_error ,
+-                                time_type max_dt, const stepper_type &stepper )
+-    {
+-        return controller_type( step_adjuster_type(abs_error, rel_error, max_dt));
+-    }
+-};
+-
+-}
+-}
+-}
+-
+-#endif
+\ No newline at end of file
+diff --git i/inst/include/boost/numeric/odeint/stepper/generation/generation_runge_kutta_cash_karp54_classic.hpp w/inst/include/boost/numeric/odeint/stepper/generation/generation_runge_kutta_cash_karp54_classic.hpp
+deleted file mode 100644
+index 1cc0f91d..00000000
+--- i/inst/include/boost/numeric/odeint/stepper/generation/generation_runge_kutta_cash_karp54_classic.hpp
++++ /dev/null
+@@ -1,48 +0,0 @@
+-/*
+- [auto_generated]
+- boost/numeric/odeint/stepper/generation/generation_runge_kutta_cash_karp54_classic.hpp
+-
+- [begin_description]
+- Enable the factory functions for the controller and the dense output of the
+- Runge-Kutta-Cash-Karp 54 method with the classical implementation.
+- [end_description]
+-
+- Copyright 2011 Karsten Ahnert
+- Copyright 2011 Mario Mulansky
+-
+- Distributed under the Boost Software License, Version 1.0.
+- (See accompanying file LICENSE_1_0.txt or
+- copy at http://www.boost.org/LICENSE_1_0.txt)
+- */
+-
+-
+-#ifndef BOOST_NUMERIC_ODEINT_STEPPER_GENERATION_GENERATION_RUNGE_KUTTA_CASH_KARP54_CLASSIC_HPP_INCLUDED
+-#define BOOST_NUMERIC_ODEINT_STEPPER_GENERATION_GENERATION_RUNGE_KUTTA_CASH_KARP54_CLASSIC_HPP_INCLUDED
+-
+-#include <boost/numeric/odeint/stepper/controlled_runge_kutta.hpp>
+-#include <boost/numeric/odeint/stepper/runge_kutta_cash_karp54_classic.hpp>
+-#include <boost/numeric/odeint/stepper/generation/make_controlled.hpp>
+-
+-
+-namespace boost {
+-namespace numeric {
+-namespace odeint {
+-
+-
+-// Specializations for runge_kutta_cash_karp54
+-template< class State , class Value , class Deriv , class Time , class Algebra , class Operations , class Resize >
+-struct get_controller< runge_kutta_cash_karp54_classic< State , Value , Deriv , Time , Algebra , Operations , Resize > >
+-{
+-    typedef runge_kutta_cash_karp54_classic< State , Value , Deriv , Time , Algebra , Operations , Resize > stepper_type;
+-    typedef controlled_runge_kutta< stepper_type > type;
+-};
+-
+-
+-
+-
+-} // odeint
+-} // numeric
+-} // boost
+-
+-
+-#endif // BOOST_NUMERIC_ODEINT_STEPPER_GENERATION_GENERATION_RUNGE_KUTTA_CASH_KARP54_CLASSIC_HPP_INCLUDED
+diff --git i/inst/include/boost/optional/bad_optional_access.hpp w/inst/include/boost/optional/bad_optional_access.hpp
+index add78675..afc110fb 100644
+--- i/inst/include/boost/optional/bad_optional_access.hpp
++++ w/inst/include/boost/optional/bad_optional_access.hpp
+@@ -21,7 +21,7 @@ namespace boost {
+ 
+ #if defined(__clang__)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wweak-vtables"
++  // # pragma clang diagnostic ignored "-Wweak-vtables"
+ #endif
+ 
+ class bad_optional_access : public std::logic_error
+diff --git i/inst/include/boost/optional/detail/union_optional.hpp w/inst/include/boost/optional/detail/union_optional.hpp
+index b735d5ab..448b4570 100644
+--- i/inst/include/boost/optional/detail/union_optional.hpp
++++ w/inst/include/boost/optional/detail/union_optional.hpp
+@@ -78,7 +78,7 @@ union constexpr_union_storage_t
+ // false positive, see https://github.com/boostorg/variant2/issues/55,
+ //   https://github.com/boostorg/url/issues/979
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+     template <class... Args>
+@@ -103,7 +103,7 @@ union fallback_union_storage_t
+ // false positive, see https://github.com/boostorg/variant2/issues/55,
+ //   https://github.com/boostorg/url/issues/979
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+   template <class... Args>
+diff --git i/inst/include/boost/phoenix/core/actor.hpp w/inst/include/boost/phoenix/core/actor.hpp
+index 5a9fa0c5..e8e66464 100644
+--- i/inst/include/boost/phoenix/core/actor.hpp
++++ w/inst/include/boost/phoenix/core/actor.hpp
+@@ -132,7 +132,7 @@ namespace boost { namespace phoenix
+ #if defined __clang__ && defined __has_warning
+ #  pragma clang diagnostic push
+ #  if __has_warning("-Wdeprecated-copy")
+-#    pragma clang diagnostic ignored "-Wdeprecated-copy"
++  // #    pragma clang diagnostic ignored "-Wdeprecated-copy"
+ #  endif
+ #endif
+     template <typename Expr>
+diff --git i/inst/include/boost/proto/expr.hpp w/inst/include/boost/proto/expr.hpp
+index bbdb014a..30339411 100644
+--- i/inst/include/boost/proto/expr.hpp
++++ w/inst/include/boost/proto/expr.hpp
+@@ -137,7 +137,7 @@ namespace boost { namespace proto
+             // The warning cannot be fixed for aggregates
+             // Sadly, GCC currently emits the warning at the use location:
+             // https://gcc.gnu.org/bugzilla/show_bug.cgi?id=94492
+-            #pragma GCC diagnostic ignored "-Wdeprecated-copy"
++      //             #pragma GCC diagnostic ignored "-Wdeprecated-copy"
+         #endif
+ 
+         // This is where the expr specialization are
+diff --git i/inst/include/boost/ptr_container/detail/reversible_ptr_container.hpp w/inst/include/boost/ptr_container/detail/reversible_ptr_container.hpp
+index f5eb396c..7beee293 100644
+--- i/inst/include/boost/ptr_container/detail/reversible_ptr_container.hpp
++++ w/inst/include/boost/ptr_container/detail/reversible_ptr_container.hpp
+@@ -48,7 +48,7 @@
+ 
+ #if defined(BOOST_PTR_CONTAINER_DISABLE_DEPRECATED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/ptr_container/ptr_sequence_adapter.hpp w/inst/include/boost/ptr_container/ptr_sequence_adapter.hpp
+index eb907ba9..057a5e60 100644
+--- i/inst/include/boost/ptr_container/ptr_sequence_adapter.hpp
++++ w/inst/include/boost/ptr_container/ptr_sequence_adapter.hpp
+@@ -27,7 +27,7 @@
+ 
+ #if defined(BOOST_PTR_CONTAINER_DISABLE_DEPRECATED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/ptr_container/ptr_vector.hpp w/inst/include/boost/ptr_container/ptr_vector.hpp
+index 87016297..78283206 100644
+--- i/inst/include/boost/ptr_container/ptr_vector.hpp
++++ w/inst/include/boost/ptr_container/ptr_vector.hpp
+@@ -24,7 +24,7 @@
+ 
+ #if defined(BOOST_PTR_CONTAINER_DISABLE_DEPRECATED)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/python/detail/wrap_python.hpp w/inst/include/boost/python/detail/wrap_python.hpp
+index 037e4bf2..c60ffe17 100644
+--- i/inst/include/boost/python/detail/wrap_python.hpp
++++ w/inst/include/boost/python/detail/wrap_python.hpp
+@@ -166,7 +166,7 @@ typedef int pid_t;
+ // Python.h header uses `register` keyword until Python 3.4
+ #if BOOST_PYTHON_GCC_HAS_WREGISTER
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wregister"
++// # pragma GCC diagnostic ignored "-Wregister"
+ #elif defined(_MSC_VER)
+ # pragma warning(push)
+ # pragma warning(disable : 5033)  // 'register' is no longer a supported storage class
+diff --git i/inst/include/boost/random/detail/disable_warnings.hpp w/inst/include/boost/random/detail/disable_warnings.hpp
+index 4582dcb1..ca884f54 100644
+--- i/inst/include/boost/random/detail/disable_warnings.hpp
++++ w/inst/include/boost/random/detail/disable_warnings.hpp
+@@ -25,5 +25,5 @@
+ 
+ #if defined(BOOST_GCC) && BOOST_GCC >= 40600
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wlogical-op"
++// #pragma GCC diagnostic ignored "-Wlogical-op"
+ #endif
+diff --git i/inst/include/boost/range/adaptor/indexed.hpp w/inst/include/boost/range/adaptor/indexed.hpp
+index 8fd02890..a0f91e75 100644
+--- i/inst/include/boost/range/adaptor/indexed.hpp
++++ w/inst/include/boost/range/adaptor/indexed.hpp
+@@ -373,7 +373,7 @@ namespace std {
+ 
+ #if defined(BOOST_CLANG)
+ #pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Wmismatched-tags"
++  // #pragma clang diagnostic ignored "-Wmismatched-tags"
+ #endif
+ 
+ template<size_t N, class T, class Indexable>
+diff --git i/inst/include/boost/scope/detail/header.hpp w/inst/include/boost/scope/detail/header.hpp
+index fc99f16c..598ac115 100644
+--- i/inst/include/boost/scope/detail/header.hpp
++++ w/inst/include/boost/scope/detail/header.hpp
+@@ -35,13 +35,13 @@
+ 
+ #pragma GCC diagnostic push
+ // unused parameter 'arg'
+-#pragma GCC diagnostic ignored "-Wunused-parameter"
++// #pragma GCC diagnostic ignored "-Wunused-parameter"
+ // unused function 'foo'
+-#pragma GCC diagnostic ignored "-Wunused-function"
++// #pragma GCC diagnostic ignored "-Wunused-function"
+ 
+ #if defined(__clang__)
+ // template argument uses unnamed type
+-#pragma clang diagnostic ignored "-Wunnamed-type-template-args"
++// #pragma clang diagnostic ignored "-Wunnamed-type-template-args"
+ #endif // defined(__clang__)
+ 
+ #endif
+diff --git i/inst/include/boost/smart_ptr/bad_weak_ptr.hpp w/inst/include/boost/smart_ptr/bad_weak_ptr.hpp
+index b0cc5109..f7334c36 100644
+--- i/inst/include/boost/smart_ptr/bad_weak_ptr.hpp
++++ w/inst/include/boost/smart_ptr/bad_weak_ptr.hpp
+@@ -26,7 +26,7 @@ namespace boost
+ #if defined(BOOST_CLANG)
+ // Intel C++ on Mac defines __clang__ but doesn't support the pragma
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wweak-vtables"
++  // # pragma clang diagnostic ignored "-Wweak-vtables"
+ #endif
+ 
+ class bad_weak_ptr: public std::exception
+diff --git i/inst/include/boost/smart_ptr/detail/shared_count.hpp w/inst/include/boost/smart_ptr/detail/shared_count.hpp
+index 410862c9..a0478076 100644
+--- i/inst/include/boost/smart_ptr/detail/shared_count.hpp
++++ w/inst/include/boost/smart_ptr/detail/shared_count.hpp
+@@ -39,7 +39,7 @@
+ 
+ #if defined( BOOST_SP_DISABLE_DEPRECATED )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/smart_ptr/scoped_ptr.hpp w/inst/include/boost/smart_ptr/scoped_ptr.hpp
+index 7affa09b..ba13a936 100644
+--- i/inst/include/boost/smart_ptr/scoped_ptr.hpp
++++ w/inst/include/boost/smart_ptr/scoped_ptr.hpp
+@@ -25,7 +25,7 @@
+ 
+ #if defined( BOOST_SP_DISABLE_DEPRECATED )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/smart_ptr/shared_ptr.hpp w/inst/include/boost/smart_ptr/shared_ptr.hpp
+index 2deed9b6..62bcaf28 100644
+--- i/inst/include/boost/smart_ptr/shared_ptr.hpp
++++ w/inst/include/boost/smart_ptr/shared_ptr.hpp
+@@ -37,7 +37,7 @@
+ 
+ #if defined( BOOST_SP_DISABLE_DEPRECATED )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++// #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/static_string/static_string.hpp w/inst/include/boost/static_string/static_string.hpp
+index f258d107..ca038263 100644
+--- i/inst/include/boost/static_string/static_string.hpp
++++ w/inst/include/boost/static_string/static_string.hpp
+@@ -15,14 +15,14 @@
+ #pragma GCC diagnostic push
+ #pragma GCC system_header
+ // false positives
+-#pragma GCC diagnostic ignored "-Warray-bounds"
+-#pragma GCC diagnostic ignored "-Wrestrict"
+-#pragma GCC diagnostic ignored "-Wstringop-overflow"
++// #pragma GCC diagnostic ignored "-Warray-bounds"
++// #pragma GCC diagnostic ignored "-Wrestrict"
++// #pragma GCC diagnostic ignored "-Wstringop-overflow"
+ #endif
+ 
+ #if defined(__GNUC__) && __GNUC__ >= 7
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnoexcept-type"
++// #pragma GCC diagnostic ignored "-Wnoexcept-type"
+ #endif
+ 
+ // External include guard
+@@ -641,7 +641,7 @@ count_digits(std::size_t value)
+ // not need to be extremely precise.
+ #if defined(__GNUC__) && __GNUC__ >= 7
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wformat-truncation"
++// #pragma GCC diagnostic ignored "-Wformat-truncation"
+ #endif
+ 
+ #if defined(BOOST_STATIC_STRING_USE_STD_FORMAT)
+diff --git i/inst/include/boost/system/detail/error_category.hpp w/inst/include/boost/system/detail/error_category.hpp
+index 84dec99a..c911ef1b 100644
+--- i/inst/include/boost/system/detail/error_category.hpp
++++ w/inst/include/boost/system/detail/error_category.hpp
+@@ -43,7 +43,7 @@ class std_category;
+ 
+ #if ( defined( BOOST_GCC ) && BOOST_GCC >= 40600 ) || defined( BOOST_CLANG )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++  // #pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+ #endif
+ 
+ #if defined(BOOST_MSVC) && BOOST_MSVC < 1900
+diff --git i/inst/include/boost/system/detail/error_category_impl.hpp w/inst/include/boost/system/detail/error_category_impl.hpp
+index 2162c4c8..c0f776c0 100644
+--- i/inst/include/boost/system/detail/error_category_impl.hpp
++++ w/inst/include/boost/system/detail/error_category_impl.hpp
+@@ -113,7 +113,7 @@ inline void error_category::init_stdcat() const
+ 
+ #if defined( BOOST_GCC ) && BOOST_GCC >= 40800 && BOOST_GCC < 70000
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wstrict-aliasing"
++  // #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+ #endif
+ 
+ inline BOOST_NOINLINE error_category::operator std::error_category const& () const
+diff --git i/inst/include/boost/system/detail/error_code.hpp w/inst/include/boost/system/detail/error_code.hpp
+index 86e8ea64..7bec29c0 100644
+--- i/inst/include/boost/system/detail/error_code.hpp
++++ w/inst/include/boost/system/detail/error_code.hpp
+@@ -34,7 +34,7 @@
+ 
+ #if defined(BOOST_GCC) && BOOST_GCC >= 40600 && BOOST_GCC < 70000
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wstrict-aliasing"
++// # pragma GCC diagnostic ignored "-Wstrict-aliasing"
+ #endif
+ 
+ namespace boost
+diff --git i/inst/include/boost/system/detail/generic_category.hpp w/inst/include/boost/system/detail/generic_category.hpp
+index 6a1a0581..41da5b20 100644
+--- i/inst/include/boost/system/detail/generic_category.hpp
++++ w/inst/include/boost/system/detail/generic_category.hpp
+@@ -28,7 +28,7 @@ namespace detail
+ 
+ #if ( defined( BOOST_GCC ) && BOOST_GCC >= 40600 ) || defined( BOOST_CLANG )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++  // #pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+ #endif
+ 
+ class BOOST_SYMBOL_VISIBLE generic_error_category: public error_category
+diff --git i/inst/include/boost/system/detail/generic_category_message.hpp w/inst/include/boost/system/detail/generic_category_message.hpp
+index 611ce378..ae9b48ad 100644
+--- i/inst/include/boost/system/detail/generic_category_message.hpp
++++ w/inst/include/boost/system/detail/generic_category_message.hpp
+@@ -70,7 +70,7 @@ inline std::string generic_error_category_message( int ev )
+ # elif defined(__clang__) && defined(__has_warning)
+ #  pragma clang diagnostic push
+ #  if __has_warning("-Wdeprecated-declarations")
+-#   pragma clang diagnostic ignored "-Wdeprecated-declarations"
++  // #   pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ #  endif
+ # endif
+ 
+diff --git i/inst/include/boost/system/detail/interop_category.hpp w/inst/include/boost/system/detail/interop_category.hpp
+index 418c6918..c4220b54 100644
+--- i/inst/include/boost/system/detail/interop_category.hpp
++++ w/inst/include/boost/system/detail/interop_category.hpp
+@@ -28,7 +28,7 @@ namespace detail
+ 
+ #if ( defined( BOOST_GCC ) && BOOST_GCC >= 40600 ) || defined( BOOST_CLANG )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++  // #pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+ #endif
+ 
+ class BOOST_SYMBOL_VISIBLE interop_error_category: public error_category
+diff --git i/inst/include/boost/system/detail/system_category.hpp w/inst/include/boost/system/detail/system_category.hpp
+index 260894d4..d383f7f9 100644
+--- i/inst/include/boost/system/detail/system_category.hpp
++++ w/inst/include/boost/system/detail/system_category.hpp
+@@ -27,7 +27,7 @@ namespace detail
+ 
+ #if ( defined( BOOST_GCC ) && BOOST_GCC >= 40600 ) || defined( BOOST_CLANG )
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
++  // #pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
+ #endif
+ 
+ class BOOST_SYMBOL_VISIBLE system_error_category: public error_category
+diff --git i/inst/include/boost/system/result.hpp w/inst/include/boost/system/result.hpp
+index 20ff0102..ec387074 100644
+--- i/inst/include/boost/system/result.hpp
++++ w/inst/include/boost/system/result.hpp
+@@ -32,7 +32,7 @@ namespace system
+ 
+ #if defined(__GNUC__) && __GNUC__ >= 7 && __GNUC__ <= 8
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wattributes"
++  // # pragma GCC diagnostic ignored "-Wattributes"
+ #endif
+ 
+ BOOST_NORETURN BOOST_NOINLINE inline void throw_exception_from_error( error_code const & e, boost::source_location const& loc )
+diff --git i/inst/include/boost/test/detail/suppress_warnings.hpp w/inst/include/boost/test/detail/suppress_warnings.hpp
+index df637b07..5416f0dc 100644
+--- i/inst/include/boost/test/detail/suppress_warnings.hpp
++++ w/inst/include/boost/test/detail/suppress_warnings.hpp
+@@ -28,18 +28,18 @@
+ 
+ #if defined(BOOST_CLANG) && (BOOST_CLANG == 1)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wvariadic-macros"
+-# pragma clang diagnostic ignored "-Wmissing-declarations"
+-# pragma clang diagnostic ignored "-Wdeprecated-declarations"
++// # pragma clang diagnostic ignored "-Wvariadic-macros"
++// # pragma clang diagnostic ignored "-Wmissing-declarations"
++// # pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ # if BOOST_CLANG_VERSION >= 190000
+-#  pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++// #  pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+ # endif
+ #endif
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 4 * 10000 + 6 * 100)
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wvariadic-macros"
+-# pragma GCC diagnostic ignored "-Wmissing-declarations"
++// # pragma GCC diagnostic ignored "-Wvariadic-macros"
++// # pragma GCC diagnostic ignored "-Wmissing-declarations"
+ // # pragma GCC diagnostic ignored "-Wattributes"
+ #endif
+ 
+diff --git i/inst/include/boost/test/unit_test_suite.hpp w/inst/include/boost/test/unit_test_suite.hpp
+index ae0f18c2..705e0dae 100644
+--- i/inst/include/boost/test/unit_test_suite.hpp
++++ w/inst/include/boost/test/unit_test_suite.hpp
+@@ -350,7 +350,7 @@ typedef ::boost::unit_test::ut_detail::nil_t BOOST_AUTO_TEST_CASE_FIXTURE;
+ 
+ #if defined(__clang__) && __clang_major__ >= 22
+ #  pragma clang diagnostic push
+-#  pragma clang diagnostic ignored "-Wc2y-extensions"
++// #  pragma clang diagnostic ignored "-Wc2y-extensions"
+ #endif
+ 
+ // Facility for having a unique name based on __LINE__ and __COUNTER__ (later if available)
+diff --git i/inst/include/boost/tuple/detail/tuple_basic.hpp w/inst/include/boost/tuple/detail/tuple_basic.hpp
+index 4686ce87..ce3eca99 100644
+--- i/inst/include/boost/tuple/detail/tuple_basic.hpp
++++ w/inst/include/boost/tuple/detail/tuple_basic.hpp
+@@ -46,7 +46,7 @@
+ 
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40700)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wunused-local-typedefs"
++// #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
+ #endif
+ 
+ namespace boost {
+diff --git i/inst/include/boost/tuple/tuple.hpp w/inst/include/boost/tuple/tuple.hpp
+index cbebdf1b..f6a11fd2 100644
+--- i/inst/include/boost/tuple/tuple.hpp
++++ w/inst/include/boost/tuple/tuple.hpp
+@@ -73,7 +73,7 @@ namespace std
+ 
+ #if defined(BOOST_CLANG)
+ # pragma clang diagnostic push
+-# pragma clang diagnostic ignored "-Wmismatched-tags"
++  // # pragma clang diagnostic ignored "-Wmismatched-tags"
+ #endif
+ 
+ // std::tuple_size
+diff --git i/inst/include/boost/type_traits/detail/has_prefix_operator.hpp w/inst/include/boost/type_traits/detail/has_prefix_operator.hpp
+index 77818c20..6a85043a 100644
+--- i/inst/include/boost/type_traits/detail/has_prefix_operator.hpp
++++ w/inst/include/boost/type_traits/detail/has_prefix_operator.hpp
+@@ -20,7 +20,7 @@
+ 
+ #ifdef BOOST_GCC
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wdeprecated"
++// #pragma GCC diagnostic ignored "-Wdeprecated"
+ #endif
+ #if defined(BOOST_MSVC)
+ #   pragma warning ( push )
+diff --git i/inst/include/boost/type_traits/has_logical_not.hpp w/inst/include/boost/type_traits/has_logical_not.hpp
+index d36858e1..97a7b76d 100644
+--- i/inst/include/boost/type_traits/has_logical_not.hpp
++++ w/inst/include/boost/type_traits/has_logical_not.hpp
+@@ -11,7 +11,7 @@
+ 
+ #if defined(__GNUC__) && (__GNUC__*10000 + __GNUC_MINOR__*100 + __GNUC_PATCHLEVEL__ > 40800)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wunused-value"
++// #pragma GCC diagnostic ignored "-Wunused-value"
+ #endif
+ 
+ #define BOOST_TT_TRAIT_NAME has_logical_not
+diff --git i/inst/include/boost/unordered/detail/archive_constructed.hpp w/inst/include/boost/unordered/detail/archive_constructed.hpp
+index 341e2dbd..3f3c423c 100644
+--- i/inst/include/boost/unordered/detail/archive_constructed.hpp
++++ w/inst/include/boost/unordered/detail/archive_constructed.hpp
+@@ -50,7 +50,7 @@ struct archive_constructed:private noncopyable
+ 
+ #if defined(BOOST_UNORDERED_IGNORE_WSTRICT_ALIASING)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wstrict-aliasing"
++  // #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+ #endif
+ 
+   T& get(){return *space.address();}
+diff --git i/inst/include/boost/unordered/detail/foa/core.hpp w/inst/include/boost/unordered/detail/foa/core.hpp
+index a1ccdc17..6a3f455e 100644
+--- i/inst/include/boost/unordered/detail/foa/core.hpp
++++ w/inst/include/boost/unordered/detail/foa/core.hpp
+@@ -1463,7 +1463,7 @@ public:
+ 
+ #if defined(BOOST_GCC)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+   table_core(
+@@ -2094,7 +2094,7 @@ private:
+ 
+ #if defined(BOOST_GCC)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+   /* used by allocator-extended move ctor */
+diff --git i/inst/include/boost/unordered/detail/foa/ignore_wshadow.hpp w/inst/include/boost/unordered/detail/foa/ignore_wshadow.hpp
+index f84262bc..eb0b81d4 100644
+--- i/inst/include/boost/unordered/detail/foa/ignore_wshadow.hpp
++++ w/inst/include/boost/unordered/detail/foa/ignore_wshadow.hpp
+@@ -28,7 +28,7 @@
+  */
+ 
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wshadow"
++// #pragma GCC diagnostic ignored "-Wshadow"
+ #else
+ #pragma GCC diagnostic pop
+ #endif
+diff --git i/inst/include/boost/unordered/detail/unordered_printers.hpp w/inst/include/boost/unordered/detail/unordered_printers.hpp
+index 419e21bb..5e15b091 100644
+--- i/inst/include/boost/unordered/detail/unordered_printers.hpp
++++ w/inst/include/boost/unordered/detail/unordered_printers.hpp
+@@ -11,7 +11,7 @@
+ #if defined(__ELF__)
+ #ifdef __clang__
+ #pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Woverlength-strings"
++// #pragma clang diagnostic ignored "-Woverlength-strings"
+ #endif
+ __asm__(".pushsection \".debug_gdb_scripts\", \"MS\",%progbits,1\n"
+         ".ascii \"\\4gdb.inlined-script.BOOST_UNORDERED_DETAIL_UNORDERED_PRINTERS_HPP\\n\"\n"
+diff --git i/inst/include/boost/url/grammar/impl/tuple_rule.hpp w/inst/include/boost/url/grammar/impl/tuple_rule.hpp
+index a277d018..c7098773 100644
+--- i/inst/include/boost/url/grammar/impl/tuple_rule.hpp
++++ w/inst/include/boost/url/grammar/impl/tuple_rule.hpp
+@@ -163,7 +163,7 @@ struct parse_sequence
+ // See error_types.hpp for details (#979)
+ #if defined(BOOST_GCC) && BOOST_GCC >= 70000
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+ // returns a value_type
+diff --git i/inst/include/boost/url/param.hpp w/inst/include/boost/url/param.hpp
+index 66e23b21..b44a8cf8 100644
+--- i/inst/include/boost/url/param.hpp
++++ w/inst/include/boost/url/param.hpp
+@@ -604,10 +604,10 @@ struct param_view
+ #endif
+ #if defined(__clang__)
+ #pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Wshadow"
++  // #pragma clang diagnostic ignored "-Wshadow"
+ #elif defined(__GNUC__)
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wshadow"
++  // #pragma GCC diagnostic ignored "-Wshadow"
+ #endif
+ 
+     /** Aggregate construction
+diff --git i/inst/include/boost/uuid/detail/from_chars_x86.hpp w/inst/include/boost/uuid/detail/from_chars_x86.hpp
+index 359343b3..7c18a7ed 100644
+--- i/inst/include/boost/uuid/detail/from_chars_x86.hpp
++++ w/inst/include/boost/uuid/detail/from_chars_x86.hpp
+@@ -560,7 +560,7 @@ const simd_vector128< std::uint8_t > from_chars_simd_constants< T >::mm_F0 =
+ // In the partial loads below, masked loads may be used with pointers beyond the input array of characters.
+ // In all such instances, the actual loads are prevented by the generated masks, don't generate
+ // hardware faults and therefore are safe.
+-#pragma GCC diagnostic ignored "-Warray-bounds"
++// #pragma GCC diagnostic ignored "-Warray-bounds"
+ #endif
+ 
+ template< typename Char, std::size_t Size = sizeof(Char) >
+diff --git i/inst/include/boost/uuid/detail/sha1.hpp w/inst/include/boost/uuid/detail/sha1.hpp
+index c51d5c80..f7d9cb39 100644
+--- i/inst/include/boost/uuid/detail/sha1.hpp
++++ w/inst/include/boost/uuid/detail/sha1.hpp
+@@ -96,7 +96,7 @@ inline void sha1::process_byte(unsigned char byte)
+ 
+ #if defined(BOOST_GCC) && BOOST_GCC >= 160000 && BOOST_GCC < 170000
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wstringop-overflow"
++  // # pragma GCC diagnostic ignored "-Wstringop-overflow"
+ #endif
+ 
+ inline void sha1::process_byte_impl(unsigned char byte)
+diff --git i/inst/include/boost/uuid/detail/simd_vector.hpp w/inst/include/boost/uuid/detail/simd_vector.hpp
+index cda8ff82..aa8f4a8d 100644
+--- i/inst/include/boost/uuid/detail/simd_vector.hpp
++++ w/inst/include/boost/uuid/detail/simd_vector.hpp
+@@ -30,7 +30,7 @@ union simd_vector
+ #if defined(BOOST_GCC) && (BOOST_GCC >= 40600)
+ #pragma GCC diagnostic push
+ // dereferencing type-punned pointer will break strict-aliasing rules
+-#pragma GCC diagnostic ignored "-Wstrict-aliasing"
++// #pragma GCC diagnostic ignored "-Wstrict-aliasing"
+ #endif
+ 
+     template< typename Vector >
+diff --git i/inst/include/boost/variant/get.hpp w/inst/include/boost/variant/get.hpp
+index ae90b66a..fd310b19 100644
+--- i/inst/include/boost/variant/get.hpp
++++ w/inst/include/boost/variant/get.hpp
+@@ -32,7 +32,7 @@ namespace boost {
+ 
+ #if defined(BOOST_CLANG)
+ #   pragma clang diagnostic push
+-#   pragma clang diagnostic ignored "-Wweak-vtables"
++  // #   pragma clang diagnostic ignored "-Wweak-vtables"
+ #endif
+ //////////////////////////////////////////////////////////////////////////
+ // class bad_get
+diff --git i/inst/include/boost/variant2/variant.hpp w/inst/include/boost/variant2/variant.hpp
+index 51b35f91..c562832e 100644
+--- i/inst/include/boost/variant2/variant.hpp
++++ w/inst/include/boost/variant2/variant.hpp
+@@ -630,7 +630,7 @@ template<class T1, class... T> union variant_storage_impl<mp11::mp_false, T1, T.
+ // ... and https://github.com/boostorg/variant2/pull/57
+ // ... and https://github.com/boostorg/variant2/pull/58
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+     template<class... A> constexpr variant_storage_impl( mp11::mp_size_t<0>, A&&... a ): first_( std::forward<A>(a)... )
+@@ -759,7 +759,7 @@ template<class T1, class... T> union variant_storage_impl<mp11::mp_true, T1, T..
+ // ... and https://github.com/boostorg/variant2/pull/57
+ // ... and https://github.com/boostorg/variant2/pull/58
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++  // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+     template<class... A> constexpr variant_storage_impl( mp11::mp_size_t<0>, A&&... a ): first_( std::forward<A>(a)... )
+@@ -789,10 +789,10 @@ template<class T1, class... T> union variant_storage_impl<mp11::mp_true, T1, T..
+ #if defined(BOOST_GCC) && (__GNUC__ >= 7)
+ # pragma GCC diagnostic push
+ // False positive in at least GCC 7 and GCC 10 ASAN triggered by monostate (via result<void>)
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++// # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #if __GNUC__ >= 12
+ // False positive in at least GCC 12 and GCC 13 ASAN and -Og triggered by monostate (via result<void>)
+-# pragma GCC diagnostic ignored "-Wuninitialized"
++// # pragma GCC diagnostic ignored "-Wuninitialized"
+ #endif
+ #endif
+ 
+@@ -1167,7 +1167,7 @@ template<class... T> struct variant_base_impl<false, true, T...>
+ #if defined(BOOST_GCC) && (__GNUC__ >= 12)
+ // false positive, see https://github.com/boostorg/variant2/issues/55
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++            // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+             this_->st_.get( I() ).~U();
+@@ -1225,7 +1225,7 @@ template<class... T> struct variant_base_impl<false, true, T...>
+ #if defined(BOOST_GCC) && (__GNUC__ >= 12)
+ // false positive, see https://github.com/boostorg/variant2/issues/55
+ # pragma GCC diagnostic push
+-# pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
++        // # pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+ #endif
+ 
+         U tmp( std::forward<A>(a)... );
+diff --git i/inst/include/boost/winapi/detail/header.hpp w/inst/include/boost/winapi/detail/header.hpp
+index c03c42a2..90ad64d4 100644
+--- i/inst/include/boost/winapi/detail/header.hpp
++++ w/inst/include/boost/winapi/detail/header.hpp
+@@ -20,7 +20,7 @@
+ 
+ #pragma GCC diagnostic push
+ // ISO C++ 1998 does not support 'long long'
+-#pragma GCC diagnostic ignored "-Wlong-long"
++// #pragma GCC diagnostic ignored "-Wlong-long"
+ 
+ #endif
+ 
+diff --git i/inst/include/boost/winapi/get_proc_address.hpp w/inst/include/boost/winapi/get_proc_address.hpp
+index 897061ac..455c718d 100644
+--- i/inst/include/boost/winapi/get_proc_address.hpp
++++ w/inst/include/boost/winapi/get_proc_address.hpp
+@@ -77,7 +77,7 @@ BOOST_FORCEINLINE FuncPtr get_proc_address(HMODULE_ hModule, LPCSTR_ lpProcName)
+ {
+ #if defined(BOOST_GCC) && BOOST_GCC >= 80000
+ #pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wcast-function-type"
++  // #pragma GCC diagnostic ignored "-Wcast-function-type"
+ #endif
+     return reinterpret_cast< FuncPtr >(boost::winapi::get_proc_address(hModule, lpProcName));
+ #if defined(BOOST_GCC) && BOOST_GCC >= 80000

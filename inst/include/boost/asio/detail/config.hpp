@@ -2,7 +2,7 @@
 // detail/config.hpp
 // ~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
@@ -10,6 +10,14 @@
 
 #ifndef BOOST_ASIO_DETAIL_CONFIG_HPP
 #define BOOST_ASIO_DETAIL_CONFIG_HPP
+
+#include <boost/asio/version.hpp>
+
+// On Apple platforms we need to include Availability.h in order to get access
+// to the platform feature macros.
+#if defined(__APPLE__)
+# include <Availability.h>
+#endif // defined(__APPLE__)
 
 #if defined(BOOST_ASIO_STANDALONE)
 # define BOOST_ASIO_DISABLE_BOOST_ALIGN 1
@@ -41,26 +49,27 @@
 # endif // !defined(BOOST_ASIO_SEPARATE_COMPILATION)
 #endif // !defined(BOOST_ASIO_HEADER_ONLY)
 
-#if defined(BOOST_ASIO_HEADER_ONLY)
-# define BOOST_ASIO_DECL inline
-#else // defined(BOOST_ASIO_HEADER_ONLY)
-# if defined(_MSC_VER) || defined(__BORLANDC__) || defined(__CODEGEARC__)
+#if !defined(BOOST_ASIO_DECL)
+# if defined(BOOST_ASIO_HEADER_ONLY)
+#  define BOOST_ASIO_DECL inline
+# else // defined(BOOST_ASIO_HEADER_ONLY)
+#  if defined(_MSC_VER) || defined(__BORLANDC__) || defined(__CODEGEARC__)
 // We need to import/export our code only if the user has specifically asked
 // for it by defining BOOST_ASIO_DYN_LINK.
-#  if defined(BOOST_ASIO_DYN_LINK)
+#   if defined(BOOST_ASIO_DYN_LINK)
 // Export if this is our own source, otherwise import.
-#   if defined(BOOST_ASIO_SOURCE)
-#    define BOOST_ASIO_DECL __declspec(dllexport)
-#   else // defined(BOOST_ASIO_SOURCE)
-#    define BOOST_ASIO_DECL __declspec(dllimport)
-#   endif // defined(BOOST_ASIO_SOURCE)
-#  endif // defined(BOOST_ASIO_DYN_LINK)
-# endif // defined(_MSC_VER) || defined(__BORLANDC__) || defined(__CODEGEARC__)
-#endif // defined(BOOST_ASIO_HEADER_ONLY)
-
+#    if defined(BOOST_ASIO_SOURCE)
+#     define BOOST_ASIO_DECL __declspec(dllexport)
+#    else // defined(BOOST_ASIO_SOURCE)
+#     define BOOST_ASIO_DECL __declspec(dllimport)
+#    endif // defined(BOOST_ASIO_SOURCE)
+#   endif // defined(BOOST_ASIO_DYN_LINK)
+#  endif // defined(_MSC_VER) || defined(__BORLANDC__) || defined(__CODEGEARC__)
+# endif // defined(BOOST_ASIO_HEADER_ONLY)
 // If BOOST_ASIO_DECL isn't defined yet define it now.
-#if !defined(BOOST_ASIO_DECL)
-# define BOOST_ASIO_DECL
+# if !defined(BOOST_ASIO_DECL)
+#  define BOOST_ASIO_DECL
+# endif // !defined(BOOST_ASIO_DECL)
 #endif // !defined(BOOST_ASIO_DECL)
 
 // Helper macro for documentation.
@@ -237,6 +246,23 @@
 # endif // !defined(BOOST_ASIO_DISABLE_STD_CONCEPTS)
 #endif // !defined(BOOST_ASIO_HAS_STD_CONCEPTS)
 
+// Standard library support for ranges.
+#if !defined(BOOST_ASIO_HAS_STD_RANGES)
+# if !defined(BOOST_ASIO_DISABLE_STD_RANGES)
+#  if defined(BOOST_ASIO_HAS_STD_CONCEPTS)
+#   if (__cpp_lib_ranges >= 201911L)
+#    if defined(__clang__)
+#     if (__clang_major__ >= 16)
+#      define BOOST_ASIO_HAS_STD_RANGES 1
+#     endif // (__clang_major__ >= 16)
+#    else // defined(__clang__)
+#     define BOOST_ASIO_HAS_STD_RANGES 1
+#    endif // defined(__clang__)
+#   endif // (__cpp_lib_ranges >= 201911L)
+#  endif // defined(BOOST_ASIO_HAS_STD_CONCEPTS)
+# endif // !defined(BOOST_ASIO_DISABLE_STD_RANGES)
+#endif // !defined(BOOST_ASIO_HAS_STD_RANGES)
+
 // Support template variables on compilers known to allow it.
 #if !defined(BOOST_ASIO_HAS_VARIABLE_TEMPLATES)
 # if !defined(BOOST_ASIO_DISABLE_VARIABLE_TEMPLATES)
@@ -347,12 +373,21 @@
 #  if (__cplusplus >= 201703) && (__cpp_inline_variables >= 201606)
 #   define BOOST_ASIO_HAS_INLINE_VARIABLES 1
 #   define BOOST_ASIO_INLINE_VARIABLE inline
+#   define BOOST_ASIO_INLINE_OR_STATIC_VARIABLE inline
 #  endif // (__cplusplus >= 201703) && (__cpp_inline_variables >= 201606)
 # endif // !defined(BOOST_ASIO_DISABLE_INLINE_VARIABLES)
 #endif // !defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
 #if !defined(BOOST_ASIO_INLINE_VARIABLE)
 # define BOOST_ASIO_INLINE_VARIABLE
 #endif // !defined(BOOST_ASIO_INLINE_VARIABLE)
+#if !defined(BOOST_ASIO_INLINE_OR_STATIC_VARIABLE)
+# define BOOST_ASIO_INLINE_OR_STATIC_VARIABLE static
+#endif // !defined(BOOST_ASIO_INLINE_OR_STATIC_VARIABLE)
+#if defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
+# define BOOST_ASIO_VERSION_TAG_a a
+#else // defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
+# define BOOST_ASIO_VERSION_TAG_a
+#endif // defined(BOOST_ASIO_HAS_INLINE_VARIABLES)
 
 // Default alignment.
 #if defined(__STDCPP_DEFAULT_NEW_ALIGNMENT__)
@@ -377,6 +412,10 @@
 #      if defined(__FreeBSD__) || defined(__Fuchsia__) || defined(__wasi__) \
          || defined(__NetBSD__) || defined(__OpenBSD__)
 #       define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
+#      elif defined(__ANDROID__)
+#       if (__ANDROID_API__ >= 28)
+#         define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
+#       endif // (__ANDROID_API__ >= 28)
 #      elif defined(__linux__)
 #       if defined(_LIBCPP_HAS_MUSL_LIBC)
 #        define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
@@ -385,26 +424,26 @@
 #         define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
 #        endif // (__GLIBC__ > 2) || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 17)
 #       endif // !defined(_LIBCPP_HAS_MUSL_LIBC)
-#      elif defined(__ANDROID__) && (__ANDROID_API__ >= 28)
-#       define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
 #      elif defined(__APPLE__)
-#       if defined(__MAC_OS_X_VERSION_MIN_REQUIRED)
-#        if (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101500)
-#         define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
-#        endif // (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101500)
-#       elif defined(__IPHONE_OS_VERSION_MIN_REQUIRED)
-#        if (__IPHONE_OS_VERSION_MIN_REQUIRED >= 130000)
-#         define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
-#        endif // (__IPHONE_OS_VERSION_MIN_REQUIRED >= 130000)
-#       elif defined(__TV_OS_VERSION_MIN_REQUIRED)
-#        if (__TV_OS_VERSION_MIN_REQUIRED >= 130000)
-#         define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
-#        endif // (__TV_OS_VERSION_MIN_REQUIRED >= 130000)
-#       elif defined(__WATCH_OS_VERSION_MIN_REQUIRED)
-#        if (__WATCH_OS_VERSION_MIN_REQUIRED >= 60000)
-#         define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
-#        endif // (__WATCH_OS_VERSION_MIN_REQUIRED >= 60000)
-#       endif // defined(__WATCH_OS_X_VERSION_MIN_REQUIRED)
+#       if (_LIBCPP_VERSION > 10000)
+#        if defined(__MAC_OS_X_VERSION_MIN_REQUIRED)
+#         if (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101500)
+#          define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
+#         endif // (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101500)
+#        elif defined(__IPHONE_OS_VERSION_MIN_REQUIRED)
+#         if (__IPHONE_OS_VERSION_MIN_REQUIRED >= 130000)
+#          define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
+#         endif // (__IPHONE_OS_VERSION_MIN_REQUIRED >= 130000)
+#        elif defined(__TV_OS_VERSION_MIN_REQUIRED)
+#         if (__TV_OS_VERSION_MIN_REQUIRED >= 130000)
+#          define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
+#         endif // (__TV_OS_VERSION_MIN_REQUIRED >= 130000)
+#        elif defined(__WATCH_OS_VERSION_MIN_REQUIRED)
+#         if (__WATCH_OS_VERSION_MIN_REQUIRED >= 60000)
+#          define BOOST_ASIO_HAS_STD_ALIGNED_ALLOC 1
+#         endif // (__WATCH_OS_VERSION_MIN_REQUIRED >= 60000)
+#        endif // defined(__MAC_OS_X_VERSION_MIN_REQUIRED)
+#       endif // (_LIBCPP_VERSION > 10000)
 #      endif // defined(__APPLE__)
 #     endif // (_LIBCPP_STD_VER > 14)
 #    elif defined(_GLIBCXX_HAVE_ALIGNED_ALLOC)
@@ -446,6 +485,87 @@
 # endif // !defined(BOOST_ASIO_DISABLE_BOOST_DATE_TIME)
 #endif // !defined(BOOST_ASIO_HAS_BOOST_DATE_TIME)
 
+// Thread sanitizer.
+#if !defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+# if defined(__SANITIZE_THREAD__)
+#  define BOOST_ASIO_HAS_THREAD_SANITIZER 1
+# elif defined(__has_feature)
+#  if __has_feature(thread_sanitizer)
+#   define BOOST_ASIO_HAS_THREAD_SANITIZER 1
+#  endif // __has_feature(thread_sanitizer)
+# endif // defined(__SANITIZE_THREAD__)
+#endif // !defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+
+// Address sanitizer.
+#if !defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER)
+# if defined(__SANITIZE_ADDRESS__)
+#  define BOOST_ASIO_HAS_ADDRESS_SANITIZER 1
+# elif defined(__has_feature)
+#  if __has_feature(address_sanitizer)
+#   define BOOST_ASIO_HAS_ADDRESS_SANITIZER 1
+#  endif // __has_feature(address_sanitizer)
+# endif // defined(__SANITIZE_ADDRESS__)
+#endif // !defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER)
+
+// Common header file support for sanitizers.
+#if defined(BOOST_ASIO_HAS_THREAD_SANITIZER) \
+  || defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER)
+# if defined(__has_include)
+#  if __has_include(<sanitizer/common_interface_defs.h>)
+#   define BOOST_ASIO_HAS_SANITIZER_COMMON_INTERFACE_DEFS 1
+#  endif // __has_include(<sanitizer/common_interface_defs.h>)
+# endif // defined(__has_include)
+#endif // defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+       //   || defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER)
+
+// Thread sanitizer interface header. Older toolchains (before clang 5 and
+// gcc 8) provide the thread sanitizer runtime without this header.
+#if defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+# if !defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+#  if defined(__has_include)
+#   if __has_include(<sanitizer/tsan_interface.h>)
+#    define BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE 1
+#   endif // __has_include(<sanitizer/tsan_interface.h>)
+#  endif // defined(__has_include)
+# endif // !defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+#endif // defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+
+// Thread sanitizer support for fibers. The runtime provides this from clang 9
+// and gcc 10.
+#if defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+# if !defined(BOOST_ASIO_HAS_THREAD_SANITIZER_FIBERS)
+#  if !defined(BOOST_ASIO_DISABLE_THREAD_SANITIZER_FIBERS)
+#   if defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+#    if defined(__clang__)
+#     if defined(__apple_build_version__)
+#      if (__clang_major__ >= 12)
+#       define BOOST_ASIO_HAS_THREAD_SANITIZER_FIBERS 1
+#      endif // (__clang_major__ >= 12)
+#     elif (__clang_major__ >= 9)
+#      define BOOST_ASIO_HAS_THREAD_SANITIZER_FIBERS 1
+#     endif // (__clang_major__ >= 9)
+#    elif defined(__GNUC__)
+#     if (__GNUC__ >= 10)
+#      define BOOST_ASIO_HAS_THREAD_SANITIZER_FIBERS 1
+#     endif // (__GNUC__ >= 10)
+#    endif // defined(__GNUC__)
+#   endif // defined(BOOST_ASIO_HAS_SANITIZER_TSAN_INTERFACE)
+#  endif // !defined(BOOST_ASIO_DISABLE_THREAD_SANITIZER_FIBERS)
+# endif // !defined(BOOST_ASIO_HAS_THREAD_SANITIZER_FIBERS)
+#endif // defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+
+// Valgrind support. Must be explicitly enabled.
+#if !defined(BOOST_ASIO_HAS_VALGRIND)
+# if defined(BOOST_ASIO_ENABLE_VALGRIND)
+#  define BOOST_ASIO_HAS_VALGRIND 1
+# endif // defined(BOOST_ASIO_ENABLE_VALGRIND)
+#endif // !defined(BOOST_ASIO_HAS_VALGRIND)
+#if defined(BOOST_ASIO_HAS_VALGRIND)
+# define BOOST_ASIO_VERSION_TAG_b b
+#else // defined(BOOST_ASIO_HAS_VALGRIND)
+# define BOOST_ASIO_VERSION_TAG_b
+#endif // defined(BOOST_ASIO_HAS_VALGRIND)
+
 // Boost support for the Context library's fibers.
 #if !defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
 # if !defined(BOOST_ASIO_DISABLE_BOOST_CONTEXT_FIBER)
@@ -467,6 +587,61 @@
 #  endif // defined(BOOST_ASIO_MSVC)
 # endif // !defined(BOOST_ASIO_DISABLE_BOOST_CONTEXT_FIBER)
 #endif // !defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
+#if defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
+# define BOOST_ASIO_VERSION_TAG_c c
+#else // defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
+# define BOOST_ASIO_VERSION_TAG_c
+#endif // defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
+
+// Support for fibers implemented in assembly.
+#if !defined(BOOST_ASIO_HAS_ASM_FIBER)
+# if !defined(BOOST_ASIO_DISABLE_ASM_FIBER)
+#  if defined(BOOST_ASIO_STANDALONE) \
+    || !defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
+#   if defined(__clang__) || defined(__GNUC__)
+#    if defined(__APPLE__) || defined(__linux__)
+#     if defined(__x86_64__) || defined(__aarch64__)
+#      if defined(__LP64__)
+#       define BOOST_ASIO_HAS_ASM_FIBER 1
+#      endif // defined(__LP64__)
+#     endif // defined(__x86_64__) || defined(__aarch64__)
+#    endif // defined(__APPLE__) || defined(__linux__)
+#   endif // defined(__clang__) || defined(__GNUC__)
+#  endif // defined(BOOST_ASIO_STANDALONE)
+        //   || !defined(BOOST_ASIO_HAS_BOOST_CONTEXT_FIBER)
+# endif // !defined(BOOST_ASIO_DISABLE_ASM_FIBER)
+#endif // !defined(BOOST_ASIO_HAS_ASM_FIBER)
+#if defined(BOOST_ASIO_HAS_ASM_FIBER)
+# define BOOST_ASIO_VERSION_TAG_d d
+#else // defined(BOOST_ASIO_HAS_ASM_FIBER)
+# define BOOST_ASIO_VERSION_TAG_d
+#endif // defined(BOOST_ASIO_HAS_ASM_FIBER)
+
+// Whether to use a page to detect stack overflow in fibers.
+#if !defined(BOOST_ASIO_HAS_FIBER_GUARD_PAGE)
+# if defined(BOOST_ASIO_ENABLE_FIBER_GUARD_PAGE)
+#  if defined(BOOST_ASIO_HAS_ASM_FIBER)
+#   define BOOST_ASIO_HAS_FIBER_GUARD_PAGE 1
+#  endif // defined(BOOST_ASIO_HAS_ASM_FIBER)
+# endif // defined(BOOST_ASIO_ENABLE_FIBER_GUARD_PAGE)
+#endif // !defined(BOOST_ASIO_HAS_FIBER_GUARD_PAGE)
+#if defined(BOOST_ASIO_HAS_FIBER_GUARD_PAGE)
+# define BOOST_ASIO_VERSION_TAG_e e
+#else // defined(BOOST_ASIO_HAS_FIBER_GUARD_PAGE)
+# define BOOST_ASIO_VERSION_TAG_e
+#endif // defined(BOOST_ASIO_HAS_FIBER_GUARD_PAGE)
+
+// The fiber stack size to use when not otherwise specified by the user.
+#if !defined(BOOST_ASIO_DEFAULT_FIBER_STACK_SIZE)
+# if defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER) \
+  || defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+#  define BOOST_ASIO_DEFAULT_FIBER_STACK_SIZE (1024 * 1024)
+# else // defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER)
+       //   || defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+#  define BOOST_ASIO_DEFAULT_FIBER_STACK_SIZE (256 * 1024)
+# endif // defined(BOOST_ASIO_HAS_ADDRESS_SANITIZER)
+        //   || defined(BOOST_ASIO_HAS_THREAD_SANITIZER)
+#endif // !defined(BOOST_ASIO_DEFAULT_FIBER_STACK_SIZE)
 
 // Standard library support for std::string_view.
 #if !defined(BOOST_ASIO_HAS_STD_STRING_VIEW)
@@ -521,7 +696,13 @@
 #  elif defined(__GNUC__)
 #   if ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 9)) || (__GNUC__ > 4)
 #    if (__cplusplus >= 201402)
-#     define BOOST_ASIO_HAS_STD_EXPERIMENTAL_STRING_VIEW 1
+#     if defined(__has_include)
+#      if __has_include(<experimental/string_view>)
+#       define BOOST_ASIO_HAS_STD_EXPERIMENTAL_STRING_VIEW 1
+#      endif // __has_include(<experimental/string_view>)
+#     else // defined(__has_include)
+#      define BOOST_ASIO_HAS_STD_EXPERIMENTAL_STRING_VIEW 1
+#     endif // defined(__has_include)
 #    endif // (__cplusplus >= 201402)
 #   endif // ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 9)) || (__GNUC__ > 4)
 #  endif // defined(__GNUC__)
@@ -553,6 +734,21 @@
 #  endif // defined(BOOST_ASIO_MSVC)
 # endif // !defined(BOOST_ASIO_DISABLE_STD_INVOKE_RESULT)
 #endif // !defined(BOOST_ASIO_HAS_STD_INVOKE_RESULT)
+
+// Standard library has is_final.
+#if !defined(BOOST_ASIO_HAS_STD_IS_FINAL)
+# if !defined(BOOST_ASIO_DISABLE_STD_IS_FINAL)
+#  if defined(BOOST_ASIO_MSVC)
+#   if (_MSC_VER >= 1900 && _MSVC_LANG >= 201402)
+#    define BOOST_ASIO_HAS_STD_IS_FINAL 1
+#   endif // (_MSC_VER >= 1900 && _MSVC_LANG >= 201402)
+#  else // defined(BOOST_ASIO_MSVC)
+#   if (__cplusplus >= 201402) && (__cpp_lib_is_final >= 201402)
+#    define BOOST_ASIO_HAS_STD_IS_FINAL 1
+#   endif // (__cplusplus >= 201402) && (__cpp_lib_is_final >= 201402)
+#  endif // defined(BOOST_ASIO_MSVC)
+# endif // !defined(BOOST_ASIO_DISABLE_STD_IS_FINAL)
+#endif // !defined(BOOST_ASIO_HAS_STD_IS_FINAL)
 
 // Standard library support for std::any.
 #if !defined(BOOST_ASIO_HAS_STD_ANY)
@@ -691,6 +887,11 @@
          // && !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 # endif // defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0603)
 #endif // !defined(BOOST_ASIO_WINDOWS_APP)
+#if defined(BOOST_ASIO_WINDOWS_APP)
+# define BOOST_ASIO_VERSION_TAG_f f
+#else // defined(BOOST_ASIO_WINDOWS_APP)
+# define BOOST_ASIO_VERSION_TAG_f
+#endif // defined(BOOST_ASIO_WINDOWS_APP)
 
 // Legacy WinRT target. Windows App is preferred.
 #if !defined(BOOST_ASIO_WINDOWS_RUNTIME)
@@ -718,9 +919,28 @@
 #  endif // defined(BOOST_ASIO_HAS_BOOST_CONFIG) && defined(BOOST_WINDOWS)
 # endif // !defined(BOOST_ASIO_WINDOWS_RUNTIME)
 #endif // !defined(BOOST_ASIO_WINDOWS)
+#if defined(BOOST_ASIO_WINDOWS)
+# define BOOST_ASIO_VERSION_TAG_g g
+#else // defined(BOOST_ASIO_WINDOWS)
+# define BOOST_ASIO_VERSION_TAG_g
+#endif // defined(BOOST_ASIO_WINDOWS)
+
+// Cygwin target using Win32 sockets.
+#if !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
+# if defined(__CYGWIN__)
+#  if defined(__USE_W32_SOCKETS)
+#   define BOOST_ASIO_CYGWIN_W32_SOCKETS 1
+#  endif // defined(__USE_W32_SOCKETS)
+# endif // defined(__CYGWIN__)
+#endif // !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
+#if defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
+# define BOOST_ASIO_VERSION_TAG_h h
+#else // defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
+# define BOOST_ASIO_VERSION_TAG_h
+#endif // defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 
 // Windows: target OS version.
-#if defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#if defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 # if !defined(_WIN32_WINNT) && !defined(_WIN32_WINDOWS)
 #  if defined(_MSC_VER) || (defined(__BORLANDC__) && !defined(__clang__))
 #   pragma message( \
@@ -753,34 +973,34 @@
 #   endif // !defined(_WINSOCK2API_)
 #  endif // defined(__WIN32__) && !defined(WIN32)
 # endif // defined(__BORLANDC__)
-# if defined(__CYGWIN__)
+# if defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #  if !defined(__USE_W32_SOCKETS)
 #   error You must add -D__USE_W32_SOCKETS to your compiler options.
 #  endif // !defined(__USE_W32_SOCKETS)
-# endif // defined(__CYGWIN__)
-#endif // defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+# endif // defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
+#endif // defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 
 // Windows: minimise header inclusion.
-#if defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#if defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 # if !defined(BOOST_ASIO_NO_WIN32_LEAN_AND_MEAN)
 #  if !defined(WIN32_LEAN_AND_MEAN)
 #   define WIN32_LEAN_AND_MEAN
 #  endif // !defined(WIN32_LEAN_AND_MEAN)
 # endif // !defined(BOOST_ASIO_NO_WIN32_LEAN_AND_MEAN)
-#endif // defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#endif // defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 
 // Windows: suppress definition of "min" and "max" macros.
-#if defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#if defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 # if !defined(BOOST_ASIO_NO_NOMINMAX)
 #  if !defined(NOMINMAX)
 #   define NOMINMAX 1
 #  endif // !defined(NOMINMAX)
 # endif // !defined(BOOST_ASIO_NO_NOMINMAX)
-#endif // defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#endif // defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 
 // Windows: IO Completion Ports.
 #if !defined(BOOST_ASIO_HAS_IOCP)
-# if defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+# if defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #  if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0400)
 #   if !defined(UNDER_CE) && !defined(BOOST_ASIO_WINDOWS_APP)
 #    if !defined(BOOST_ASIO_DISABLE_IOCP)
@@ -788,8 +1008,32 @@
 #    endif // !defined(BOOST_ASIO_DISABLE_IOCP)
 #   endif // !defined(UNDER_CE) && !defined(BOOST_ASIO_WINDOWS_APP)
 #  endif // defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0400)
-# endif // defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+# endif // defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #endif // !defined(BOOST_ASIO_HAS_IOCP)
+#if defined(BOOST_ASIO_HAS_IOCP)
+# define BOOST_ASIO_VERSION_TAG_i i
+#else // defined(BOOST_ASIO_HAS_IOCP)
+# define BOOST_ASIO_VERSION_TAG_i
+#endif // defined(BOOST_ASIO_HAS_IOCP)
+
+// Windows: Slim Reader/Writer Locks.
+// Requires Windows 7 or later for TryAcquireSRWLockExclusive support.
+#if !defined(BOOST_ASIO_HAS_WINDOWS_SRWLOCK)
+# if !defined(BOOST_ASIO_DISABLE_WINDOWS_SRWLOCK)
+#  if defined(BOOST_ASIO_WINDOWS)
+#   if !defined(UNDER_CE)
+#    if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0601)
+#     define BOOST_ASIO_HAS_WINDOWS_SRWLOCK 1
+#    endif // defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0601)
+#   endif // !defined(UNDER_CE)
+#  endif // defined(BOOST_ASIO_WINDOWS)
+# endif // !defined(BOOST_ASIO_DISABLE_WINDOWS_SRWLOCK)
+#endif // !defined(BOOST_ASIO_HAS_WINDOWS_SRWLOCK)
+#if defined(BOOST_ASIO_HAS_WINDOWS_SRWLOCK)
+# define BOOST_ASIO_VERSION_TAG_j j
+#else // defined(BOOST_ASIO_HAS_WINDOWS_SRWLOCK)
+# define BOOST_ASIO_VERSION_TAG_j
+#endif // defined(BOOST_ASIO_HAS_WINDOWS_SRWLOCK)
 
 // On POSIX (and POSIX-like) platforms we need to include unistd.h in order to
 // get access to the various platform feature macros, e.g. to be able to test
@@ -846,6 +1090,26 @@
 #  endif // LINUX_VERSION_CODE < KERNEL_VERSION(5,10,0)
 # endif // defined(BOOST_ASIO_HAS_IO_URING)
 #endif // defined(__linux__)
+#if defined(BOOST_ASIO_HAS_EPOLL)
+# define BOOST_ASIO_VERSION_TAG_k k
+#else // defined(BOOST_ASIO_HAS_EPOLL)
+# define BOOST_ASIO_VERSION_TAG_k
+#endif // defined(BOOST_ASIO_HAS_EPOLL)
+#if defined(BOOST_ASIO_HAS_EVENTFD)
+# define BOOST_ASIO_VERSION_TAG_l l
+#else // defined(BOOST_ASIO_HAS_EVENTFD)
+# define BOOST_ASIO_VERSION_TAG_l
+#endif // defined(BOOST_ASIO_HAS_EVENTFD)
+#if defined(BOOST_ASIO_HAS_TIMERFD)
+# define BOOST_ASIO_VERSION_TAG_m m
+#else // defined(BOOST_ASIO_HAS_TIMERFD)
+# define BOOST_ASIO_VERSION_TAG_m
+#endif // defined(BOOST_ASIO_HAS_TIMERFD)
+#if defined(BOOST_ASIO_HAS_IO_URING)
+# define BOOST_ASIO_VERSION_TAG_n n
+#else // defined(BOOST_ASIO_HAS_IO_URING)
+# define BOOST_ASIO_VERSION_TAG_n
+#endif // defined(BOOST_ASIO_HAS_IO_URING)
 
 // Linux: io_uring is used instead of epoll.
 #if !defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
@@ -853,6 +1117,96 @@
 #  define BOOST_ASIO_HAS_IO_URING_AS_DEFAULT 1
 # endif // !defined(BOOST_ASIO_HAS_EPOLL) && defined(BOOST_ASIO_HAS_IO_URING)
 #endif // !defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
+#if defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
+# define BOOST_ASIO_VERSION_TAG_o o
+#else // defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
+# define BOOST_ASIO_VERSION_TAG_o
+#endif // defined(BOOST_ASIO_HAS_IO_URING_AS_DEFAULT)
+
+// Linux: futex.
+#if !defined(BOOST_ASIO_HAS_FUTEX)
+# if !defined(BOOST_ASIO_DISABLE_FUTEX)
+#  if defined(__linux__)
+#   if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,22)
+#    define BOOST_ASIO_HAS_FUTEX 1
+#   endif // LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,22)
+#  endif // defined(__linux__)
+# endif // !defined(BOOST_ASIO_DISABLE_FUTEX)
+#endif // !defined(BOOST_ASIO_HAS_FUTEX)
+#if defined(BOOST_ASIO_HAS_FUTEX)
+# define BOOST_ASIO_VERSION_TAG_p p
+#else // defined(BOOST_ASIO_HAS_FUTEX)
+# define BOOST_ASIO_VERSION_TAG_p
+#endif // defined(BOOST_ASIO_HAS_FUTEX)
+
+// Linux, FreeBSD, NetBSD, OpenBSD, AIX, QNX: sendmmsg and recvmmsg.
+// Mac OS X: sendmsg_x and recvmsg_x.
+#if !defined(BOOST_ASIO_HAS_RECVMMSG_SENDMMSG)
+# if !defined(BOOST_ASIO_DISABLE_RECVMMSG_SENDMMSG)
+#  if (defined(__MACH__) && defined(__APPLE__))
+#   define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#   if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#    include <limits.h>
+#    define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH IOV_MAX
+#   endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#  endif // (defined(__MACH__) && defined(__APPLE__))
+#  if defined(__linux__)
+#   if (__GLIBC__ > 2) || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 12)
+#    define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#    if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#     define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH UIO_MAXIOV
+#    endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#   endif // (__GLIBC__ > 2) || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 12)
+#  endif // defined(__linux__)
+#  if defined(__FreeBSD__)
+#   include <sys/param.h>
+#   if defined(__FreeBSD_version) && (__FreeBSD_version >= 1100000)
+#    define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#    if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#     define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH 1024
+#    endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#   endif // defined(__FreeBSD_version) && (__FreeBSD_version >= 1100000)
+#  endif // defined(__FreeBSD__)
+#  if defined(__NetBSD__)
+#   include <sys/param.h>
+#   if defined(__NetBSD_Version__) && (__NetBSD_Version__ >= 700000000)
+#    define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#    if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#     define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH 1024
+#    endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#   endif // defined(__NetBSD_Version__) && (__NetBSD_Version__ >= 700000000)
+#  endif // defined(__NetBSD__)
+#  if defined(__OpenBSD__)
+#   include <sys/param.h>
+#   if defined(OpenBSD) && (OpenBSD >= 202210)
+#    define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#    if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#     define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH 1024
+#    endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#   endif // defined(OpenBSD) && (OpenBSD >= 202210)
+#  endif // defined(__OpenBSD__)
+#  if defined(_AIX)
+#   if defined(_AIX72)
+#    define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#    if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#     define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH 1024
+#    endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#   endif // defined(_AIX72)
+#  endif // defined(_AIX)
+#  if defined(__QNXNTO__)
+#   include <sys/neutrino.h>
+#   if defined(_NTO_VERSION) && (_NTO_VERSION >= 700)
+#    define BOOST_ASIO_HAS_RECVMMSG_SENDMMSG 1
+#    if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#     define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH 1024
+#    endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+#   endif // defined(_NTO_VERSION) && (_NTO_VERSION >= 700)
+#  endif // defined(__QNXNTO__)
+# endif // !defined(BOOST_ASIO_DISABLE_RECVMMSG_SENDMMSG)
+#endif // !defined(BOOST_ASIO_HAS_RECVMMSG_SENDMMSG)
+#if !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
+# define BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH 1
+#endif // !defined(BOOST_ASIO_RECVMMSG_SENDMMSG_MAX_BATCH)
 
 // Mac OS X, FreeBSD, NetBSD, OpenBSD: kqueue.
 #if (defined(__MACH__) && defined(__APPLE__)) \
@@ -868,6 +1222,11 @@
        //   || defined(__FreeBSD__)
        //   || defined(__NetBSD__)
        //   || defined(__OpenBSD__)
+#if defined(BOOST_ASIO_HAS_KQUEUE)
+# define BOOST_ASIO_VERSION_TAG_q q
+#else // defined(BOOST_ASIO_HAS_KQUEUE)
+# define BOOST_ASIO_VERSION_TAG_q
+#endif // defined(BOOST_ASIO_HAS_KQUEUE)
 
 // Solaris: /dev/poll.
 #if defined(__sun)
@@ -883,7 +1242,7 @@
 # if defined(BOOST_ASIO_HAS_IOCP) \
   || !defined(BOOST_ASIO_WINDOWS) \
   && !defined(BOOST_ASIO_WINDOWS_RUNTIME) \
-  && !defined(__CYGWIN__)
+  && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #  if !defined(__SYMBIAN32__)
 #   if !defined(BOOST_ASIO_DISABLE_SERIAL_PORT)
 #    define BOOST_ASIO_HAS_SERIAL_PORT 1
@@ -892,7 +1251,7 @@
 # endif // defined(BOOST_ASIO_HAS_IOCP)
         //   || !defined(BOOST_ASIO_WINDOWS)
         //   && !defined(BOOST_ASIO_WINDOWS_RUNTIME)
-        //   && !defined(__CYGWIN__)
+        //   && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #endif // !defined(BOOST_ASIO_HAS_SERIAL_PORT)
 
 // Windows: stream handles.
@@ -916,11 +1275,12 @@
 // Windows: object handles.
 #if !defined(BOOST_ASIO_HAS_WINDOWS_OBJECT_HANDLE)
 # if !defined(BOOST_ASIO_DISABLE_WINDOWS_OBJECT_HANDLE)
-#  if defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#  if defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #   if !defined(UNDER_CE) && !defined(BOOST_ASIO_WINDOWS_APP)
 #    define BOOST_ASIO_HAS_WINDOWS_OBJECT_HANDLE 1
 #   endif // !defined(UNDER_CE) && !defined(BOOST_ASIO_WINDOWS_APP)
-#  endif // defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#  endif // defined(BOOST_ASIO_WINDOWS)
+         //   || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 # endif // !defined(BOOST_ASIO_DISABLE_WINDOWS_OBJECT_HANDLE)
 #endif // !defined(BOOST_ASIO_HAS_WINDOWS_OBJECT_HANDLE)
 
@@ -938,11 +1298,11 @@
 # if !defined(BOOST_ASIO_DISABLE_POSIX_STREAM_DESCRIPTOR)
 #  if !defined(BOOST_ASIO_WINDOWS) \
   && !defined(BOOST_ASIO_WINDOWS_RUNTIME) \
-  && !defined(__CYGWIN__)
+  && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #   define BOOST_ASIO_HAS_POSIX_STREAM_DESCRIPTOR 1
 #  endif // !defined(BOOST_ASIO_WINDOWS)
          //   && !defined(BOOST_ASIO_WINDOWS_RUNTIME)
-         //   && !defined(__CYGWIN__)
+         //   && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 # endif // !defined(BOOST_ASIO_DISABLE_POSIX_STREAM_DESCRIPTOR)
 #endif // !defined(BOOST_ASIO_HAS_POSIX_STREAM_DESCRIPTOR)
 
@@ -971,7 +1331,7 @@
 # if defined(BOOST_ASIO_HAS_IOCP) \
   || !defined(BOOST_ASIO_WINDOWS) \
   && !defined(BOOST_ASIO_WINDOWS_RUNTIME) \
-  && !defined(__CYGWIN__)
+  && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #  if !defined(__SYMBIAN32__)
 #   if !defined(BOOST_ASIO_DISABLE_PIPE)
 #    define BOOST_ASIO_HAS_PIPE 1
@@ -980,7 +1340,7 @@
 # endif // defined(BOOST_ASIO_HAS_IOCP)
         //   || !defined(BOOST_ASIO_WINDOWS)
         //   && !defined(BOOST_ASIO_WINDOWS_RUNTIME)
-        //   && !defined(__CYGWIN__)
+        //   && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #endif // !defined(BOOST_ASIO_HAS_PIPE)
 
 // Can use sigaction() instead of signal().
@@ -988,11 +1348,11 @@
 # if !defined(BOOST_ASIO_DISABLE_SIGACTION)
 #  if !defined(BOOST_ASIO_WINDOWS) \
   && !defined(BOOST_ASIO_WINDOWS_RUNTIME) \
-  && !defined(__CYGWIN__)
+  && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #   define BOOST_ASIO_HAS_SIGACTION 1
 #  endif // !defined(BOOST_ASIO_WINDOWS)
          //   && !defined(BOOST_ASIO_WINDOWS_RUNTIME)
-         //   && !defined(__CYGWIN__)
+         //   && !defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 # endif // !defined(BOOST_ASIO_DISABLE_SIGACTION)
 #endif // !defined(BOOST_ASIO_HAS_SIGACTION)
 
@@ -1008,7 +1368,7 @@
 // Can use getaddrinfo() and getnameinfo().
 #if !defined(BOOST_ASIO_HAS_GETADDRINFO)
 # if !defined(BOOST_ASIO_DISABLE_GETADDRINFO)
-#  if defined(BOOST_ASIO_WINDOWS) || defined(__CYGWIN__)
+#  if defined(BOOST_ASIO_WINDOWS) || defined(BOOST_ASIO_CYGWIN_W32_SOCKETS)
 #   if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0501)
 #    define BOOST_ASIO_HAS_GETADDRINFO 1
 #   elif defined(UNDER_CE)
@@ -1042,6 +1402,12 @@
 # endif // !defined(BOOST_NO_EXCEPTIONS)
 #endif // !defined(BOOST_ASIO_NO_EXCEPTIONS)
 
+#if defined(BOOST_ASIO_NO_EXCEPTIONS)
+# define BOOST_ASIO_VERSION_TAG_r r
+#else // defined(BOOST_ASIO_NO_EXCEPTIONS)
+# define BOOST_ASIO_VERSION_TAG_r
+#endif // defined(BOOST_ASIO_NO_EXCEPTIONS)
+
 // Whether the typeid operator is supported.
 #if !defined(BOOST_ASIO_NO_TYPEID)
 # if defined(BOOST_ASIO_HAS_BOOST_CONFIG) && defined(BOOST_NO_TYPEID)
@@ -1072,6 +1438,11 @@
 #  endif // defined(BOOST_ASIO_HAS_BOOST_CONFIG) && defined(BOOST_HAS_THREADS)
 # endif // !defined(BOOST_ASIO_DISABLE_THREADS)
 #endif // !defined(BOOST_ASIO_HAS_THREADS)
+#if defined(BOOST_ASIO_HAS_THREADS)
+# define BOOST_ASIO_VERSION_TAG_s s
+#else // defined(BOOST_ASIO_HAS_THREADS)
+# define BOOST_ASIO_VERSION_TAG_s
+#endif // defined(BOOST_ASIO_HAS_THREADS)
 
 // POSIX threads.
 #if !defined(BOOST_ASIO_HAS_PTHREADS)
@@ -1085,6 +1456,11 @@
 #  endif // defined(BOOST_ASIO_HAS_BOOST_CONFIG) && defined(BOOST_HAS_PTHREADS)
 # endif // defined(BOOST_ASIO_HAS_THREADS)
 #endif // !defined(BOOST_ASIO_HAS_PTHREADS)
+#if defined(BOOST_ASIO_HAS_PTHREADS)
+# define BOOST_ASIO_VERSION_TAG_t t
+#else // defined(BOOST_ASIO_HAS_PTHREADS)
+# define BOOST_ASIO_VERSION_TAG_t
+#endif // defined(BOOST_ASIO_HAS_PTHREADS)
 
 // Helper to prevent macro expansion.
 #define BOOST_ASIO_PREVENT_MACRO_SUBSTITUTION
@@ -1275,6 +1651,23 @@
 # define BOOST_ASIO_UNUSED_VARIABLE
 #endif // !defined(BOOST_ASIO_UNUSED_VARIABLE)
 
+// Some versions of clang generate spurious warnings about unused fields.
+#if defined(__clang__)
+# define BOOST_ASIO_UNUSED_MEMBER __attribute__((__unused__))
+#else // defined(__clang__)
+# define BOOST_ASIO_UNUSED_MEMBER
+#endif // defined(__clang__)
+
+// Helper macro to prevent a static object from being destroyed at exit.
+#if defined(__has_cpp_attribute)
+# if __has_cpp_attribute(clang::no_destroy)
+#  define BOOST_ASIO_NO_DESTROY [[clang::no_destroy]]
+# endif // __has_cpp_attribute(clang::no_destroy)
+#endif // defined(__has_cpp_attribute)
+#if !defined(BOOST_ASIO_NO_DESTROY)
+# define BOOST_ASIO_NO_DESTROY
+#endif // !defined(BOOST_ASIO_NO_DESTROY)
+
 // Helper macro to tell the optimiser what may be assumed to be true.
 #if defined(BOOST_ASIO_MSVC)
 # define BOOST_ASIO_ASSUME(expr) __assume(expr)
@@ -1290,6 +1683,80 @@
 #if !defined(BOOST_ASIO_ASSUME)
 # define BOOST_ASIO_ASSUME(expr) (void)0
 #endif // !defined(BOOST_ASIO_ASSUME)
+
+// Branch prediction hints.
+#if !defined(BOOST_ASIO_LIKELY) && !defined(BOOST_ASIO_UNLIKELY)
+# if !defined(BOOST_ASIO_DISABLE_LIKELY)
+#  if defined(__GNUC__) || defined(__clang__)
+#   define BOOST_ASIO_LIKELY(x) __builtin_expect(!!(x), 1)
+#   define BOOST_ASIO_UNLIKELY(x) __builtin_expect(!!(x), 0)
+#  endif // defined(__GNUC__) || defined(__clang__)
+# endif // !defined(BOOST_ASIO_DISABLE_LIKELY)
+#endif // !defined(BOOST_ASIO_LIKELY) && !defined(BOOST_ASIO_UNLIKELY)
+#if !defined(BOOST_ASIO_LIKELY)
+# define BOOST_ASIO_LIKELY(x) (x)
+#endif // !defined(BOOST_ASIO_LIKELY)
+#if !defined(BOOST_ASIO_UNLIKELY)
+# define BOOST_ASIO_UNLIKELY(x) (x)
+#endif // !defined(BOOST_ASIO_UNLIKELY)
+
+// Helper macro to prevent a function from being inlined into its callers.
+#if !defined(BOOST_ASIO_DISABLE_NEVER_INLINE)
+# if defined(BOOST_ASIO_MSVC)
+#  define BOOST_ASIO_NEVER_INLINE __declspec(noinline)
+# elif defined(__clang__) || defined(__GNUC__)
+#  define BOOST_ASIO_NEVER_INLINE __attribute__((__noinline__))
+# endif // defined(__clang__) || defined(__GNUC__)
+#endif // !defined(BOOST_ASIO_DISABLE_NEVER_INLINE)
+#if !defined(BOOST_ASIO_NEVER_INLINE)
+# define BOOST_ASIO_NEVER_INLINE
+#endif // !defined(BOOST_ASIO_NEVER_INLINE)
+
+// Helper macro to force a small function to be inlined into its callers.
+#if !defined(BOOST_ASIO_ALWAYS_INLINE)
+# if !defined(BOOST_ASIO_DISABLE_ALWAYS_INLINE)
+#  if defined(__GNUC__) || defined(__clang__)
+#   define BOOST_ASIO_ALWAYS_INLINE inline __attribute__((always_inline))
+#  elif defined(BOOST_ASIO_MSVC)
+#   define BOOST_ASIO_ALWAYS_INLINE __forceinline
+#  endif
+# endif // !defined(BOOST_ASIO_DISABLE_ALWAYS_INLINE)
+#endif // !defined(BOOST_ASIO_ALWAYS_INLINE)
+#if !defined(BOOST_ASIO_ALWAYS_INLINE)
+# define BOOST_ASIO_ALWAYS_INLINE inline
+#endif // !defined(BOOST_ASIO_ALWAYS_INLINE)
+
+// Helper macro to apply the empty base class optimisation on MSVC.
+#if !defined(BOOST_ASIO_EMPTY_BASES)
+# if defined(BOOST_ASIO_MSVC) && defined(_MSVC_LANG)
+#  define BOOST_ASIO_EMPTY_BASES __declspec(empty_bases)
+# else // defined(BOOST_ASIO_MSVC) && defined(_MSVC_LANG)
+#  define BOOST_ASIO_EMPTY_BASES
+# endif // defined(BOOST_ASIO_MSVC) && defined(_MSVC_LANG)
+#endif // !defined(BOOST_ASIO_EMPTY_BASES)
+
+// Helper macro to force the inlining of a particular call, where the function
+// is worth inlining at that call site but not at the others.
+#if !defined(BOOST_ASIO_INVOKE_INLINE)
+# if !defined(BOOST_ASIO_DISABLE_INVOKE_INLINE)
+#  if defined(__has_cpp_attribute)
+#   if __has_cpp_attribute(clang::always_inline)
+#    if defined(__apple_build_version__)
+#     if (__clang_major__ >= 16)
+#      define BOOST_ASIO_INVOKE_INLINE [[clang::always_inline]]
+#     endif // (__clang_major__ >= 16)
+#    elif defined(__clang_major__)
+#     if (__clang_major__ >= 17)
+#      define BOOST_ASIO_INVOKE_INLINE [[clang::always_inline]]
+#     endif // (__clang_major__ >= 17)
+#    endif // defined(__apple_build_version__)
+#   endif // __has_cpp_attribute(clang::always_inline)
+#  endif // defined(__has_cpp_attribute)
+# endif // !defined(BOOST_ASIO_DISABLE_INVOKE_INLINE)
+#endif // !defined(BOOST_ASIO_INVOKE_INLINE)
+#if !defined(BOOST_ASIO_INVOKE_INLINE)
+# define BOOST_ASIO_INVOKE_INLINE
+#endif // !defined(BOOST_ASIO_INVOKE_INLINE)
 
 // Support the co_await keyword on compilers known to allow it.
 #if !defined(BOOST_ASIO_HAS_CO_AWAIT)
@@ -1336,10 +1803,13 @@
 // Standard library support for coroutines.
 #if !defined(BOOST_ASIO_HAS_STD_COROUTINE)
 # if !defined(BOOST_ASIO_DISABLE_STD_COROUTINE)
-#  if defined(BOOST_ASIO_MSVC)
-#   if (_MSC_VER >= 1928) && (_MSVC_LANG >= 201705)
+#  if (__cplusplus >= 202002) \
+     && (__cpp_impl_coroutine >= 201902) && (__cpp_lib_coroutine >= 201902)
+#   define BOOST_ASIO_HAS_STD_COROUTINE 1
+#  elif defined(BOOST_ASIO_MSVC)
+#   if (_MSC_VER >= 1928) && (_MSVC_LANG >= 201705) && !defined(__clang__)
 #    define BOOST_ASIO_HAS_STD_COROUTINE 1
-#   endif // (_MSC_VER >= 1928) && (_MSVC_LANG >= 201705)
+#   endif // (_MSC_VER >= 1928) && (_MSVC_LANG >= 201705) && !defined(__clang__)
 #  elif defined(__clang__)
 #   if (__clang_major__ >= 14)
 #    if (__cplusplus >= 202002) && (__cpp_impl_coroutine >= 201902)
@@ -1392,7 +1862,7 @@
 
 // Kernel support for MSG_NOSIGNAL.
 #if !defined(BOOST_ASIO_HAS_MSG_NOSIGNAL)
-# if defined(__linux__)
+# if defined(__linux__) || defined(__NetBSD__)
 #  define BOOST_ASIO_HAS_MSG_NOSIGNAL 1
 # elif defined(_POSIX_VERSION)
 #  if (_POSIX_VERSION >= 200809L)
@@ -1426,10 +1896,147 @@
 // Standard library support for snprintf.
 #if !defined(BOOST_ASIO_HAS_SNPRINTF)
 # if !defined(BOOST_ASIO_DISABLE_SNPRINTF)
-#  if defined(__APPLE__)
+#  if defined(__APPLE__) || defined(__OpenBSD__)
 #   define BOOST_ASIO_HAS_SNPRINTF 1
-#  endif // defined(__APPLE__)
+#  endif // defined(__APPLE__) || defined(__OpenBSD__)
 # endif // !defined(BOOST_ASIO_DISABLE_SNPRINTF)
 #endif // !defined(BOOST_ASIO_HAS_SNPRINTF)
+
+// Standard library support for std::atomic<T>::wait and notify functions.
+// By default, this is only enabled on platforms where the standard library is
+// known to implement them using efficient wait primitives (e.g. Linux futex,
+// Windows WaitOnAddress, Apple ulock).
+#if !defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+# if !defined(BOOST_ASIO_DISABLE_STD_ATOMIC_WAIT)
+#  if defined(BOOST_ASIO_HAS_STD_ATOMIC)
+#   if defined(BOOST_ASIO_MSVC)
+#    if (_MSVC_LANG >= 202002) && (__cpp_lib_atomic_wait >= 201907L)
+#     if defined(BOOST_ASIO_WINDOWS)
+#      if !defined(UNDER_CE)
+#       if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602)
+#        define BOOST_ASIO_HAS_STD_ATOMIC_WAIT 1
+#       endif // defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0602)
+#      endif // !defined(UNDER_CE)
+#     endif // defined(BOOST_ASIO_WINDOWS)
+#    endif // (_MSVC_LANG >= 202002) && (__cpp_lib_atomic_wait >= 201907L)
+#   elif (__cplusplus >= 202002L) && (__cpp_lib_atomic_wait >= 201907L)
+#    if defined(__linux__)
+#     define BOOST_ASIO_HAS_STD_ATOMIC_WAIT 1
+#    elif defined(__APPLE__)
+#     if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) \
+        && (__MAC_OS_X_VERSION_MIN_REQUIRED >= 140400)
+#      define BOOST_ASIO_HAS_STD_ATOMIC_WAIT 1
+#     elif defined(__IPHONE_OS_VERSION_MIN_REQUIRED) \
+        && (__IPHONE_OS_VERSION_MIN_REQUIRED >= 170400)
+#      define BOOST_ASIO_HAS_STD_ATOMIC_WAIT 1
+#     endif // defined(__IPHONE_OS_VERSION_MIN_REQUIRED)
+            //   && (__IPHONE_OS_VERSION_MIN_REQUIRED >= 170400)
+#    endif // defined(__APPLE__)
+#   endif // (__cplusplus >= 202002L) && (__cpp_lib_atomic_wait >= 201907L)
+#  endif // defined(BOOST_ASIO_HAS_STD_ATOMIC)
+# endif // !defined(BOOST_ASIO_DISABLE_STD_ATOMIC_WAIT)
+#endif // !defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+#if defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+# define BOOST_ASIO_VERSION_TAG_u u
+#else // defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+# define BOOST_ASIO_VERSION_TAG_u
+#endif // defined(BOOST_ASIO_HAS_STD_ATOMIC_WAIT)
+
+// Token-pasting helper (two levels needed to allow macro arguments to expand).
+#define BOOST_ASIO_DETAIL_CAT_(a, b) a ## b
+#define BOOST_ASIO_DETAIL_CAT(a, b) BOOST_ASIO_DETAIL_CAT_(a, b)
+
+// Stringifying helper (two levels needed to allow macro arguments to expand).
+#define BOOST_ASIO_DETAIL_STRINGIFY_(x) #x
+#define BOOST_ASIO_DETAIL_STRINGIFY(x) BOOST_ASIO_DETAIL_STRINGIFY_(x)
+
+// Handler tracking backends.
+#if defined(BOOST_ASIO_ENABLE_HANDLER_TRACKING) \
+  && !defined(BOOST_ASIO_CUSTOM_HANDLER_TRACKING)
+# define BOOST_ASIO_HANDLER_TRACKING_VALUE_perfetto 1
+# if BOOST_ASIO_DETAIL_CAT( \
+    BOOST_ASIO_HANDLER_TRACKING_VALUE_, \
+    BOOST_ASIO_ENABLE_HANDLER_TRACKING)
+#  define BOOST_ASIO_PERFETTO_HANDLER_TRACKING 1
+# endif // BOOST_ASIO_DETAIL_CAT(
+        //   BOOST_ASIO_HANDLER_TRACKING_VALUE_,
+        //   BOOST_ASIO_ENABLE_HANDLER_TRACKING)
+# undef BOOST_ASIO_HANDLER_TRACKING_VALUE_perfetto
+#endif // defined(BOOST_ASIO_ENABLE_HANDLER_TRACKING)
+       //   && !defined(BOOST_ASIO_CUSTOM_HANDLER_TRACKING)
+#if defined(BOOST_ASIO_ENABLE_HANDLER_TRACKING)
+# define BOOST_ASIO_VERSION_TAG_v v
+#else // defined(BOOST_ASIO_ENABLE_HANDLER_TRACKING)
+# define BOOST_ASIO_VERSION_TAG_v
+#endif // defined(BOOST_ASIO_ENABLE_HANDLER_TRACKING)
+#if defined(BOOST_ASIO_PERFETTO_HANDLER_TRACKING)
+# define BOOST_ASIO_VERSION_TAG_w w
+#else // defined(BOOST_ASIO_PERFETTO_HANDLER_TRACKING)
+# define BOOST_ASIO_VERSION_TAG_w
+#endif // defined(BOOST_ASIO_PERFETTO_HANDLER_TRACKING)
+
+// Version tags for user-enabled features with no auto-detection in this file.
+#if defined(BOOST_ASIO_ENABLE_SPIN_REACTOR)
+# define BOOST_ASIO_VERSION_TAG_x x
+#else // defined(BOOST_ASIO_ENABLE_SPIN_REACTOR)
+# define BOOST_ASIO_VERSION_TAG_x
+#endif // defined(BOOST_ASIO_ENABLE_SPIN_REACTOR)
+
+// Automatic version namespace v<BOOST_ASIO_VERSION>_<tags>.
+#if defined(BOOST_ASIO_ENABLE_VERSION_NAMESPACE)
+# if !defined(BOOST_ASIO_VERSION_NAMESPACE)
+#  define BOOST_ASIO_VERSION_NAMESPACE \
+  BOOST_ASIO_DETAIL_CAT(v, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION, \
+  BOOST_ASIO_DETAIL_CAT(_, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_a, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_b, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_c, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_d, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_e, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_f, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_g, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_h, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_i, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_j, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_k, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_l, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_m, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_n, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_o, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_p, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_q, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_r, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_s, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_t, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_u, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_v, \
+  BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_VERSION_TAG_w, \
+  BOOST_ASIO_VERSION_TAG_x))))))))))))))))))))))))))
+# endif // !defined(BOOST_ASIO_VERSION_NAMESPACE)
+#endif // defined(BOOST_ASIO_ENABLE_VERSION_NAMESPACE)
+
+// Optional inline namespace used for library versioning.
+#if defined(BOOST_ASIO_VERSION_NAMESPACE)
+# define BOOST_ASIO_INLINE_NAMESPACE_BEGIN \
+  inline namespace BOOST_ASIO_VERSION_NAMESPACE {
+# define BOOST_ASIO_INLINE_NAMESPACE_END }
+#endif // defined(BOOST_ASIO_VERSION_NAMESPACE)
+#if !defined(BOOST_ASIO_INLINE_NAMESPACE_BEGIN)
+# define BOOST_ASIO_INLINE_NAMESPACE_BEGIN
+#endif // !defined(BOOST_ASIO_INLINE_NAMESPACE_BEGIN)
+#if !defined(BOOST_ASIO_INLINE_NAMESPACE_END)
+# define BOOST_ASIO_INLINE_NAMESPACE_END
+#endif // !defined(BOOST_ASIO_INLINE_NAMESPACE_END)
+
+// Helper macro used to tag global symbols (extern "C" functions and some helper
+// namespaces) with the version namespace name.
+#if defined(BOOST_ASIO_VERSION_NAMESPACE)
+# define BOOST_ASIO_VERSIONED_NAME(name) \
+    BOOST_ASIO_DETAIL_CAT(BOOST_ASIO_DETAIL_CAT(boost_asio_, \
+      BOOST_ASIO_VERSION_NAMESPACE), _ ## name)
+#else // defined(BOOST_ASIO_VERSION_NAMESPACE)
+# define BOOST_ASIO_VERSIONED_NAME(name) boost_asio_ ## name
+#endif // defined(BOOST_ASIO_VERSION_NAMESPACE)
 
 #endif // BOOST_ASIO_DETAIL_CONFIG_HPP

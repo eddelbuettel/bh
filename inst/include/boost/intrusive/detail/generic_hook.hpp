@@ -25,6 +25,7 @@
 #include <boost/intrusive/link_mode.hpp>
 #include <boost/intrusive/detail/mpl.hpp>
 #include <boost/intrusive/detail/assert.hpp>
+#include <boost/intrusive/detail/workaround.hpp>
 #include <boost/intrusive/detail/node_holder.hpp>
 #include <boost/intrusive/detail/algo_type.hpp>
 
@@ -48,11 +49,11 @@ inline void destructor_impl(Hook &hook, detail::link_dispatch<safe_link>)
 }
 
 template<class Hook>
-inline void destructor_impl(Hook &hook, detail::link_dispatch<auto_unlink>)
+BOOST_INTRUSIVE_FORCEINLINE void destructor_impl(Hook &hook, detail::link_dispatch<auto_unlink>)
 {  hook.unlink();  }
 
 template<class Hook>
-inline void destructor_impl(Hook &, detail::link_dispatch<normal_link>)
+BOOST_INTRUSIVE_FORCEINLINE void destructor_impl(Hook &, detail::link_dispatch<normal_link>)
 {}
 
 }  //namespace detail {
@@ -126,7 +127,7 @@ template
    , link_mode_type LinkMode
    , base_hook_type BaseHookType
    >
-class generic_hook
+class BOOST_INTRUSIVE_EMPTY_BASES generic_hook
    /// @cond
    //If the hook is a base hook, derive generic hook from node_holder
    //so that a unique base class is created to convert from the node
@@ -160,39 +161,55 @@ class generic_hook
       < NodeTraits
       , Tag, LinkMode, BaseHookType>                  hooktags;
 
-   inline node_ptr this_ptr() BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE node_ptr this_ptr() BOOST_NOEXCEPT
    {  return pointer_traits<node_ptr>::pointer_to(static_cast<node&>(*this)); }
 
-   inline const_node_ptr this_ptr() const BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE const_node_ptr this_ptr() const BOOST_NOEXCEPT
    {  return pointer_traits<const_node_ptr>::pointer_to(static_cast<const node&>(*this)); }
 
    public:
    /// @endcond
 
    inline generic_hook() BOOST_NOEXCEPT
+   #if defined(BOOST_INTRUSIVE_CONCEPTS_BASED_OVERLOADING)
+      requires (LinkMode != normal_link)
+   #endif
    {
-      if(hooktags::safemode_or_autounlink){
+      BOOST_IF_CONSTEXPR(hooktags::safemode_or_autounlink){
          node_algorithms::init(this->this_ptr());
       }
    }
+
+   #if !defined(BOOST_INTRUSIVE_DOXYGEN_INVOKED) && defined(BOOST_INTRUSIVE_CONCEPTS_BASED_OVERLOADING)
+   //Default destructor for normal links (allows conditional triviality)
+   generic_hook() requires (LinkMode == normal_link) = default;
+   #endif
 
    inline generic_hook(const generic_hook& ) BOOST_NOEXCEPT
    {
-      if(hooktags::safemode_or_autounlink){
+      BOOST_IF_CONSTEXPR(hooktags::safemode_or_autounlink){
          node_algorithms::init(this->this_ptr());
       }
    }
 
-   inline generic_hook& operator=(const generic_hook& ) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE generic_hook& operator=(const generic_hook& ) BOOST_NOEXCEPT
    {  return *this;  }
 
    inline ~generic_hook()
+   #if defined(BOOST_INTRUSIVE_CONCEPTS_BASED_OVERLOADING)
+      requires (LinkMode != normal_link)
+   #endif
    {
       destructor_impl
          (*this, detail::link_dispatch<hooktags::link_mode>());
    }
 
-   inline void swap_nodes(generic_hook &other) BOOST_NOEXCEPT
+   #if !defined(BOOST_INTRUSIVE_DOXYGEN_INVOKED) && defined(BOOST_INTRUSIVE_CONCEPTS_BASED_OVERLOADING)
+   //Default destructor for normal links (allows conditional triviality)
+   ~generic_hook() requires (LinkMode == normal_link) = default;
+   #endif
+
+   BOOST_INTRUSIVE_FORCEINLINE void swap_nodes(generic_hook &other) BOOST_NOEXCEPT
    {
       node_algorithms::swap_nodes
          (this->this_ptr(), other.this_ptr());
