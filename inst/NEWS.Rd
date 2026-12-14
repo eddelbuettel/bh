@@ -7,6 +7,19 @@
 \newcommand{\ghit}{\href{https://github.com/eddelbuettel/bh/issues/#1}{##1}}
 \newcommand{\ghpr}{\href{https://github.com/eddelbuettel/bh/pull/#1}{##1}}
 
+\section{Changes in version 1.93.0-1 (2026-12-12)}{
+  \itemize{
+    \item Upgraded to \boost 1.93.0 release today
+    \item As usual, patched to comment-out \code{pragma diagnostic ignored},
+    and to shorten filenames too long for minimal \code{tar}
+    \item This time include a one-off patch to \code{zeta.hpp} which one
+    package needs on Windows, should be upstream in next release
+    \item This releases adds Boost libraries \boostPkg{callable_traits} and
+    \boostPkg{stl_interfaces} (\ghit{112})
+    \item Usual minor maintenance to continuous integration
+  }
+}
+
 \section{Changes in version 1.90.0-1 (2025-12-13)}{
   \itemize{
     \item Upgrade to \boost 1.90.0, patched as usual to comment-out
